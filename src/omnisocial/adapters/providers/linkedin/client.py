@@ -36,7 +36,11 @@ def as_int(value: object) -> int | None:
 
 def from_millis(value: object) -> datetime | None:
     millis = as_int(value)
-    return datetime.fromtimestamp(millis / 1000, UTC) if millis is not None else None
+    try:
+        return datetime.fromtimestamp(millis / 1000, UTC) if millis is not None else None
+    except (ValueError, OverflowError, OSError):
+        # Un número que no cabe en una fecha.
+        return None
 
 
 def encode(value: str) -> str:

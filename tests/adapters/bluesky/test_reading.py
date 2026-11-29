@@ -15,7 +15,7 @@ from omnisocial.adapters.providers.bluesky.content import BlueskyContentReader
 from omnisocial.adapters.providers.bluesky.insights import BlueskyInsightsReader
 from omnisocial.adapters.providers.bluesky.profiles import BlueskyProfileLookup
 from omnisocial.adapters.providers.bluesky.richtext import facets
-from omnisocial.adapters.providers.bluesky.session import BlueskyIdentity, BlueskySession
+from omnisocial.adapters.providers.bluesky.session import BlueskyIdentity, BlueskySession, _expiry
 from omnisocial.domain.content import CommentAction
 from omnisocial.domain.errors import ErrorKind, ProviderError, RateLimited, TokenRejected
 from omnisocial.domain.handles import Handle, HandleKind, Network, parse_handle
@@ -420,3 +420,7 @@ async def test_perfil_publico_sin_que_nadie_conecte(transport: FakeTransport, cl
     transport.on("GET", url, failure("RateLimitExceeded", 429))
     with pytest.raises(RateLimited):
         await lookup.lookup(Handle(Network.BLUESKY, "ana.bsky.social"), viewer=None, token=None)
+
+
+def test_un_vencimiento_imposible_es_un_vencimiento_desconocido() -> None:
+    assert _expiry(jwt(10**30)) is None

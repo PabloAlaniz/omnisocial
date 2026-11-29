@@ -42,7 +42,11 @@ def as_int(value: object) -> int | None:
 def from_epoch(value: object) -> datetime | None:
     if isinstance(value, bool) or not isinstance(value, int | float):
         return None
-    return datetime.fromtimestamp(value, UTC)
+    try:
+        return datetime.fromtimestamp(value, UTC)
+    except (ValueError, OverflowError, OSError):
+        # Un número que no cabe en una fecha.
+        return None
 
 
 class UserAgentTransport(HttpTransport):

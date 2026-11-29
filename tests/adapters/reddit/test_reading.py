@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 
 from omnisocial.adapters.http.transport import HttpResponse
-from omnisocial.adapters.providers.reddit.client import RedditClient
+from omnisocial.adapters.providers.reddit.client import RedditClient, from_epoch
 from omnisocial.adapters.providers.reddit.config import RedditOptions, community
 from omnisocial.adapters.providers.reddit.oauth import reddit_oauth
 from omnisocial.adapters.providers.reddit.provider import reddit_provider
@@ -364,3 +364,8 @@ async def test_el_proveedor_respeta_el_ritmo_de_reddit(transport: FakeTransport)
     await provider.identity.identity(TOKEN)
     assert transport.calls[0].headers is not None
     assert transport.calls[0].headers["User-Agent"] == AGENT
+
+
+@pytest.mark.parametrize("value", [10**30, -(10**30), float("inf"), float("nan")])
+def test_un_numero_que_no_cabe_en_una_fecha_no_es_una_fecha(value: float) -> None:
+    assert from_epoch(value) is None
