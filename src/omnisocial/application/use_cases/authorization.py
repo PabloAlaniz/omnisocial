@@ -6,6 +6,7 @@ from collections.abc import Callable, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import timedelta
+from typing import TypedDict
 
 from omnisocial.application.ports import (
     AssetRepository,
@@ -37,6 +38,15 @@ from omnisocial.domain.token import Token
 
 RedirectUriFor = Callable[[str], str]
 """Devuelve la URL de callback registrada en la red para ese proveedor."""
+
+
+class _AuthorizationDetails(TypedDict):
+    """Lo que los dos OAuth reciben igual para armar la dirección de autorización."""
+
+    state: str
+    redirect_uri: str
+    scopes: Sequence[str]
+    code_challenge: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,15 +114,15 @@ class StartAuthorization:
 
     @staticmethod
     async def _url(provider: Provider, request: AuthorizationRequest) -> str:
-        details = {
+        details: _AuthorizationDetails = {
             "state": request.state,
             "redirect_uri": request.redirect_uri,
             "scopes": request.scopes,
             "code_challenge": request.code_challenge,
         }
         if provider.server_oauth is not None and request.server is not None:
-            return await provider.server_oauth.authorization_url(request.server, **details)  # type: ignore[arg-type]
-        return provider.require_oauth().authorization_url(**details)  # type: ignore[arg-type]
+            return await provider.server_oauth.authorization_url(request.server, **details)
+        return provider.require_oauth().authorization_url(**details)
 
 
 def _server_for(provider: Provider, server: str | None) -> str | Refused | None:

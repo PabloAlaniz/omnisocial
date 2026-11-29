@@ -41,21 +41,9 @@ class IdentityReader(Protocol):
     async def identity(self, token: Token) -> Identity: ...
 
 
-class OAuthClient(Protocol):
-    @property
-    def supports_pkce(self) -> bool: ...
-
-    def default_scopes(self, purpose: Purpose) -> tuple[str, ...]: ...
-
-    def authorization_url(
-        self, *, state: str, redirect_uri: str, scopes: Sequence[str], code_challenge: str | None
-    ) -> str: ...
-
-    async def exchange_code(self, *, code: str, redirect_uri: str, code_verifier: str | None) -> Token:
-        """Cambia el código por el mejor token que la red permita (el de mayor duración)."""
-        ...
-
-    async def identity(self, token: Token) -> Identity: ...
+class TokenRefresher(Protocol):
+    """Lo que tienen en común las tres formas de conectar (`OAuthClient`, `ServerOAuth` y
+    `CredentialLogin`): renovar y revocar."""
 
     def can_refresh(self, token: Token) -> bool: ...
 
@@ -66,17 +54,34 @@ class OAuthClient(Protocol):
     async def revoke(self, token: Token) -> None: ...
 
 
-class ServerOAuth(Protocol):
-    """OAuth en una red federada: la persona elige el servidor, y cada servidor es una app distinta.
-
-    Reemplaza a `OAuthClient` en esas redes. La identidad la lee un `IdentityReader` aparte, con el
-    servidor que el token lleva anotado.
-    """
+class OAuthFlow(TokenRefresher, Protocol):
+    """Lo común a los dos OAuth, el de una app (`OAuthClient`) y el federado (`ServerOAuth`): qué permisos
+    se piden y si se usa PKCE."""
 
     @property
     def supports_pkce(self) -> bool: ...
 
     def default_scopes(self, purpose: Purpose) -> tuple[str, ...]: ...
+
+
+class OAuthClient(OAuthFlow, IdentityReader, Protocol):
+    """OAuth con una sola app para toda la red. Lee también la identidad del dueño del token."""
+
+    def authorization_url(
+        self, *, state: str, redirect_uri: str, scopes: Sequence[str], code_challenge: str | None
+    ) -> str: ...
+
+    async def exchange_code(self, *, code: str, redirect_uri: str, code_verifier: str | None) -> Token:
+        """Cambia el código por el mejor token que la red permita (el de mayor duración)."""
+        ...
+
+
+class ServerOAuth(OAuthFlow, Protocol):
+    """OAuth en una red federada: la persona elige el servidor, y cada servidor es una app distinta.
+
+    Reemplaza a `OAuthClient` en esas redes. La identidad la lee un `IdentityReader` aparte, con el
+    servidor que el token lleva anotado.
+    """
 
     async def authorization_url(
         self, server: str, *, state: str, redirect_uri: str, scopes: Sequence[str], code_challenge: str | None
@@ -90,14 +95,8 @@ class ServerOAuth(Protocol):
         """El token vuelve con `server` anotado."""
         ...
 
-    def can_refresh(self, token: Token) -> bool: ...
 
-    async def refresh(self, token: Token) -> Token: ...
-
-    async def revoke(self, token: Token) -> None: ...
-
-
-class CredentialLogin(Protocol):
+class CredentialLogin(TokenRefresher, Protocol):
     """Conectar con una credencial que la persona genera en la red, sin pasar por un diálogo de OAuth."""
 
     @property
@@ -111,22 +110,6 @@ class CredentialLogin(Protocol):
         La credencial no se guarda: se guarda el token.
         """
         ...
-
-    def can_refresh(self, token: Token) -> bool: ...
-
-    async def refresh(self, token: Token) -> Token: ...
-
-    async def revoke(self, token: Token) -> None: ...
-
-
-class TokenRefresher(Protocol):
-    """Lo que tienen en común las tres formas de conectar: renovar y revocar."""
-
-    def can_refresh(self, token: Token) -> bool: ...
-
-    async def refresh(self, token: Token) -> Token: ...
-
-    async def revoke(self, token: Token) -> None: ...
 
 
 class AssetDirectory(Protocol):

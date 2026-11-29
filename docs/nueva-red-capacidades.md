@@ -25,8 +25,9 @@ separados, en el [ADR 0002](adr/0002-capacidades-por-red.md).
 | `ProfileLookup` | `profiles` | Perfiles públicos de cuentas ajenas |
 | `WebhookParser` | `webhooks` | Saludo de suscripción, esquema de firma y traducción de los avisos |
 
-`OAuthClient`, `ServerOAuth` y `CredentialLogin` comparten `TokenRefresher`: renovar y revocar. Una red
-trae uno de los tres.
+`OAuthClient`, `ServerOAuth` y `CredentialLogin` heredan de `TokenRefresher`: renovar y revocar. Los dos
+OAuth heredan además de `OAuthFlow`, que dice qué permisos se piden y si se usa PKCE. Una red trae uno de
+los tres.
 
 Cada adaptador **hereda del puerto** y marca sus métodos con `@override`. Mypy lo exige
 (`explicit-override`), y así un cambio en el puerto se detecta en la definición de la clase
