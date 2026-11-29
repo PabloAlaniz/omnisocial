@@ -11,12 +11,8 @@ from datetime import datetime
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.google_business.client import (
-    GoogleBusinessClient,
-    api_error,
-    as_str,
-    unwrap,
-)
+from omnisocial.adapters.http.payload import as_str
+from omnisocial.adapters.providers.google_business.client import GoogleBusinessClient, api_error, unwrap
 from omnisocial.adapters.providers.google_business.config import GOOGLE_BUSINESS, GoogleBusinessOptions
 from omnisocial.application.ports import Publisher
 from omnisocial.domain.asset import Asset

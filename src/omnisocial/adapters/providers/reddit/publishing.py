@@ -10,7 +10,8 @@ from collections.abc import Mapping
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.reddit.client import RedditClient, api_error, as_dict, as_str, refusal
+from omnisocial.adapters.http.payload import as_dict, as_str
+from omnisocial.adapters.providers.reddit.client import RedditClient, api_error, refusal
 from omnisocial.adapters.providers.reddit.config import REDDIT, RedditOptions, community
 from omnisocial.application.ports import Publisher
 from omnisocial.domain.asset import Asset

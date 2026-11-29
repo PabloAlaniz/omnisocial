@@ -15,15 +15,9 @@ from dataclasses import dataclass
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_list
 from omnisocial.adapters.http.transport import HttpResponse, TransportError
-from omnisocial.adapters.providers.threads.client import (
-    ThreadsClient,
-    api_error,
-    as_dict,
-    as_list,
-    as_str,
-    unwrap,
-)
+from omnisocial.adapters.providers.threads.client import ThreadsClient, api_error, as_str, unwrap
 from omnisocial.adapters.providers.threads.config import THREADS, ThreadsOptions
 from omnisocial.application.ports import Publisher
 from omnisocial.domain.asset import Asset

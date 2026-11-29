@@ -7,15 +7,8 @@ from datetime import timedelta
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.pinterest.client import (
-    PinterestClient,
-    as_dict,
-    as_int,
-    as_list,
-    as_number,
-    as_str,
-    as_time,
-)
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str, parse_iso
+from omnisocial.adapters.providers.pinterest.client import PinterestClient, as_number
 from omnisocial.adapters.providers.pinterest.config import PINTEREST, PINTEREST_ACCOUNT
 from omnisocial.adapters.providers.pinterest.spec import ACCOUNT_CAPABILITIES, BOARD_SECTIONS
 from omnisocial.application.ports import AssetDirectory, Clock, ContentReader, InsightsReader, LookupReader
@@ -105,7 +98,7 @@ def _post(pin: dict[str, object], asset: Asset) -> Post:
     return Post(
         external_id=pin_id,
         asset_external_id=asset.external_id,
-        created_at=as_time(pin.get("created_at")),
+        created_at=parse_iso(pin.get("created_at")),
         text=as_str(pin.get("description")) or as_str(pin.get("title")),
         permalink=pin_url(pin_id),
         media_type=as_str(media.get("media_type")),
@@ -230,7 +223,7 @@ class PinterestInsightsReader(InsightsReader):
         found: list[MetricSeries] = []
         for name in wanted:
             points = tuple(
-                MetricPoint(as_time(day.get("date")), value)
+                MetricPoint(parse_iso(day.get("date")), value)
                 for day in days
                 if (value := as_number(as_dict(day.get("metrics")).get(name))) is not None
             )

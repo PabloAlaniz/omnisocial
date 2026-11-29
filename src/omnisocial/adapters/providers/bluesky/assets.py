@@ -6,7 +6,8 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.bluesky.client import BlueskyClient, as_str
+from omnisocial.adapters.http.payload import as_str
+from omnisocial.adapters.providers.bluesky.client import BlueskyClient
 from omnisocial.adapters.providers.bluesky.config import BLUESKY_ACCOUNT
 from omnisocial.adapters.providers.bluesky.session import own_session
 from omnisocial.adapters.providers.bluesky.spec import ACCOUNT_CAPABILITIES

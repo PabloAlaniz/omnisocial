@@ -17,8 +17,9 @@ from dataclasses import dataclass
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, TransportError
-from omnisocial.adapters.providers.x.client import XClient, as_dict, as_list, as_str
+from omnisocial.adapters.providers.x.client import XClient
 from omnisocial.adapters.providers.x.config import X, XOptions
 from omnisocial.adapters.providers.x.content import permalink
 from omnisocial.application.ports import Publisher

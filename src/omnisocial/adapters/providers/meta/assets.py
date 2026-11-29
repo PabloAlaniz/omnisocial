@@ -6,8 +6,9 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict
 from omnisocial.adapters.providers.meta.config import FACEBOOK_PAGE, INSTAGRAM_ACCOUNT
-from omnisocial.adapters.providers.meta.graph import GraphClient, as_dict, as_str
+from omnisocial.adapters.providers.meta.graph import GraphClient, as_str
 from omnisocial.adapters.providers.meta.spec import INSTAGRAM_CAPABILITIES, PAGE_CAPABILITIES
 from omnisocial.application.ports import AssetDirectory
 from omnisocial.domain.asset import DiscoveredAsset

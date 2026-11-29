@@ -11,8 +11,9 @@ from collections.abc import Mapping, Sequence
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_str
 from omnisocial.adapters.providers.discord.bot import message_url
-from omnisocial.adapters.providers.discord.client import DiscordClient, Look, as_dict, as_str, message
+from omnisocial.adapters.providers.discord.client import DiscordClient, Look, message
 from omnisocial.adapters.providers.discord.config import (
     DISCORD_WEBHOOK,
     DISCORD_WEBHOOK_CHANNEL,

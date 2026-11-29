@@ -8,6 +8,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from omnisocial.adapters.http.headers import HeaderTransport
+from omnisocial.adapters.http.payload import as_dict, as_int, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.domain.errors import OmnisocialError
 from omnisocial.domain.provider import ProviderId
@@ -26,22 +27,6 @@ _EXTENSIONS = {
     "video/quicktime": "mov",
     "video/webm": "webm",
 }
-
-
-def as_dict(value: object) -> dict[str, object]:
-    return value if isinstance(value, dict) else {}
-
-
-def as_list(value: object) -> list[dict[str, object]]:
-    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
-
-
-def as_str(value: object) -> str | None:
-    return value if isinstance(value, str) and value else None
-
-
-def as_int(value: object) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
 @dataclass(frozen=True, slots=True)

@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.x.client import XClient, as_dict, as_int, as_str
+from omnisocial.adapters.http.payload import as_dict, as_int, as_str
+from omnisocial.adapters.providers.x.client import XClient
 from omnisocial.adapters.providers.x.insights import post_count
 from omnisocial.adapters.providers.x.oauth import USER_FIELDS
 from omnisocial.application.ports import ProfileLookup

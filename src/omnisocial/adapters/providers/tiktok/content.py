@@ -6,7 +6,8 @@ from collections.abc import AsyncIterator, Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.tiktok.client import TikTokClient, as_int, as_list, as_str, from_epoch
+from omnisocial.adapters.http.payload import as_int, as_list, from_epoch
+from omnisocial.adapters.providers.tiktok.client import TikTokClient, as_str
 from omnisocial.application.ports import ContentReader
 from omnisocial.domain.asset import Asset
 from omnisocial.domain.content import Post

@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.youtube.client import YouTubeClient, as_dict, as_int, as_list, as_str
+from omnisocial.adapters.http.payload import as_count, as_dict, as_list, as_str
+from omnisocial.adapters.providers.youtube.client import YouTubeClient
 from omnisocial.adapters.providers.youtube.oauth import thumbnail
 from omnisocial.application.ports import ProfileLookup
 from omnisocial.domain.asset import Asset
@@ -23,8 +24,8 @@ def _profile(channel: dict[str, object]) -> PublicProfile:
         channel_id,
         username=as_str(snippet.get("customUrl")),
         name=as_str(snippet.get("title")),
-        followers=None if hidden else as_int(statistics.get("subscriberCount")),
-        posts=as_int(statistics.get("videoCount")),
+        followers=None if hidden else as_count(statistics.get("subscriberCount")),
+        posts=as_count(statistics.get("videoCount")),
         bio=as_str(snippet.get("description")),
         avatar_url=thumbnail(snippet),
         url=f"https://www.youtube.com/channel/{channel_id}",

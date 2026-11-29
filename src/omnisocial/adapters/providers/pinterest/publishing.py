@@ -15,14 +15,9 @@ from collections.abc import Mapping
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_str
 from omnisocial.adapters.http.transport import TransportError
-from omnisocial.adapters.providers.pinterest.client import (
-    PinterestClient,
-    api_error,
-    as_dict,
-    as_str,
-    unwrap,
-)
+from omnisocial.adapters.providers.pinterest.client import PinterestClient, api_error, unwrap
 from omnisocial.adapters.providers.pinterest.config import PINTEREST, PinterestOptions
 from omnisocial.adapters.providers.pinterest.reading import pin_url
 from omnisocial.application.ports import IdGenerator, Publisher

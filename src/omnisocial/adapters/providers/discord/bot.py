@@ -12,16 +12,9 @@ from dataclasses import replace
 from typing_extensions import override
 
 from omnisocial.adapters.http.oauth2 import OAuthApp, StandardOAuth
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, TransportError
-from omnisocial.adapters.providers.discord.client import (
-    DiscordClient,
-    Look,
-    as_dict,
-    as_int,
-    as_list,
-    as_str,
-    message,
-)
+from omnisocial.adapters.providers.discord.client import DiscordClient, Look, message
 from omnisocial.adapters.providers.discord.config import (
     DISCORD,
     DISCORD_GUILD,

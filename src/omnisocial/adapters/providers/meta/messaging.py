@@ -7,14 +7,9 @@ from datetime import timedelta
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_list
 from omnisocial.adapters.providers.meta.config import INSTAGRAM_ACCOUNT, META
-from omnisocial.adapters.providers.meta.graph import (
-    GraphClient,
-    as_dict,
-    as_list,
-    as_str,
-    parse_time,
-)
+from omnisocial.adapters.providers.meta.graph import GraphClient, as_str, parse_time
 from omnisocial.application.ports import MessagingGateway
 from omnisocial.domain.asset import Asset
 from omnisocial.domain.errors import ProviderError

@@ -6,14 +6,8 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.reddit.client import (
-    RedditClient,
-    as_dict,
-    as_int,
-    as_list,
-    as_str,
-    from_epoch,
-)
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str, from_epoch
+from omnisocial.adapters.providers.reddit.client import RedditClient
 from omnisocial.adapters.providers.reddit.config import REDDIT, REDDIT_ACCOUNT, SITE, community
 from omnisocial.adapters.providers.reddit.oauth import me
 from omnisocial.adapters.providers.reddit.spec import ACCOUNT_CAPABILITIES, FLAIRS

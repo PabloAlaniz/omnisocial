@@ -6,7 +6,8 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.tiktok.client import TikTokClient, as_dict, as_str
+from omnisocial.adapters.http.payload import as_dict
+from omnisocial.adapters.providers.tiktok.client import TikTokClient, as_str
 from omnisocial.adapters.providers.tiktok.config import TIKTOK, TIKTOK_ACCOUNT
 from omnisocial.adapters.providers.tiktok.spec import ACCOUNT_CAPABILITIES
 from omnisocial.application.ports import AssetDirectory

@@ -16,8 +16,9 @@ from dataclasses import dataclass
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_list
 from omnisocial.adapters.http.transport import TransportError
-from omnisocial.adapters.providers.mastodon.client import MastodonClient, Payload, as_dict, as_list, as_str
+from omnisocial.adapters.providers.mastodon.client import MastodonClient, Payload, as_str
 from omnisocial.adapters.providers.mastodon.config import MastodonOptions
 from omnisocial.application.ports import IdGenerator, Publisher
 from omnisocial.domain.asset import Asset

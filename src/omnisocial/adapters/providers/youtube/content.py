@@ -10,15 +10,9 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_count, as_dict, as_list, as_str, parse_iso
 from omnisocial.adapters.providers.youtube.assets import UPLOADS
-from omnisocial.adapters.providers.youtube.client import (
-    YouTubeClient,
-    as_dict,
-    as_int,
-    as_list,
-    as_str,
-    parse_time,
-)
+from omnisocial.adapters.providers.youtube.client import YouTubeClient
 from omnisocial.adapters.providers.youtube.oauth import own_channel, thumbnail
 from omnisocial.application.ports import ContentReader
 from omnisocial.domain.asset import Asset
@@ -36,15 +30,15 @@ def _post(video: dict[str, object], asset: Asset) -> Post:
     return Post(
         external_id=video_id,
         asset_external_id=asset.external_id,
-        created_at=parse_time(snippet.get("publishedAt")),
+        created_at=parse_iso(snippet.get("publishedAt")),
         text=as_str(snippet.get("title")),
         permalink=f"https://www.youtube.com/watch?v={video_id}",
         media_type="video",
         media_url=thumbnail(snippet),
         # Un video puede ocultar los likes o tener los comentarios desactivados: el contador no viene.
-        like_count=as_int(statistics.get("likeCount")),
-        comment_count=as_int(statistics.get("commentCount")),
-        view_count=as_int(statistics.get("viewCount")),
+        like_count=as_count(statistics.get("likeCount")),
+        comment_count=as_count(statistics.get("commentCount")),
+        view_count=as_count(statistics.get("viewCount")),
         raw=video,
     )
 
@@ -82,7 +76,7 @@ class YouTubeContentReader(ContentReader):
         ids: list[str] = []
         async for page in self._client.pages("playlistItems", token.access_token, query):
             for details in (as_dict(item.get("contentDetails")) for item in page):
-                published = parse_time(details.get("videoPublishedAt"))
+                published = parse_iso(details.get("videoPublishedAt"))
                 video_id = as_str(details.get("videoId"))
                 if window.is_before(published):
                     return ids

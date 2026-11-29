@@ -7,7 +7,8 @@ from dataclasses import replace
 from typing_extensions import override
 
 from omnisocial.adapters.http.oauth2 import OAuthApp, StandardOAuth
-from omnisocial.adapters.providers.whatsapp.client import WhatsAppClient, as_str
+from omnisocial.adapters.http.payload import as_str
+from omnisocial.adapters.providers.whatsapp.client import WhatsAppClient
 from omnisocial.adapters.providers.whatsapp.config import WHATSAPP
 from omnisocial.adapters.providers.whatsapp.spec import SPEC, oauth_spec
 from omnisocial.application.ports import Clock, IdentityReader

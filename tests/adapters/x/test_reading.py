@@ -7,9 +7,10 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
+from omnisocial.adapters.http.payload import parse_iso
 from omnisocial.adapters.http.transport import HttpResponse
 from omnisocial.adapters.providers.x.assets import XAssetDirectory
-from omnisocial.adapters.providers.x.client import XClient, iso, parse_time
+from omnisocial.adapters.providers.x.client import XClient, iso
 from omnisocial.adapters.providers.x.comments import XCommentGateway
 from omnisocial.adapters.providers.x.config import X_ACCOUNT, XConfig
 from omnisocial.adapters.providers.x.content import XContentReader
@@ -49,10 +50,10 @@ def test_la_configuracion_valida_lo_basico() -> None:
     assert "secreto" not in repr(config())
     assert "token-app" not in repr(config())
     assert iso(datetime(2026, 11, 20, 7, tzinfo=UTC)) == "2026-11-20T07:00:00Z"
-    assert parse_time("2026-11-20T07:00:00.000Z") == datetime(2026, 11, 20, 7, tzinfo=UTC)
-    assert parse_time("2026-11-20T07:00:00") == datetime(2026, 11, 20, 7, tzinfo=UTC)
-    assert parse_time("ayer") is None
-    assert parse_time(None) is None
+    assert parse_iso("2026-11-20T07:00:00.000Z") == datetime(2026, 11, 20, 7, tzinfo=UTC)
+    assert parse_iso("2026-11-20T07:00:00") == datetime(2026, 11, 20, 7, tzinfo=UTC)
+    assert parse_iso("ayer") is None
+    assert parse_iso(None) is None
 
 
 @pytest.mark.parametrize(

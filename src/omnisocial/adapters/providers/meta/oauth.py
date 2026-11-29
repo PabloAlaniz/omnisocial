@@ -9,15 +9,9 @@ from urllib.parse import urlencode
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list
 from omnisocial.adapters.providers.meta.config import META
-from omnisocial.adapters.providers.meta.graph import (
-    GraphClient,
-    as_dict,
-    as_int,
-    as_list,
-    as_str,
-    parse_time,
-)
+from omnisocial.adapters.providers.meta.graph import GraphClient, as_str, parse_time
 from omnisocial.application.ports import Clock, IdentityReader, OAuthClient
 from omnisocial.domain.authorization import Purpose
 from omnisocial.domain.errors import ProviderError

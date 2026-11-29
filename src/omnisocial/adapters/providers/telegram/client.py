@@ -10,8 +10,8 @@ import json as jsonlib
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime
 
+from omnisocial.adapters.http.payload import as_dict, as_int, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.adapters.providers.telegram.config import TELEGRAM, TelegramConfig
 from omnisocial.adapters.providers.telegram.spec import ERRORS
@@ -20,31 +20,6 @@ from omnisocial.domain.errors import OmnisocialError, ProviderError, TokenReject
 _CLIENT_ERROR = 400
 TOKEN = re.compile(r"\d+:[A-Za-z0-9_-]{30,}")
 """La forma de un token de bot: el id del bot, dos puntos y una clave."""
-
-
-def as_dict(value: object) -> dict[str, object]:
-    return value if isinstance(value, dict) else {}
-
-
-def as_list(value: object) -> list[dict[str, object]]:
-    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
-
-
-def as_str(value: object) -> str | None:
-    return value if isinstance(value, str) and value else None
-
-
-def as_int(value: object) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
-
-
-def from_epoch(value: object) -> datetime | None:
-    seconds = as_int(value)
-    try:
-        return datetime.fromtimestamp(seconds, UTC) if seconds is not None else None
-    except (ValueError, OverflowError, OSError):
-        # Un número que no cabe en una fecha.
-        return None
 
 
 @dataclass(frozen=True, slots=True)

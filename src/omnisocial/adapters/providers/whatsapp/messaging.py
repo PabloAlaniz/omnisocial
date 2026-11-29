@@ -7,7 +7,8 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.whatsapp.client import WhatsAppClient, as_dict, as_list, as_str
+from omnisocial.adapters.http.payload import as_dict, as_list, as_str
+from omnisocial.adapters.providers.whatsapp.client import WhatsAppClient
 from omnisocial.adapters.providers.whatsapp.config import WHATSAPP, WHATSAPP_NUMBER
 from omnisocial.adapters.providers.whatsapp.spec import (
     MAX_CAPTION,

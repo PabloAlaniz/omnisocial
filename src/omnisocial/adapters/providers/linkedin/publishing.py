@@ -12,18 +12,9 @@ from collections.abc import Mapping, Sequence
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, TransportError
-from omnisocial.adapters.providers.linkedin.client import (
-    LinkedInClient,
-    api_error,
-    as_dict,
-    as_int,
-    as_list,
-    as_str,
-    bearer,
-    encode,
-    unwrap,
-)
+from omnisocial.adapters.providers.linkedin.client import LinkedInClient, api_error, bearer, encode, unwrap
 from omnisocial.adapters.providers.linkedin.config import LINKEDIN, LinkedInOptions, urn
 from omnisocial.adapters.providers.linkedin.content import permalink
 from omnisocial.adapters.providers.linkedin.text import escape

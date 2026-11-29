@@ -6,9 +6,10 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from omnisocial.adapters.http.payload import parse_iso
 from omnisocial.adapters.http.transport import HttpResponse
 from omnisocial.adapters.providers.bluesky.assets import BlueskyAssetDirectory
-from omnisocial.adapters.providers.bluesky.client import BlueskyClient, iso, parse_time
+from omnisocial.adapters.providers.bluesky.client import BlueskyClient, iso
 from omnisocial.adapters.providers.bluesky.comments import BlueskyCommentGateway
 from omnisocial.adapters.providers.bluesky.config import BLUESKY_ACCOUNT
 from omnisocial.adapters.providers.bluesky.content import BlueskyContentReader
@@ -47,10 +48,10 @@ REPLY_URI = "at://did:plc:otra/app.bsky.feed.post/3kxyz"
 
 def test_fechas() -> None:
     assert iso(datetime(2026, 11, 20, 7, tzinfo=UTC)) == "2026-11-20T07:00:00.000Z"
-    assert parse_time("2026-11-20T07:00:00.000Z") == datetime(2026, 11, 20, 7, tzinfo=UTC)
-    assert parse_time("2026-11-20T07:00:00") == datetime(2026, 11, 20, 7, tzinfo=UTC)
-    assert parse_time("ayer") is None
-    assert parse_time(None) is None
+    assert parse_iso("2026-11-20T07:00:00.000Z") == datetime(2026, 11, 20, 7, tzinfo=UTC)
+    assert parse_iso("2026-11-20T07:00:00") == datetime(2026, 11, 20, 7, tzinfo=UTC)
+    assert parse_iso("ayer") is None
+    assert parse_iso(None) is None
 
 
 @pytest.mark.parametrize(

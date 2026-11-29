@@ -9,7 +9,8 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.x.client import XClient, as_dict, as_int, as_list, as_str, parse_time
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str, parse_iso
+from omnisocial.adapters.providers.x.client import XClient
 from omnisocial.adapters.providers.x.config import X
 from omnisocial.application.ports import CommentGateway
 from omnisocial.domain.asset import Asset
@@ -28,7 +29,7 @@ def _comment(item: dict[str, object], object_id: str, authors: dict[str, str]) -
     return Comment(
         external_id=str(item["id"]),
         object_external_id=object_id,
-        created_at=parse_time(item.get("created_at")),
+        created_at=parse_iso(item.get("created_at")),
         text=as_str(item.get("text")),
         author_id=author,
         author_name=authors.get(author or ""),

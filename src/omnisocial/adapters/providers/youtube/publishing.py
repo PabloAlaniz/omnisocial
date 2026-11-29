@@ -17,15 +17,9 @@ from dataclasses import dataclass
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, TransportError
-from omnisocial.adapters.providers.youtube.client import (
-    YouTubeClient,
-    api_error,
-    as_dict,
-    as_list,
-    as_str,
-    bearer,
-)
+from omnisocial.adapters.providers.youtube.client import YouTubeClient, api_error, bearer
 from omnisocial.adapters.providers.youtube.config import YOUTUBE, YouTubeOptions
 from omnisocial.application.ports import Publisher
 from omnisocial.domain.asset import Asset

@@ -12,8 +12,9 @@ from urllib.parse import urlencode
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_int
 from omnisocial.adapters.http.transport import HttpResponse
-from omnisocial.adapters.providers.mastodon.client import MastodonClient, as_dict, as_int, as_str
+from omnisocial.adapters.providers.mastodon.client import MastodonClient, as_str
 from omnisocial.adapters.providers.mastodon.config import MastodonConfig
 from omnisocial.application.ports import Clock, IdentityReader, ServerAppStore, ServerOAuth
 from omnisocial.domain.authorization import Purpose, ServerApp

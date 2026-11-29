@@ -6,7 +6,8 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.x.client import XClient, as_dict, as_int
+from omnisocial.adapters.http.payload import as_dict, as_int
+from omnisocial.adapters.providers.x.client import XClient
 from omnisocial.adapters.providers.x.config import X_ACCOUNT
 from omnisocial.adapters.providers.x.oauth import own_account
 from omnisocial.application.ports import Clock, InsightsReader

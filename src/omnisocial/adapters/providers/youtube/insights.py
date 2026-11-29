@@ -10,7 +10,8 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.youtube.client import YouTubeClient, as_dict, as_int
+from omnisocial.adapters.http.payload import as_count, as_dict
+from omnisocial.adapters.providers.youtube.client import YouTubeClient
 from omnisocial.adapters.providers.youtube.config import YOUTUBE_CHANNEL
 from omnisocial.adapters.providers.youtube.oauth import own_channel
 from omnisocial.application.ports import Clock, InsightsReader
@@ -69,5 +70,5 @@ class YouTubeInsightsReader(InsightsReader):
         return [
             MetricSeries(name, Period.LIFETIME, (MetricPoint(now, float(value)),))
             for name in wanted
-            if (value := as_int(statistics.get(name))) is not None
+            if (value := as_count(statistics.get(name))) is not None
         ]

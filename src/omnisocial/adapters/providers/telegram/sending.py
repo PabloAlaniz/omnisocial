@@ -15,17 +15,9 @@ from dataclasses import dataclass
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, TransportError
-from omnisocial.adapters.providers.telegram.client import (
-    TelegramClient,
-    Upload,
-    api_error,
-    as_dict,
-    as_int,
-    as_list,
-    as_str,
-    unwrap,
-)
+from omnisocial.adapters.providers.telegram.client import TelegramClient, Upload, api_error, unwrap
 from omnisocial.adapters.providers.telegram.config import TELEGRAM, TelegramOptions
 from omnisocial.adapters.providers.telegram.spec import MAX_CAPTION, MESSAGE_LIMITS, REPLY_WINDOW
 from omnisocial.application.ports import IdGenerator, MessagingGateway, Publisher

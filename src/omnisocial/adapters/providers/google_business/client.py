@@ -3,42 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Mapping
-from datetime import UTC, datetime
 
+from omnisocial.adapters.http.payload import as_dict, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.google_business.config import GOOGLE_BUSINESS, GoogleBusinessConfig
 from omnisocial.adapters.providers.google_business.spec import ERRORS
 from omnisocial.domain.errors import OmnisocialError
 
 _CLIENT_ERROR = 400
-
-
-def as_dict(value: object) -> dict[str, object]:
-    return value if isinstance(value, dict) else {}
-
-
-def as_list(value: object) -> list[dict[str, object]]:
-    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
-
-
-def as_str(value: object) -> str | None:
-    return value if isinstance(value, str) and value else None
-
-
-def as_int(value: object) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
-
-
-def as_time(value: object) -> datetime | None:
-    text = as_str(value)
-    if text is None:
-        return None
-    try:
-        moment = datetime.fromisoformat(text)
-    except ValueError:
-        return None
-    # Google manda la zona (`Z`); si alguna vez falta, la fecha es UTC y no una sin zona.
-    return moment if moment.tzinfo is not None else moment.replace(tzinfo=UTC)
 
 
 def _code(error: Mapping[str, object]) -> str | None:

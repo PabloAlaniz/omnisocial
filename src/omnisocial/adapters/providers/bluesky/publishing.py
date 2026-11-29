@@ -12,8 +12,9 @@ from collections.abc import Mapping
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_str
 from omnisocial.adapters.http.transport import TransportError
-from omnisocial.adapters.providers.bluesky.client import BlueskyClient, as_str, iso
+from omnisocial.adapters.providers.bluesky.client import BlueskyClient, iso
 from omnisocial.adapters.providers.bluesky.comments import BlueskyCommentGateway, reference
 from omnisocial.adapters.providers.bluesky.config import BLUESKY, POST, BlueskyOptions, post_url, rkey
 from omnisocial.adapters.providers.bluesky.richtext import facets

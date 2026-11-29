@@ -7,7 +7,8 @@ from dataclasses import replace
 from typing_extensions import override
 
 from omnisocial.adapters.http.oauth2 import OAuthApp, StandardOAuth
-from omnisocial.adapters.providers.pinterest.client import PinterestClient, as_str
+from omnisocial.adapters.http.payload import as_str
+from omnisocial.adapters.providers.pinterest.client import PinterestClient
 from omnisocial.adapters.providers.pinterest.config import PINTEREST
 from omnisocial.adapters.providers.pinterest.spec import SPEC, oauth_spec
 from omnisocial.application.ports import Clock, IdentityReader

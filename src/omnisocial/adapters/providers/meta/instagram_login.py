@@ -18,12 +18,13 @@ from urllib.parse import urlencode
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.adapters.providers.meta.catalog import DEFAULT_CATALOG
 from omnisocial.adapters.providers.meta.comments import MetaCommentGateway
 from omnisocial.adapters.providers.meta.config import INSTAGRAM, INSTAGRAM_ACCOUNT, MetaConfig
 from omnisocial.adapters.providers.meta.content import MetaContentReader
-from omnisocial.adapters.providers.meta.graph import GraphClient, as_dict, as_int, as_list, as_str
+from omnisocial.adapters.providers.meta.graph import GraphClient, as_str
 from omnisocial.adapters.providers.meta.insights import MetaInsightsReader
 from omnisocial.adapters.providers.meta.publishing import MetaPublisher
 from omnisocial.adapters.providers.meta.spec import ERRORS, INSTAGRAM_LOGIN_CAPABILITIES, INSTAGRAM_SPEC

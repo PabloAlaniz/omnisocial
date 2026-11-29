@@ -16,15 +16,8 @@ from urllib.parse import urlencode, urlsplit, urlunsplit
 from omniwebhook import IncomingRequest, Rejected, Verification, Verified, Verifier
 from typing_extensions import override
 
-from omnisocial.adapters.providers.telegram.client import (
-    TelegramClient,
-    as_dict,
-    as_int,
-    as_list,
-    as_str,
-    from_epoch,
-    unwrap,
-)
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str, from_epoch
+from omnisocial.adapters.providers.telegram.client import TelegramClient, unwrap
 from omnisocial.adapters.providers.telegram.config import TELEGRAM
 from omnisocial.adapters.providers.telegram.session import bot
 from omnisocial.application.ports import WebhookParser

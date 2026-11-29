@@ -7,7 +7,8 @@ from dataclasses import replace
 from typing_extensions import override
 
 from omnisocial.adapters.http.oauth2 import OAuthApp, StandardOAuth
-from omnisocial.adapters.providers.youtube.client import YouTubeClient, as_dict, as_list, as_str
+from omnisocial.adapters.http.payload import as_dict, as_list, as_str
+from omnisocial.adapters.providers.youtube.client import YouTubeClient
 from omnisocial.adapters.providers.youtube.config import YOUTUBE
 from omnisocial.adapters.providers.youtube.spec import SPEC, oauth_spec
 from omnisocial.application.ports import Clock, IdentityReader

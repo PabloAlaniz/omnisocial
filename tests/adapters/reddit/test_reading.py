@@ -7,8 +7,9 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
+from omnisocial.adapters.http.payload import from_epoch
 from omnisocial.adapters.http.transport import HttpResponse
-from omnisocial.adapters.providers.reddit.client import RedditClient, from_epoch
+from omnisocial.adapters.providers.reddit.client import RedditClient
 from omnisocial.adapters.providers.reddit.config import RedditOptions, community
 from omnisocial.adapters.providers.reddit.oauth import reddit_oauth
 from omnisocial.adapters.providers.reddit.provider import reddit_provider
