@@ -26,7 +26,6 @@ from omnisocial.domain.token import Token, TokenKind
 
 # RFC 6749: la credencial (el código o el token de renovación) venció, fue revocada o ya se usó.
 _GRANT_DEAD = "invalid_grant"
-_CLIENT_ERROR = 400
 _SCOPE_SEPARATORS = re.compile(r"[,\s]+")
 
 
@@ -159,8 +158,8 @@ class StandardOAuth(OAuthClient):
         code = as_str(body.get("error"))
         if code is not None:
             raise self._error(response, code, as_str(body.get("error_description")) or code)
-        if response.status >= _CLIENT_ERROR or not (revoking or isinstance(response.data, dict)):
-            raise self._error(response, None, response.text[:300] or f"HTTP {response.status}")
+        if response.failed or not (revoking or isinstance(response.data, dict)):
+            raise self._error(response, None, response.summary())
         return body
 
     def _error(self, response: HttpResponse, code: str | None, message: str) -> Exception:

@@ -24,8 +24,6 @@ from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, P
 from omnisocial.domain.publishing import Draft, Media, MediaKind, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
 _SAYS_WHY = frozenset(
     {
@@ -115,7 +113,7 @@ class BlueskyPublisher(Publisher):
     async def _create(self, asset: Asset, token: Token, record: dict[str, object]) -> dict[str, str]:
         body = {"repo": asset.external_id, "collection": POST, "record": record}
         response = await self._client.call("com.atproto.repo.createRecord", token, body)
-        if _CLIENT_ERROR <= response.status < _SERVER_ERROR:
+        if response.rejected:
             # Un 4xx es un rechazo: Bluesky no creó nada.
             raise _not_published(self._client.error(response), response.status)
         created = self._client.unwrap(response)

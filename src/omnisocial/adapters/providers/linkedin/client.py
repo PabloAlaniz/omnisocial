@@ -16,8 +16,6 @@ from omnisocial.adapters.providers.linkedin.config import LINKEDIN, LinkedInConf
 from omnisocial.adapters.providers.linkedin.spec import ERRORS
 from omnisocial.domain.errors import OmnisocialError
 
-_CLIENT_ERROR = 400
-
 
 def from_millis(value: object) -> datetime | None:
     millis = as_int(value)
@@ -35,14 +33,14 @@ def api_error(response: HttpResponse) -> OmnisocialError:
     if code is None and as_int(body.get("serviceErrorCode")) is not None:
         # Las respuestas viejas no traen `code`: queda el número.
         code = str(body["serviceErrorCode"])
-    message = as_str(body.get("message")) or response.text[:300] or f"HTTP {response.status}"
+    message = as_str(body.get("message")) or response.summary()
     return ERRORS.error(
         LINKEDIN, message, status=response.status, code=code, retry_after=response.retry_after()
     )
 
 
 def unwrap(response: HttpResponse) -> dict[str, object]:
-    if response.status >= _CLIENT_ERROR:
+    if response.failed:
         raise api_error(response)
     return as_dict(response.data)
 

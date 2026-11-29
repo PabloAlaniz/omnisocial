@@ -20,8 +20,6 @@ from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, P
 from omnisocial.domain.publishing import Draft, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
 _SAYS_WHY = frozenset(
     {
@@ -113,7 +111,7 @@ class GoogleBusinessPublisher(Publisher):
             token.access_token,
             json=local_post(draft, options, config.language_code),
         )
-        if _CLIENT_ERROR <= response.status < _SERVER_ERROR:
+        if response.rejected:
             # Un 4xx es un rechazo: Google no creó nada.
             raise _not_published(api_error(response), response.status)
         return _outcome(unwrap(response))

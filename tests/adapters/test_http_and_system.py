@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from omnisocial.adapters.http.httpx_transport import HttpxTransport
-from omnisocial.adapters.http.transport import TransportError
+from omnisocial.adapters.http.transport import HttpResponse, TransportError
 from omnisocial.adapters.system import SystemClock, SystemSecrets, UuidGenerator, uniform_jitter
 
 
@@ -76,3 +76,18 @@ async def test_transporte_httpx_cuerpo_binario() -> None:
     assert (response.status, response.header("range")) == (308, "bytes=0-3")
     assert seen[0].content == b"\x00\x01\x02\x03"
     assert seen[0].headers["content-range"] == "bytes 0-3/8"
+
+
+@pytest.mark.parametrize(
+    ("status", "failed", "rejected"),
+    [(200, False, False), (204, False, False), (400, True, True), (499, True, True), (500, True, False)],
+)
+def test_la_respuesta_dice_si_fallo_y_si_fue_un_rechazo(status: int, *, failed: bool, rejected: bool) -> None:
+    """Un 4xx es un rechazo: la red no hizo nada. Un 5xx falló, pero no asegura que no haya hecho nada."""
+    response = HttpResponse(status)
+    assert (response.failed, response.rejected) == (failed, rejected)
+
+
+def test_el_resumen_de_un_error_sin_explicacion() -> None:
+    assert HttpResponse(502).summary() == "HTTP 502"
+    assert HttpResponse(400, text="x" * 500).summary() == "x" * 300

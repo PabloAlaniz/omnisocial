@@ -10,7 +10,6 @@ from omnisocial.adapters.providers.whatsapp.config import WHATSAPP, WhatsAppConf
 from omnisocial.adapters.providers.whatsapp.spec import ERRORS, PERMISSION
 from omnisocial.domain.errors import OmnisocialError
 
-_CLIENT_ERROR = 400
 _PERMISSION_CODES = range(200, 300)
 _GENERAL_PERMISSION = 10
 _MAX_PAGES = 20
@@ -23,7 +22,7 @@ def api_error(response: HttpResponse) -> OmnisocialError:
     if number == _GENERAL_PERMISSION or (number is not None and number in _PERMISSION_CODES):
         code = PERMISSION
     details = as_str(as_dict(error.get("error_data")).get("details"))
-    message = as_str(error.get("message")) or response.text[:300] or f"HTTP {response.status}"
+    message = as_str(error.get("message")) or response.summary()
     return ERRORS.error(
         WHATSAPP,
         f"{message} ({details})" if details else message,
@@ -34,7 +33,7 @@ def api_error(response: HttpResponse) -> OmnisocialError:
 
 
 def unwrap(response: HttpResponse) -> dict[str, object]:
-    if response.status >= _CLIENT_ERROR:
+    if response.failed:
         raise api_error(response)
     return as_dict(response.data)
 

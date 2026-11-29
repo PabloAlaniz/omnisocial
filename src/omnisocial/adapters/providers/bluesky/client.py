@@ -13,7 +13,6 @@ from omnisocial.application.ports import Clock
 from omnisocial.domain.errors import OmnisocialError
 from omnisocial.domain.token import Token
 
-_CLIENT_ERROR = 400
 _TOO_MANY_REQUESTS = 429
 
 Query = Mapping[str, str | int]
@@ -46,7 +45,7 @@ class BlueskyClient:
 
     def error(self, response: HttpResponse) -> OmnisocialError:
         body = as_dict(response.data)
-        message = as_str(body.get("message")) or response.text[:300] or f"HTTP {response.status}"
+        message = as_str(body.get("message")) or response.summary()
         return ERRORS.error(
             BLUESKY,
             message,
@@ -63,7 +62,7 @@ class BlueskyClient:
         return max(0.0, int(reset) - self._clock.now().timestamp())
 
     def unwrap(self, response: HttpResponse) -> dict[str, object]:
-        if response.status >= _CLIENT_ERROR:
+        if response.failed:
             raise self.error(response)
         return as_dict(response.data)
 

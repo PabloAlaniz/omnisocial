@@ -80,7 +80,7 @@ class TikTokClient:
         code = as_str(error.get("code"))
         if code == "ok":
             return as_dict(body.get("data"))
-        message = as_str(error.get("message")) or response.text[:300] or f"HTTP {response.status}"
+        message = as_str(error.get("message")) or response.summary()
         if ERRORS.classify(status=response.status, code=code) is ErrorKind.TOKEN_DEAD:
             message = f"TikTok rechazó el token: {message}"
         raise ERRORS.error(

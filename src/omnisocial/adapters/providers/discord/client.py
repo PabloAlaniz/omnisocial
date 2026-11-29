@@ -15,7 +15,6 @@ from omnisocial.domain.provider import ProviderId
 from omnisocial.domain.publishing import Media, MediaKind
 from omnisocial.domain.spec import ErrorTable
 
-_CLIENT_ERROR = 400
 SUPPRESS_EMBEDS = 1 << 2
 SUPPRESS_NOTIFICATIONS = 1 << 12
 _EXTENSIONS = {
@@ -136,7 +135,7 @@ class DiscordClient:
     def error(self, response: HttpResponse) -> OmnisocialError:
         body = as_dict(response.data)
         code = as_int(body.get("code"))
-        message = as_str(body.get("message")) or response.text[:300] or f"HTTP {response.status}"
+        message = as_str(body.get("message")) or response.summary()
         wait = body.get("retry_after")
         retry_after = float(wait) if isinstance(wait, int | float) and not isinstance(wait, bool) else None
         return self._errors.error(
@@ -149,7 +148,7 @@ class DiscordClient:
         )
 
     def unwrap(self, response: HttpResponse) -> object:
-        if response.status >= _CLIENT_ERROR:
+        if response.failed:
             raise self.error(response)
         return response.data
 

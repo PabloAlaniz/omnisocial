@@ -10,8 +10,6 @@ from omnisocial.adapters.providers.google_business.config import GOOGLE_BUSINESS
 from omnisocial.adapters.providers.google_business.spec import ERRORS
 from omnisocial.domain.errors import OmnisocialError
 
-_CLIENT_ERROR = 400
-
 
 def _code(error: Mapping[str, object]) -> str | None:
     """El motivo más preciso que la tabla conozca: el de los detalles o, si no, el estado."""
@@ -22,7 +20,7 @@ def _code(error: Mapping[str, object]) -> str | None:
 
 def api_error(response: HttpResponse) -> OmnisocialError:
     error = as_dict(as_dict(response.data).get("error"))
-    message = as_str(error.get("message")) or response.text[:300] or f"HTTP {response.status}"
+    message = as_str(error.get("message")) or response.summary()
     return ERRORS.error(
         GOOGLE_BUSINESS,
         message,
@@ -33,7 +31,7 @@ def api_error(response: HttpResponse) -> OmnisocialError:
 
 
 def unwrap(response: HttpResponse) -> dict[str, object]:
-    if response.status >= _CLIENT_ERROR:
+    if response.failed:
         raise api_error(response)
     return as_dict(response.data)
 

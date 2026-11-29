@@ -12,7 +12,6 @@ from omnisocial.adapters.providers.x.spec import ERRORS
 from omnisocial.application.ports import Clock
 from omnisocial.domain.errors import OmnisocialError, ProviderError
 
-_CLIENT_ERROR = 400
 _TOO_MANY_REQUESTS = 429
 
 Query = Mapping[str, str | int]
@@ -61,7 +60,7 @@ class XClient:
         code, message = _problem(as_dict(response.data))
         return ERRORS.error(
             X,
-            message or response.text[:300] or f"HTTP {response.status}",
+            message or response.summary(),
             status=response.status,
             code=code,
             retry_after=self._retry_after(response),
@@ -75,7 +74,7 @@ class XClient:
         return max(0.0, int(reset) - self._clock.now().timestamp())
 
     def unwrap(self, response: HttpResponse) -> dict[str, object]:
-        if response.status >= _CLIENT_ERROR:
+        if response.failed:
             raise self.error(response)
         return as_dict(response.data)
 

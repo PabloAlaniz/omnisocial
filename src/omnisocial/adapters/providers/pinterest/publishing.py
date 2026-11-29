@@ -26,8 +26,6 @@ from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, P
 from omnisocial.domain.publishing import Draft, Media, MediaKind, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
 _SAYS_WHY = frozenset(
     {
@@ -141,7 +139,7 @@ class PinterestPublisher(Publisher):
 
     async def _create(self, token: str, pin: Mapping[str, object]) -> Outcome:
         response = await self._client.call("POST", "pins", token, json=pin)
-        if _CLIENT_ERROR <= response.status < _SERVER_ERROR:
+        if response.rejected:
             # Un 4xx es un rechazo: Pinterest no creó nada.
             raise _not_published(api_error(response), response.status)
         pin_id = as_str(unwrap(response).get("id"))
@@ -195,6 +193,6 @@ class PinterestPublisher(Publisher):
             headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
             retry_safe="subir el mismo archivo otra vez no crea nada",
         )
-        if sent.status >= _CLIENT_ERROR:
+        if sent.failed:
             raise ProviderError(PINTEREST, f"La subida del video falló (HTTP {sent.status}).")
         return media_id

@@ -18,7 +18,6 @@ from omnisocial.domain.token import Token
 # Los ids de esta API llegan a veces como número: se leen como texto igual.
 as_str = as_id
 
-_CLIENT_ERROR = 400
 _TOO_MANY_REQUESTS = 429
 _BREAK = re.compile(r"<br\s*/?>|</p>\s*<p>", re.IGNORECASE)
 _TAG = re.compile(r"<[^>]+>")
@@ -71,12 +70,7 @@ class MastodonClient:
 
     def error(self, response: HttpResponse) -> OmnisocialError:
         body = as_dict(response.data)
-        message = (
-            as_str(body.get("error_description"))
-            or as_str(body.get("error"))
-            or response.text[:300]
-            or f"HTTP {response.status}"
-        )
+        message = as_str(body.get("error_description")) or as_str(body.get("error")) or response.summary()
         # El protocolo no tiene códigos de error: el permiso faltante se reconoce por el mensaje.
         code = OUT_OF_SCOPE if "outside the authorized scopes" in message else None
         return ERRORS.error(
@@ -95,7 +89,7 @@ class MastodonClient:
         return max(0.0, (reset - self._clock.now()).total_seconds())
 
     def unwrap(self, response: HttpResponse) -> dict[str, object]:
-        if response.status >= _CLIENT_ERROR:
+        if response.failed:
             raise self.error(response)
         return as_dict(response.data)
 
@@ -138,7 +132,7 @@ class MastodonClient:
         query = dict(params)
         while True:
             response = await self.call("GET", path, token, params=query)
-            if response.status >= _CLIENT_ERROR:
+            if response.failed:
                 raise self.error(response)
             page = as_list(response.data)
             yield page

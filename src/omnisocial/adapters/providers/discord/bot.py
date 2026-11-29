@@ -39,8 +39,6 @@ from omnisocial.domain.lookup import Choice
 from omnisocial.domain.publishing import Draft, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 _ADMINISTRATOR = 1 << 3
 _MANAGE_GUILD = 1 << 5
 _PAGE = 200
@@ -78,7 +76,7 @@ class DiscordBot:
 
     async def get(self, path: str, params: Mapping[str, str | int] | None = None) -> object:
         response = await self.client.request("GET", path, authorization=self._authorization, params=params)
-        if response.status >= _CLIENT_ERROR:
+        if response.failed:
             raise self.failure(response)
         return response.data
 
@@ -228,10 +226,10 @@ class DiscordPublisher(Publisher):
         return f"channels/{channel}/messages", {**body, "nonce": nonce, "enforce_nonce": True}
 
     def _raise_for_status(self, response: HttpResponse) -> None:
-        if _CLIENT_ERROR <= response.status < _SERVER_ERROR:
+        if response.rejected:
             # Un 4xx es un rechazo: Discord no creó nada.
             raise _not_published(self._bot.failure(response), response.status)
-        if response.status >= _SERVER_ERROR:
+        if response.failed:
             raise self._bot.failure(response)
 
     @override
@@ -277,7 +275,7 @@ class DiscordPublisher(Publisher):
                 f"channels/{channel_id}/messages/{message_id}/crosspost",
                 authorization=self._bot.authorization,
             )
-            if response.status >= _CLIENT_ERROR:
+            if response.failed:
                 raise self._bot.failure(response)
         except (ProviderError, TransportError) as error:
             return replace(
@@ -297,5 +295,5 @@ class DiscordPublisher(Publisher):
         response = await self._bot.client.request(
             "DELETE", f"channels/{channel_id}/messages/{message_id}", authorization=self._bot.authorization
         )
-        if response.status >= _CLIENT_ERROR:
+        if response.failed:
             raise self._bot.failure(response)

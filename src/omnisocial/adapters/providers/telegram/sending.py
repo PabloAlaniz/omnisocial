@@ -27,8 +27,6 @@ from omnisocial.domain.messaging import Conversation, Message, MessagingLimits, 
 from omnisocial.domain.publishing import Draft, Media, MediaKind, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
 _SAYS_WHY = frozenset({ErrorKind.RATE_LIMITED, ErrorKind.INVALID_REQUEST})
 _NO_HISTORY = "Telegram no deja leer los mensajes pasados: llegan por avisos."
@@ -145,7 +143,7 @@ class TelegramPublisher(Publisher):
         base = self._base(options)
         # Si el pedido sale y no hay respuesta, no se sabe si se publicó: el error sigue como vino.
         response = await self._sender.send(token.access_token, base, draft.text, draft.media)
-        if _CLIENT_ERROR <= response.status < _SERVER_ERROR:
+        if response.rejected:
             # Un 4xx es un rechazo: Telegram no publicó nada.
             raise _not_published(api_error(response), response.status)
         sent = _sent(unwrap(response), options.chat_id)

@@ -10,8 +10,6 @@ from omnisocial.adapters.providers.pinterest.config import PINTEREST, PinterestC
 from omnisocial.adapters.providers.pinterest.spec import ERRORS
 from omnisocial.domain.errors import OmnisocialError
 
-_CLIENT_ERROR = 400
-
 
 def as_number(value: object) -> float | None:
     return float(value) if isinstance(value, int | float) and not isinstance(value, bool) else None
@@ -29,7 +27,7 @@ def _retry_after(response: HttpResponse) -> float | None:
 def api_error(response: HttpResponse) -> OmnisocialError:
     body = as_dict(response.data)
     code = as_int(body.get("code"))
-    message = as_str(body.get("message")) or response.text[:300] or f"HTTP {response.status}"
+    message = as_str(body.get("message")) or response.summary()
     return ERRORS.error(
         PINTEREST,
         message,
@@ -40,7 +38,7 @@ def api_error(response: HttpResponse) -> OmnisocialError:
 
 
 def unwrap(response: HttpResponse) -> dict[str, object]:
-    if response.status >= _CLIENT_ERROR:
+    if response.failed:
         raise api_error(response)
     return as_dict(response.data)
 

@@ -17,7 +17,6 @@ from omnisocial.adapters.providers.reddit.config import REDDIT, RedditConfig
 from omnisocial.adapters.providers.reddit.spec import ERRORS
 from omnisocial.domain.errors import ErrorKind, OmnisocialError, ProviderError
 
-_CLIENT_ERROR = 400
 _AUTH_ERROR = re.compile(r'error="([a-z_]+)"')
 _WAIT = re.compile(r"(\d+)\s+(second|minute|hour)")
 _SECONDS = {"second": 1, "minute": 60, "hour": 3600}
@@ -67,7 +66,7 @@ def _retry_after(response: HttpResponse) -> float | None:
 def api_error(response: HttpResponse) -> OmnisocialError:
     found = _AUTH_ERROR.search(response.header("www-authenticate") or "")
     body = as_dict(response.data)
-    message = as_str(body.get("message")) or response.text[:300] or f"HTTP {response.status}"
+    message = as_str(body.get("message")) or response.summary()
     if reason := as_str(body.get("reason")):
         message = f"{message} ({reason})"
     return ERRORS.error(
@@ -100,7 +99,7 @@ def refusal(body: Mapping[str, object]) -> OmnisocialError | None:
 
 
 def unwrap(response: HttpResponse) -> object:
-    if response.status >= _CLIENT_ERROR:
+    if response.failed:
         raise api_error(response)
     return response.data
 

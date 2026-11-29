@@ -16,12 +16,10 @@ from omnisocial.domain.errors import OmnisocialError
 # Los ids de esta API llegan a veces como número: se leen como texto igual.
 as_str = as_id
 
-_CLIENT_ERROR = 400
-
 
 def api_error(response: HttpResponse) -> OmnisocialError:
     error = as_dict(as_dict(response.data).get("error"))
-    message = as_str(error.get("message")) or response.text[:300] or f"HTTP {response.status}"
+    message = as_str(error.get("message")) or response.summary()
     return ERRORS.error(
         THREADS,
         message,
@@ -33,7 +31,7 @@ def api_error(response: HttpResponse) -> OmnisocialError:
 
 def unwrap(response: HttpResponse) -> dict[str, object]:
     body = as_dict(response.data)
-    if response.status >= _CLIENT_ERROR or "error" in body:
+    if response.failed or "error" in body:
         raise api_error(response)
     return body
 

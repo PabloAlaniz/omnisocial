@@ -29,8 +29,6 @@ from omnisocial.domain.token import Token
 _PLAN = "plan"
 _WAITING = "waiting"
 _OPTIONS = "options"
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 _PROCESSING = 202
 _STILL_PROCESSING = 206
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
@@ -129,7 +127,7 @@ class MastodonPublisher(Publisher):
             response = await self._client.call("GET", f"api/v1/media/{media_id}", token)
             if response.status == _STILL_PROCESSING:
                 return Outcome(PublicationStatus.PENDING, resume=resume)
-            if response.status >= _CLIENT_ERROR:
+            if response.failed:
                 detail = self._client.error(response)
                 return Outcome(
                     PublicationStatus.FAILED, error=f"El servidor no pudo procesar el medio: {detail}"
@@ -180,7 +178,7 @@ class MastodonPublisher(Publisher):
             json=body,
         )
         response = await self._client.send("api/v1/statuses", token, payload)
-        if _CLIENT_ERROR <= response.status < _SERVER_ERROR:
+        if response.rejected:
             # Un 4xx es un rechazo: el servidor no creó nada.
             raise self._not_published(self._client.error(response), response.status)
         created = self._client.unwrap(response)

@@ -20,7 +20,6 @@ from omnisocial.domain.errors import ProviderError
 from omnisocial.domain.token import Token
 
 _FORBIDDEN = 403
-_CLIENT_ERROR = 400
 _OFFERED = frozenset({CommentAction.REPLY, CommentAction.HIDE, CommentAction.DELETE})
 
 
@@ -136,5 +135,5 @@ class YouTubeCommentGateway(CommentGateway):
             params={"id": comment_id, "moderationStatus": status},
             cost=WRITE,
         )
-        if response.status >= _CLIENT_ERROR:
+        if response.failed:
             raise api_error(response)

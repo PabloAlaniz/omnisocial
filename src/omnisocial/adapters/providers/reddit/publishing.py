@@ -19,8 +19,6 @@ from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, P
 from omnisocial.domain.publishing import Draft, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
 _SAYS_WHY = frozenset(
     {
@@ -76,9 +74,9 @@ class RedditPublisher(Publisher):
                 kind=ErrorKind.INVALID_REQUEST,
             )
         response = await self._client.post("api/submit", token.access_token, _form(draft, options))
-        if _CLIENT_ERROR <= response.status < _SERVER_ERROR:
+        if response.rejected:
             raise _not_published(api_error(response), response.status)
-        if response.status >= _SERVER_ERROR:
+        if response.failed:
             raise api_error(response)
         body = as_dict(response.data)
         refused = refusal(body)

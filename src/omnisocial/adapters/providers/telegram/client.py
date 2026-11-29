@@ -17,7 +17,6 @@ from omnisocial.adapters.providers.telegram.config import TELEGRAM, TelegramConf
 from omnisocial.adapters.providers.telegram.spec import ERRORS
 from omnisocial.domain.errors import OmnisocialError, ProviderError, TokenRejected
 
-_CLIENT_ERROR = 400
 TOKEN = re.compile(r"\d+:[A-Za-z0-9_-]{30,}")
 """La forma de un token de bot: el id del bot, dos puntos y una clave."""
 
@@ -62,7 +61,7 @@ def api_error(response: HttpResponse) -> OmnisocialError:
 def unwrap(response: HttpResponse) -> object:
     """El `result` de una respuesta. Telegram dice si salió bien en `ok`, además de en el estado."""
     body = as_dict(response.data)
-    if response.status >= _CLIENT_ERROR or body.get("ok") is not True:
+    if response.failed or body.get("ok") is not True:
         raise api_error(response)
     return body.get("result")
 

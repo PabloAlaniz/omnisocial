@@ -31,8 +31,6 @@ from omnisocial.domain.token import Token
 _PLAN = "plan"
 _REPLY_TO = "reply_to"
 _WAITING = "waiting"
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 _SUCCEEDED = "succeeded"
 _FAILED = "failed"
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
@@ -156,7 +154,7 @@ class XPublisher(Publisher):
 
     async def _create(self, token: str, part: _Part, reply_to: str | None) -> str:
         response = await self._client.call("POST", "tweets", token, json=part.body(reply_to))
-        if _CLIENT_ERROR <= response.status < _SERVER_ERROR:
+        if response.rejected:
             # Un 4xx es un rechazo: X no creó nada.
             raise _not_published(self._client.error(response), response.status)
         created = as_dict(self._client.unwrap(response).get("data"))

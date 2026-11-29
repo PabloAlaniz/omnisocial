@@ -11,7 +11,6 @@ from omnisocial.adapters.providers.youtube.spec import ERRORS
 from omnisocial.application.quota import QuotaBudget
 from omnisocial.domain.errors import OmnisocialError, ProviderError, QuotaExhausted
 
-_CLIENT_ERROR = 400
 LOCAL_BUDGET = "local_budget"
 """El código de la negativa cuando corta el presupuesto propio y no YouTube."""
 
@@ -30,7 +29,7 @@ def error_reason(response: HttpResponse) -> str | None:
 def api_error(response: HttpResponse) -> OmnisocialError:
     """La excepción que corresponde a una respuesta de error de YouTube."""
     error = as_dict(as_dict(response.data).get("error"))
-    message = as_str(error.get("message")) or response.text[:300] or f"HTTP {response.status}"
+    message = as_str(error.get("message")) or response.summary()
     return ERRORS.error(
         YOUTUBE,
         message,
@@ -135,7 +134,7 @@ def bearer(token: str) -> dict[str, str]:
 
 
 def unwrap(response: HttpResponse) -> dict[str, object]:
-    if response.status >= _CLIENT_ERROR:
+    if response.failed:
         raise api_error(response)
     # Moderar y borrar responden 204, sin cuerpo.
     return as_dict(response.data)

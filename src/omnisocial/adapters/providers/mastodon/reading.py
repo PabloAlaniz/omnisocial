@@ -39,7 +39,6 @@ STATS = ("followers_count", "following_count", "statuses_count")
 # Ocultar o borrar la respuesta de otra cuenta no existe en el protocolo.
 _OFFERED = frozenset({CommentAction.REPLY, CommentAction.LIKE})
 _NOT_FOUND = 404
-_CLIENT_ERROR = 400
 
 
 def catalog_for(account_kind: str) -> MetricCatalog:

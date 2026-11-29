@@ -25,8 +25,6 @@ from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, P
 from omnisocial.domain.publishing import Draft, MediaKind, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 _IN_PROGRESS = "IN_PROGRESS"
 _FINISHED = "FINISHED"
 _ALREADY_PUBLISHED = "PUBLISHED"
@@ -200,7 +198,7 @@ class ThreadsPublisher(Publisher):
             response = await self._client.post(f"{user}/threads", token, fields)
         except TransportError as error:
             raise NotPublished(THREADS, f"No se pudo armar la publicación: {error}") from error
-        if response.status >= _CLIENT_ERROR or "error" in as_dict(response.data):
+        if response.failed or "error" in as_dict(response.data):
             raise _not_published(api_error(response), response.status)
         created = as_str(as_dict(response.data).get("id"))
         if created is None:
@@ -241,7 +239,7 @@ class ThreadsPublisher(Publisher):
         response: HttpResponse = await self._client.post(
             f"{user}/threads_publish", token, {"creation_id": container}
         )
-        if _CLIENT_ERROR <= response.status < _SERVER_ERROR:
+        if response.rejected:
             # Un 4xx es un rechazo: Threads no publicó nada.
             raise _not_published(api_error(response), response.status)
         post_id = as_str(unwrap(response).get("id"))

@@ -176,7 +176,7 @@ class GraphClient:
         error = as_dict(body.get("error"))
         code = as_int(error.get("code"))
         subcode = as_int(error.get("error_subcode"))
-        message = as_str(error.get("message")) or response.text[:300] or f"HTTP {response.status}"
+        message = as_str(error.get("message")) or response.summary()
         if code in TOKEN_DEAD_CODES:
             message = f"Meta rechazó el token: {message}"
         raise ERRORS.error(

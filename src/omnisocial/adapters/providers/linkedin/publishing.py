@@ -24,8 +24,6 @@ from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, P
 from omnisocial.domain.publishing import Draft, Media, MediaKind, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
 _SAYS_WHY = frozenset(
     {
@@ -110,7 +108,7 @@ class LinkedInPublisher(Publisher):
 
     async def _create(self, token: str, body: Mapping[str, object]) -> str:
         response = await self._client.call("POST", "posts", token, json=body)
-        if _CLIENT_ERROR <= response.status < _SERVER_ERROR:
+        if response.rejected:
             # Un 4xx es un rechazo: LinkedIn no creó nada.
             raise _not_published(api_error(response), response.status)
         created = unwrap(response)
@@ -165,7 +163,7 @@ class LinkedInPublisher(Publisher):
 
     async def _put(self, url: str, data: bytes, headers: Mapping[str, str]) -> HttpResponse:
         response = await self._client.transport.request("PUT", url, content=data, headers=headers)
-        if response.status >= _CLIENT_ERROR:
+        if response.failed:
             raise api_error(response)
         return response
 

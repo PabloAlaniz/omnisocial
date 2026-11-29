@@ -30,8 +30,6 @@ from omnisocial.domain.token import Token
 _VIDEO_ID = "video_id"
 _TITLE_MAX = 100
 _RESUME_INCOMPLETE = 308
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 _NOT_FOUND = 404
 _RANGE = re.compile(r"bytes=0-(\d+)")
 
@@ -139,7 +137,7 @@ class YouTubePublisher(Publisher):
             )
         except TransportError as error:
             raise NotPublished(YOUTUBE, f"No se pudo abrir la subida: {error}") from error
-        if response.status >= _CLIENT_ERROR:
+        if response.failed:
             raise self._before_upload(response)
         session = response.header("location")
         if not session:
@@ -243,4 +241,4 @@ def _received(response: HttpResponse) -> int:
 
 def _fatal(response: HttpResponse) -> bool:
     """Un 4xx no se arregla reintentando: la sesión venció o YouTube rechazó el archivo."""
-    return _CLIENT_ERROR <= response.status < _SERVER_ERROR
+    return response.rejected

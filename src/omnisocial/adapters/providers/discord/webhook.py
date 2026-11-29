@@ -38,8 +38,6 @@ _URL = re.compile(
     r"https://(?:(?:ptb|canary)\.)?discord(?:app)?\.com/api/(?:v\d+/)?webhooks/(\d+)/([A-Za-z0-9_-]+)/?"
 )
 _KEY = re.compile(r"\d+/[A-Za-z0-9_-]+")
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 _SAYS_WHY = frozenset({ErrorKind.MISSING_PERMISSION, ErrorKind.RATE_LIMITED, ErrorKind.INVALID_REQUEST})
 
 
@@ -156,7 +154,7 @@ class DiscordWebhookPublisher(Publisher):
         if options.thread_id:
             params["thread_id"] = options.thread_id
         response = await self._client.send(_path(token), body, files, params=params)
-        if _CLIENT_ERROR <= response.status < _SERVER_ERROR:
+        if response.rejected:
             # Un 4xx es un rechazo: Discord no creó nada.
             raise self._not_published(self._client.error(response), response.status)
         created = as_dict(self._client.unwrap(response))

@@ -52,7 +52,6 @@ PUBLISH_SCOPES: tuple[str, ...] = ("instagram_business_content_publish",)
 PROFILE_FIELDS = "user_id,username,name,profile_picture_url"
 LIFETIME = timedelta(days=60)
 MIN_AGE = timedelta(hours=24)
-_CLIENT_ERROR = 400
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -79,14 +78,9 @@ class InstagramConfig:
 def _unwrapped(response: HttpResponse) -> dict[str, object]:
     """El cuerpo de una respuesta de tokens o de perfil. Puede venir suelto o dentro de `data`."""
     body = as_dict(response.data)
-    if response.status >= _CLIENT_ERROR or "error" in body or "error_type" in body:
+    if response.failed or "error" in body or "error_type" in body:
         error = as_dict(body.get("error"))
-        message = (
-            as_str(error.get("message"))
-            or as_str(body.get("error_message"))
-            or response.text[:300]
-            or "error"
-        )
+        message = as_str(error.get("message")) or as_str(body.get("error_message")) or response.summary()
         code = as_int(error.get("code"))
         raise ERRORS.error(
             INSTAGRAM, message, status=response.status, code=str(code) if code is not None else None
