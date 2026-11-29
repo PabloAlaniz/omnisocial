@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from typing_extensions import override
 
@@ -62,9 +62,10 @@ def _watch_url(video_id: str) -> str:
 
 @dataclass(frozen=True, slots=True)
 class _Upload:
-    session: str
+    session: str = field(repr=False)
+    """La URL de la subida: alcanza para subir a la cuenta, como el token."""
     file: MediaFile
-    token: str
+    token: str = field(repr=False)
 
 
 class YouTubePublisher(Publisher):
