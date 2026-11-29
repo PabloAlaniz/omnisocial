@@ -8,7 +8,7 @@ from collections.abc import AsyncIterator, Mapping
 from dataclasses import dataclass, field
 
 from omnisocial.adapters.http.headers import bearer
-from omnisocial.adapters.http.payload import as_dict, as_id, as_list, parse_iso
+from omnisocial.adapters.http.payload import as_dict, as_id, as_list
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.mastodon.config import Flavor
 from omnisocial.adapters.providers.mastodon.spec import ERRORS, OUT_OF_SCOPE
@@ -80,10 +80,12 @@ class MastodonClient:
 
     def _retry_after(self, response: HttpResponse) -> float | None:
         """El límite dice cuándo vuelve con una fecha (`X-RateLimit-Reset`), no con una espera."""
-        reset = parse_iso(response.header("x-ratelimit-reset"))
-        if response.status != _TOO_MANY_REQUESTS or reset is None:
-            return response.retry_after()
-        return max(0.0, (reset - self._clock.now()).total_seconds())
+        if (
+            response.status == _TOO_MANY_REQUESTS
+            and (reset := response.seconds_until("x-ratelimit-reset", self._clock.now())) is not None
+        ):
+            return reset
+        return response.retry_after()
 
     def unwrap(self, response: HttpResponse) -> dict[str, object]:
         if response.failed:
