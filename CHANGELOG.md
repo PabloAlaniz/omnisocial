@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.2](https://github.com/PabloAlaniz/omnisocial/compare/v0.3.1...v0.3.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* datos mal formados de afuera ya no terminan en excepción; CodeQL y fuzzing en CI ([#17](https://github.com/PabloAlaniz/omnisocial/issues/17)) ([2a36f93](https://github.com/PabloAlaniz/omnisocial/commit/2a36f93d365b7d62c819648dfd6e667c22ac485d))
+* una fecha imposible en Reddit, LinkedIn o Bluesky ya no termina en excepción ([#18](https://github.com/PabloAlaniz/omnisocial/issues/18)) ([46c90f8](https://github.com/PabloAlaniz/omnisocial/commit/46c90f861bbcb4c73df307ea734cba57ee5ed9cc))
+
+
+### Documentation
+
+* estructura común de las páginas de red y ADR con índice y plantilla ([#15](https://github.com/PabloAlaniz/omnisocial/issues/15)) ([4bbbccd](https://github.com/PabloAlaniz/omnisocial/commit/4bbbccd062d1a7bcbc8a158f99784c6e5fe64ae9))
+
 ## [0.3.1](https://github.com/PabloAlaniz/omnisocial/compare/v0.3.0...v0.3.1) (2026-11-26)
 
 
