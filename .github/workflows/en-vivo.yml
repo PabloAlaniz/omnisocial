@@ -50,7 +50,29 @@ jobs:
           - discord
           - discord_webhook
     env:
-      ARMADO: ${{ secrets[format('OMNISOCIAL_LIVE_{0}', matrix.red)] }}
+      # Cada secreto se nombra a mano: si el nombre se armara con la red de la matriz, GitHub le pasaría
+      # al job todos los secretos del repositorio. Una red nueva va en la matriz y también acá.
+      ARMADO: >-
+        ${{
+        matrix.red == 'meta' && secrets.OMNISOCIAL_LIVE_META ||
+        matrix.red == 'instagram' && secrets.OMNISOCIAL_LIVE_INSTAGRAM ||
+        matrix.red == 'tiktok' && secrets.OMNISOCIAL_LIVE_TIKTOK ||
+        matrix.red == 'youtube' && secrets.OMNISOCIAL_LIVE_YOUTUBE ||
+        matrix.red == 'linkedin' && secrets.OMNISOCIAL_LIVE_LINKEDIN ||
+        matrix.red == 'x' && secrets.OMNISOCIAL_LIVE_X ||
+        matrix.red == 'threads' && secrets.OMNISOCIAL_LIVE_THREADS ||
+        matrix.red == 'bluesky' && secrets.OMNISOCIAL_LIVE_BLUESKY ||
+        matrix.red == 'mastodon' && secrets.OMNISOCIAL_LIVE_MASTODON ||
+        matrix.red == 'pixelfed' && secrets.OMNISOCIAL_LIVE_PIXELFED ||
+        matrix.red == 'pinterest' && secrets.OMNISOCIAL_LIVE_PINTEREST ||
+        matrix.red == 'reddit' && secrets.OMNISOCIAL_LIVE_REDDIT ||
+        matrix.red == 'google_business' && secrets.OMNISOCIAL_LIVE_GOOGLE_BUSINESS ||
+        matrix.red == 'whatsapp' && secrets.OMNISOCIAL_LIVE_WHATSAPP ||
+        matrix.red == 'telegram' && secrets.OMNISOCIAL_LIVE_TELEGRAM ||
+        matrix.red == 'discord' && secrets.OMNISOCIAL_LIVE_DISCORD ||
+        matrix.red == 'discord_webhook' && secrets.OMNISOCIAL_LIVE_DISCORD_WEBHOOK ||
+        ''
+        }}
       RED: ${{ matrix.red }}
       OMNISOCIAL_LIVE_WRITE: ${{ inputs.escribir && '1' || '0' }}
       OMNISOCIAL_LIVE_REPORT: ${{ github.workspace }}/en-vivo.jsonl
