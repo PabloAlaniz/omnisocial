@@ -9,7 +9,7 @@ import pytest
 
 from omnisocial.adapters.http.transport import HttpResponse
 from omnisocial.adapters.providers.linkedin.assets import LinkedInAssetDirectory
-from omnisocial.adapters.providers.linkedin.client import LinkedInClient
+from omnisocial.adapters.providers.linkedin.client import LinkedInClient, from_millis
 from omnisocial.adapters.providers.linkedin.comments import LinkedInCommentGateway
 from omnisocial.adapters.providers.linkedin.config import (
     LINKEDIN_MEMBER,
@@ -396,3 +396,8 @@ async def test_serie_diaria_con_ventana(transport: FakeTransport, client: Linked
         await reader.read(ORGANIZATION, TOKEN, metrics=["inventada"], period=Period.DAY, window=TimeWindow())
         == []
     )
+
+
+@pytest.mark.parametrize("value", [10**30, -(10**30)])
+def test_un_numero_que_no_cabe_en_una_fecha_no_es_una_fecha(value: int) -> None:
+    assert from_millis(value) is None

@@ -48,7 +48,11 @@ def _expiry(jwt: str) -> datetime | None:
     except (IndexError, ValueError, binascii.Error):
         return None
     exp = as_int(as_dict(claims).get("exp"))
-    return datetime.fromtimestamp(exp, UTC) if exp is not None else None
+    try:
+        return datetime.fromtimestamp(exp, UTC) if exp is not None else None
+    except (ValueError, OverflowError, OSError):
+        # Un vencimiento que no cabe en una fecha: se trata como un token sin vencimiento conocido.
+        return None
 
 
 class BlueskySession(CredentialLogin):
