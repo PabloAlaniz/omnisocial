@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Mapping
-from datetime import datetime
+from datetime import UTC, datetime
 
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.google_business.config import GOOGLE_BUSINESS, GoogleBusinessConfig
@@ -34,9 +34,11 @@ def as_time(value: object) -> datetime | None:
     if text is None:
         return None
     try:
-        return datetime.fromisoformat(text)
+        moment = datetime.fromisoformat(text)
     except ValueError:
         return None
+    # Google manda la zona (`Z`); si alguna vez falta, la fecha es UTC y no una sin zona.
+    return moment if moment.tzinfo is not None else moment.replace(tzinfo=UTC)
 
 
 def _code(error: Mapping[str, object]) -> str | None:
