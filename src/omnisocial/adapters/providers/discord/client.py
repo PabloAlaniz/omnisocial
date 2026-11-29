@@ -8,7 +8,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from omnisocial.adapters.http.headers import HeaderTransport
-from omnisocial.adapters.http.payload import as_dict, as_int, as_str
+from omnisocial.adapters.http.payload import as_dict, as_int, as_number, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.domain.errors import OmnisocialError
 from omnisocial.domain.provider import ProviderId
@@ -136,8 +136,7 @@ class DiscordClient:
         body = as_dict(response.data)
         code = as_int(body.get("code"))
         message = as_str(body.get("message")) or response.summary()
-        wait = body.get("retry_after")
-        retry_after = float(wait) if isinstance(wait, int | float) and not isinstance(wait, bool) else None
+        retry_after = as_number(body.get("retry_after"))
         return self._errors.error(
             self._provider,
             message,

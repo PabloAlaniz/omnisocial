@@ -328,6 +328,16 @@ async def test_solo_un_rechazo_es_certeza(
         assert raised.value.retry_after == 4.5
 
 
+async def test_una_espera_infinita_no_es_una_espera(
+    transport: FakeTransport, publisher: DiscordPublisher
+) -> None:
+    """El JSON que decodifica Python acepta `Infinity`."""
+    transport.on("POST", "channels/500/messages", failure(429, 20016, "Slowmode", retry_after=float("inf")))
+    with pytest.raises(RateLimited) as raised:
+        await publisher.publish(GUILD, TOKEN, draft=Draft("Hola", options=WHERE))
+    assert raised.value.retry_after is None
+
+
 async def test_borrar_retomar_y_publicar_sin_canal(
     transport: FakeTransport, publisher: DiscordPublisher
 ) -> None:

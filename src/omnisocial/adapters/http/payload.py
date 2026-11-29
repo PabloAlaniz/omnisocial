@@ -9,6 +9,7 @@ Cada red las importa de acá en vez de escribir las suyas, así una corrección 
 
 from __future__ import annotations
 
+import math
 from datetime import UTC, datetime
 
 
@@ -43,6 +44,17 @@ def as_count(value: object) -> int | None:
     if isinstance(value, str):
         return int(value) if value.isdecimal() else None
     return as_int(value)
+
+
+def as_number(value: object) -> float | None:
+    """Un número finito.
+
+    El JSON que decodifica Python acepta `Infinity` y `NaN`: no son una métrica ni una espera.
+    """
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return None
+    number = float(value)
+    return number if math.isfinite(number) else None
 
 
 def parse_iso(value: object) -> datetime | None:

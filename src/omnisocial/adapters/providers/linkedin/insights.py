@@ -11,7 +11,7 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.http.payload import as_dict, as_list
+from omnisocial.adapters.http.payload import as_dict, as_list, as_number
 from omnisocial.adapters.providers.linkedin.client import LinkedInClient, encode, from_millis
 from omnisocial.adapters.providers.linkedin.config import LINKEDIN_ORGANIZATION, urn
 from omnisocial.application.ports import Clock, InsightsReader
@@ -46,10 +46,6 @@ DEFAULT_CATALOG = MetricCatalog(
         CatalogEntry(LINKEDIN_ORGANIZATION, CanonicalMetric.REACH, "uniqueImpressionsCount"),
     )
 )
-
-
-def _number(value: object) -> float | None:
-    return float(value) if isinstance(value, int | float) and not isinstance(value, bool) else None
 
 
 def _millis(window: TimeWindow) -> tuple[int, int] | None:
@@ -95,7 +91,7 @@ class LinkedInInsightsReader(InsightsReader):
         data = await self._client.get(
             f"networkSizes/{organization}?edgeType=COMPANY_FOLLOWED_BY_MEMBER", token.access_token
         )
-        value = _number(data.get(FOLLOWERS))
+        value = as_number(data.get(FOLLOWERS))
         if value is None:
             return []
         return [MetricSeries(FOLLOWERS, Period.LIFETIME, (MetricPoint(self._clock.now(), value),))]
@@ -123,7 +119,7 @@ class LinkedInInsightsReader(InsightsReader):
     ) -> tuple[MetricPoint, ...]:
         points: list[MetricPoint] = []
         for element in elements:
-            value = _number(as_dict(element.get("totalShareStatistics")).get(name))
+            value = as_number(as_dict(element.get("totalShareStatistics")).get(name))
             if value is None:
                 continue
             end = from_millis(as_dict(element.get("timeRange")).get("end")) if daily else self._clock.now()
