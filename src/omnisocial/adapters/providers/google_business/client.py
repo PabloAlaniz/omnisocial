@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Mapping
 
+from omnisocial.adapters.http.headers import bearer
 from omnisocial.adapters.http.payload import as_dict, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.google_business.config import GOOGLE_BUSINESS, GoogleBusinessConfig
@@ -58,9 +59,7 @@ class GoogleBusinessClient:
         params: Params | None = None,
         json: Mapping[str, object] | None = None,
     ) -> HttpResponse:
-        return await self._transport.request(
-            method, url, params=params, json=json, headers={"Authorization": f"Bearer {token}"}
-        )
+        return await self._transport.request(method, url, params=params, json=json, headers=bearer(token))
 
     async def get(self, url: str, token: str, params: Params | None = None) -> dict[str, object]:
         return unwrap(await self.call("GET", url, token, params=params))

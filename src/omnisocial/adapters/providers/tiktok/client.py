@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
+from omnisocial.adapters.http.headers import bearer
 from omnisocial.adapters.http.payload import as_dict, as_id
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.adapters.providers.tiktok.config import TIKTOK, TikTokConfig
@@ -37,7 +38,7 @@ class TikTokClient:
 
     async def get(self, path: str, token: str, *, fields: Sequence[str]) -> dict[str, object]:
         response = await self._transport.request(
-            "GET", self._url(path), params={"fields": ",".join(fields)}, headers=self._bearer(token)
+            "GET", self._url(path), params={"fields": ",".join(fields)}, headers=bearer(token)
         )
         return self._unwrap(response)
 
@@ -50,7 +51,7 @@ class TikTokClient:
             self._url(path),
             params={"fields": ",".join(fields)},
             json=body,
-            headers=self._bearer(token),
+            headers=bearer(token),
             retry_safe="es una lectura: TikTok la pide por POST",
         )
         return self._unwrap(response)
@@ -64,14 +65,10 @@ class TikTokClient:
             "POST",
             self._url(path),
             json=body,
-            headers=self._bearer(token),
+            headers=bearer(token),
             retry_safe="es una lectura: TikTok la pide por POST" if read else None,
         )
         return self._unwrap(response)
-
-    @staticmethod
-    def _bearer(token: str) -> dict[str, str]:
-        return {"Authorization": f"Bearer {token}"}
 
     @staticmethod
     def _unwrap(response: HttpResponse) -> dict[str, object]:

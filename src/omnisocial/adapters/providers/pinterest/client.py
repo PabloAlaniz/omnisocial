@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Mapping
 
+from omnisocial.adapters.http.headers import bearer
 from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.pinterest.config import PINTEREST, PinterestConfig
@@ -72,7 +73,7 @@ class PinterestClient:
             f"{self._config.api_base}/{path.lstrip('/')}",
             params=params,
             json=json,
-            headers={"Authorization": f"Bearer {token}"},
+            headers=bearer(token),
             retry_safe="no crea nada visible en Pinterest" if read else None,
         )
 

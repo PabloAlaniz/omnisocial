@@ -3,6 +3,7 @@ from __future__ import annotations
 import httpx
 import pytest
 
+from omnisocial.adapters.http.headers import bearer
 from omnisocial.adapters.http.httpx_transport import HttpxTransport
 from omnisocial.adapters.http.transport import HttpResponse, TransportError
 from omnisocial.adapters.system import SystemClock, SystemSecrets, UuidGenerator, uniform_jitter
@@ -91,3 +92,7 @@ def test_la_respuesta_dice_si_fallo_y_si_fue_un_rechazo(status: int, *, failed: 
 def test_el_resumen_de_un_error_sin_explicacion() -> None:
     assert HttpResponse(502).summary() == "HTTP 502"
     assert HttpResponse(400, text="x" * 500).summary() == "x" * 300
+
+
+def test_la_cabecera_de_un_token() -> None:
+    assert bearer("abc") == {"Authorization": "Bearer abc"}

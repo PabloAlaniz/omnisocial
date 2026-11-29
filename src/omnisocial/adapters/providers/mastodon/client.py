@@ -7,6 +7,7 @@ import re
 from collections.abc import AsyncIterator, Mapping
 from dataclasses import dataclass, field
 
+from omnisocial.adapters.http.headers import bearer
 from omnisocial.adapters.http.payload import as_dict, as_id, as_list, parse_iso
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.mastodon.config import Flavor
@@ -28,10 +29,6 @@ def plain(content: object) -> str | None:
     if not isinstance(content, str) or not content:
         return None
     return html.unescape(_TAG.sub("", _BREAK.sub("\n", content))).strip() or None
-
-
-def bearer(token: str) -> dict[str, str]:
-    return {"Authorization": f"Bearer {token}"}
 
 
 @dataclass(frozen=True, slots=True)
