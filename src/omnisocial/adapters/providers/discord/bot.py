@@ -33,7 +33,13 @@ from omnisocial.application.ports import (
 )
 from omnisocial.domain.asset import Asset, DiscoveredAsset
 from omnisocial.domain.authorization import Purpose
-from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, ProviderError, TokenRejected
+from omnisocial.domain.errors import (
+    ErrorKind,
+    OmnisocialError,
+    ProviderError,
+    TokenRejected,
+    not_published,
+)
 from omnisocial.domain.identity import Identity
 from omnisocial.domain.lookup import Choice
 from omnisocial.domain.publishing import Draft, Outcome, PublicationStatus
@@ -204,12 +210,6 @@ class DiscordLookups(LookupReader):
         ]
 
 
-def _not_published(error: OmnisocialError, status: int | None = None) -> OmnisocialError:
-    if isinstance(error, ProviderError) and error.kind in _SAYS_WHY:
-        return error
-    return NotPublished(DISCORD, str(error), status=status)
-
-
 class DiscordPublisher(Publisher):
     def __init__(self, bot: DiscordBot, ids: IdGenerator) -> None:
         self._bot = bot
@@ -228,7 +228,9 @@ class DiscordPublisher(Publisher):
     def _raise_for_status(self, response: HttpResponse) -> None:
         if response.rejected:
             # Un 4xx es un rechazo: Discord no creó nada.
-            raise _not_published(self._bot.failure(response), response.status)
+            raise not_published(
+                DISCORD, self._bot.failure(response), status=response.status, says_why=_SAYS_WHY
+            )
         if response.failed:
             raise self._bot.failure(response)
 

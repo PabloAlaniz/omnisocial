@@ -24,7 +24,12 @@ from omnisocial.adapters.providers.x.config import X, XOptions
 from omnisocial.adapters.providers.x.content import permalink
 from omnisocial.application.ports import Publisher
 from omnisocial.domain.asset import Asset
-from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, ProviderError, TokenRejected
+from omnisocial.domain.errors import (
+    NotPublished,
+    ProviderError,
+    TokenRejected,
+    not_published,
+)
 from omnisocial.domain.publishing import Draft, Media, MediaKind, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
@@ -34,14 +39,6 @@ _WAITING = "waiting"
 _SUCCEEDED = "succeeded"
 _FAILED = "failed"
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
-_SAYS_WHY = frozenset(
-    {
-        ErrorKind.MISSING_PERMISSION,
-        ErrorKind.RATE_LIMITED,
-        ErrorKind.QUOTA_EXHAUSTED,
-        ErrorKind.INVALID_REQUEST,
-    }
-)
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,13 +70,6 @@ def _load(plan: str) -> list[_Part]:
         ids = tuple(m for m in media if isinstance(m, str)) if isinstance(media, list) else ()
         parts.append(_Part(as_str(item.get("text")) or "", ids))
     return parts
-
-
-def _not_published(error: OmnisocialError, status: int | None = None) -> OmnisocialError:
-    """Un error antes de crear el post: con certeza no salió."""
-    if isinstance(error, TokenRejected) or (isinstance(error, ProviderError) and error.kind in _SAYS_WHY):
-        return error
-    return NotPublished(X, str(error), status=status)
 
 
 def _category(media: Media) -> str:
@@ -156,7 +146,7 @@ class XPublisher(Publisher):
         response = await self._client.call("POST", "tweets", token, json=part.body(reply_to))
         if response.rejected:
             # Un 4xx es un rechazo: X no creó nada.
-            raise _not_published(self._client.error(response), response.status)
+            raise not_published(X, self._client.error(response), status=response.status)
         created = as_dict(self._client.unwrap(response).get("data"))
         post_id = as_str(created.get("id"))
         if post_id is None:
@@ -173,7 +163,7 @@ class XPublisher(Publisher):
         except TransportError as error:
             raise NotPublished(X, f"La subida se cortó: {error}") from error
         except (TokenRejected, ProviderError) as error:
-            raise _not_published(error) from error
+            raise not_published(X, error) from error
 
     async def _step(
         self, token: str, path: str, body: Mapping[str, object] | None = None

@@ -28,7 +28,12 @@ from omnisocial.application.ports import (
 )
 from omnisocial.domain.asset import Asset, DiscoveredAsset
 from omnisocial.domain.authorization import CredentialField
-from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, ProviderError, TokenRejected
+from omnisocial.domain.errors import (
+    ErrorKind,
+    ProviderError,
+    TokenRejected,
+    not_published,
+)
 from omnisocial.domain.identity import Identity
 from omnisocial.domain.publishing import Draft, Outcome, PublicationStatus
 from omnisocial.domain.token import Token, TokenKind
@@ -129,12 +134,6 @@ class DiscordWebhookPublisher(Publisher):
     def __init__(self, client: DiscordClient) -> None:
         self._client = client
 
-    @staticmethod
-    def _not_published(error: OmnisocialError, status: int | None = None) -> OmnisocialError:
-        if isinstance(error, TokenRejected) or (isinstance(error, ProviderError) and error.kind in _SAYS_WHY):
-            return error
-        return NotPublished(DISCORD_WEBHOOK, str(error), status=status)
-
     @override
     async def publish(self, asset: Asset, token: Token, *, draft: Draft) -> Outcome:
         options = (
@@ -156,7 +155,9 @@ class DiscordWebhookPublisher(Publisher):
         response = await self._client.send(_path(token), body, files, params=params)
         if response.rejected:
             # Un 4xx es un rechazo: Discord no creó nada.
-            raise self._not_published(self._client.error(response), response.status)
+            raise not_published(
+                DISCORD_WEBHOOK, self._client.error(response), status=response.status, says_why=_SAYS_WHY
+            )
         created = as_dict(self._client.unwrap(response))
         message_id = as_str(created.get("id"))
         if message_id is None:

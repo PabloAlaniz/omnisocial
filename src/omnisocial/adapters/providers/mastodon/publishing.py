@@ -22,7 +22,12 @@ from omnisocial.adapters.providers.mastodon.client import MastodonClient, Payloa
 from omnisocial.adapters.providers.mastodon.config import MastodonOptions
 from omnisocial.application.ports import IdGenerator, Publisher
 from omnisocial.domain.asset import Asset
-from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, ProviderError, TokenRejected
+from omnisocial.domain.errors import (
+    NotPublished,
+    ProviderError,
+    TokenRejected,
+    not_published,
+)
 from omnisocial.domain.publishing import Draft, Media, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
@@ -32,14 +37,6 @@ _OPTIONS = "options"
 _PROCESSING = 202
 _STILL_PROCESSING = 206
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
-_SAYS_WHY = frozenset(
-    {
-        ErrorKind.MISSING_PERMISSION,
-        ErrorKind.RATE_LIMITED,
-        ErrorKind.QUOTA_EXHAUSTED,
-        ErrorKind.INVALID_REQUEST,
-    }
-)
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,11 +94,6 @@ class MastodonPublisher(Publisher):
     def __init__(self, client: MastodonClient, ids: IdGenerator) -> None:
         self._client = client
         self._ids = ids
-
-    def _not_published(self, error: OmnisocialError, status: int | None = None) -> OmnisocialError:
-        if isinstance(error, TokenRejected) or (isinstance(error, ProviderError) and error.kind in _SAYS_WHY):
-            return error
-        return NotPublished(self._client.flavor.provider, str(error), status=status)
 
     @override
     async def publish(self, asset: Asset, token: Token, *, draft: Draft) -> Outcome:
@@ -180,7 +172,9 @@ class MastodonPublisher(Publisher):
         response = await self._client.send("api/v1/statuses", token, payload)
         if response.rejected:
             # Un 4xx es un rechazo: el servidor no creó nada.
-            raise self._not_published(self._client.error(response), response.status)
+            raise not_published(
+                self._client.flavor.provider, self._client.error(response), status=response.status
+            )
         created = self._client.unwrap(response)
         post_id = as_str(created.get("id"))
         if post_id is None:
@@ -199,7 +193,7 @@ class MastodonPublisher(Publisher):
         except TransportError as error:
             raise NotPublished(self._client.flavor.provider, f"La subida se cortó: {error}") from error
         except (TokenRejected, ProviderError) as error:
-            raise self._not_published(error) from error
+            raise not_published(self._client.flavor.provider, error) from error
 
     async def _send(self, token: Token, media: Media) -> tuple[str, bool]:
         file = media.upload

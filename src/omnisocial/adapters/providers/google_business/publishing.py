@@ -16,26 +16,15 @@ from omnisocial.adapters.providers.google_business.client import GoogleBusinessC
 from omnisocial.adapters.providers.google_business.config import GOOGLE_BUSINESS, GoogleBusinessOptions
 from omnisocial.application.ports import Publisher
 from omnisocial.domain.asset import Asset
-from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, ProviderError, TokenRejected
+from omnisocial.domain.errors import (
+    ProviderError,
+    not_published,
+)
 from omnisocial.domain.publishing import Draft, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
-_SAYS_WHY = frozenset(
-    {
-        ErrorKind.MISSING_PERMISSION,
-        ErrorKind.RATE_LIMITED,
-        ErrorKind.QUOTA_EXHAUSTED,
-        ErrorKind.INVALID_REQUEST,
-    }
-)
 _REJECTED, _PROCESSING = "REJECTED", "PROCESSING"
-
-
-def _not_published(error: OmnisocialError, status: int | None = None) -> OmnisocialError:
-    if isinstance(error, TokenRejected) or (isinstance(error, ProviderError) and error.kind in _SAYS_WHY):
-        return error
-    return NotPublished(GOOGLE_BUSINESS, str(error), status=status)
 
 
 def _moment(moment: datetime) -> tuple[dict[str, int], dict[str, int]]:
@@ -113,7 +102,7 @@ class GoogleBusinessPublisher(Publisher):
         )
         if response.rejected:
             # Un 4xx es un rechazo: Google no creó nada.
-            raise _not_published(api_error(response), response.status)
+            raise not_published(GOOGLE_BUSINESS, api_error(response), status=response.status)
         return _outcome(unwrap(response))
 
     @override

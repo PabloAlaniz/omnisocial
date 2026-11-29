@@ -107,6 +107,10 @@ El `Publisher` recibe un borrador que ya entra y devuelve un `Outcome`:
 
 - **Un error antes de publicar** se lanza con la tabla de errores, como en cualquier capacidad. Lo que la
   red rechaza por el contenido va como `INVALID_REQUEST`: vuelve `Refused(CONTENT_REJECTED)`.
+- **Un rechazo de la red** (`response.rejected`, un 4xx) asegura que no se creó nada: el error pasa por
+  `not_published(red, error, status=...)`. Si ya dice por qué (token muerto, permiso, límite, cuota,
+  contenido), sigue como vino; si no, se vuelve `NotPublished` y la publicación no queda en duda. Un 5xx
+  no lo asegura: se lanza tal cual.
 - **Hilos**: `PublishLimits.max_thread` dice cuántas partes después de la primera. Cada parte se crea como
   respuesta a la anterior; si una falla después de la primera, `PUBLISHED_WITH_ERROR` con el id del primer
   post.

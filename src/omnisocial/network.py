@@ -49,6 +49,7 @@ from omnisocial.domain.errors import (
     QuotaExhausted,
     RateLimited,
     TokenRejected,
+    not_published,
 )
 from omnisocial.domain.identity import Identity
 from omnisocial.domain.lookup import Choice, LookupSpec
@@ -149,6 +150,7 @@ __all__ = [
     "as_str",
     "from_epoch",
     "load_entry_point",
+    "not_published",
     "paced",
     "parse_iso",
 ]

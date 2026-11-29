@@ -15,25 +15,15 @@ from omnisocial.adapters.providers.reddit.client import RedditClient, api_error,
 from omnisocial.adapters.providers.reddit.config import REDDIT, RedditOptions, community
 from omnisocial.application.ports import Publisher
 from omnisocial.domain.asset import Asset
-from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, ProviderError, TokenRejected
+from omnisocial.domain.errors import (
+    ErrorKind,
+    ProviderError,
+    not_published,
+)
 from omnisocial.domain.publishing import Draft, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
-_SAYS_WHY = frozenset(
-    {
-        ErrorKind.MISSING_PERMISSION,
-        ErrorKind.RATE_LIMITED,
-        ErrorKind.QUOTA_EXHAUSTED,
-        ErrorKind.INVALID_REQUEST,
-    }
-)
-
-
-def _not_published(error: OmnisocialError, status: int | None = None) -> OmnisocialError:
-    if isinstance(error, TokenRejected) or (isinstance(error, ProviderError) and error.kind in _SAYS_WHY):
-        return error
-    return NotPublished(REDDIT, str(error), status=status)
 
 
 def _form(draft: Draft, options: RedditOptions) -> dict[str, str]:
@@ -75,14 +65,14 @@ class RedditPublisher(Publisher):
             )
         response = await self._client.post("api/submit", token.access_token, _form(draft, options))
         if response.rejected:
-            raise _not_published(api_error(response), response.status)
+            raise not_published(REDDIT, api_error(response), status=response.status)
         if response.failed:
             raise api_error(response)
         body = as_dict(response.data)
         refused = refusal(body)
         if refused is not None:
             # Reddit dijo que no: no creó nada.
-            raise _not_published(refused)
+            raise not_published(REDDIT, refused)
         created = as_dict(as_dict(body.get("json")).get("data"))
         name = as_str(created.get("name"))
         if name is None:

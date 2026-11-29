@@ -22,27 +22,18 @@ from omnisocial.adapters.providers.pinterest.config import PINTEREST, PinterestO
 from omnisocial.adapters.providers.pinterest.reading import pin_url
 from omnisocial.application.ports import IdGenerator, Publisher
 from omnisocial.domain.asset import Asset
-from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, ProviderError, TokenRejected
+from omnisocial.domain.errors import (
+    ErrorKind,
+    NotPublished,
+    ProviderError,
+    TokenRejected,
+    not_published,
+)
 from omnisocial.domain.publishing import Draft, Media, MediaKind, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
-_SAYS_WHY = frozenset(
-    {
-        ErrorKind.MISSING_PERMISSION,
-        ErrorKind.RATE_LIMITED,
-        ErrorKind.QUOTA_EXHAUSTED,
-        ErrorKind.INVALID_REQUEST,
-    }
-)
 _READY, _FAILED = "succeeded", "failed"
-
-
-def _not_published(error: OmnisocialError, status: int | None = None) -> OmnisocialError:
-    """Un error antes de crear el pin: con certeza no salió."""
-    if isinstance(error, TokenRejected) or (isinstance(error, ProviderError) and error.kind in _SAYS_WHY):
-        return error
-    return NotPublished(PINTEREST, str(error), status=status)
 
 
 def multipart(boundary: str, fields: Mapping[str, str], file: bytes, content_type: str) -> bytes:
@@ -141,7 +132,7 @@ class PinterestPublisher(Publisher):
         response = await self._client.call("POST", "pins", token, json=pin)
         if response.rejected:
             # Un 4xx es un rechazo: Pinterest no creó nada.
-            raise _not_published(api_error(response), response.status)
+            raise not_published(PINTEREST, api_error(response), status=response.status)
         pin_id = as_str(unwrap(response).get("id"))
         if pin_id is None:
             # Respondió bien: el pin existe. No se puede decir que no salió.
@@ -155,7 +146,7 @@ class PinterestPublisher(Publisher):
         except TransportError as error:
             raise NotPublished(PINTEREST, f"No se pudo ver cómo va el video: {error}") from error
         except (TokenRejected, ProviderError) as error:
-            raise _not_published(error) from error
+            raise not_published(PINTEREST, error) from error
         if status == _FAILED:
             return Outcome(PublicationStatus.FAILED, error="Pinterest no pudo procesar el video.")
         if status != _READY:
@@ -168,7 +159,7 @@ class PinterestPublisher(Publisher):
         except TransportError as error:
             raise NotPublished(PINTEREST, f"La subida se cortó: {error}") from error
         except (TokenRejected, ProviderError) as error:
-            raise _not_published(error) from error
+            raise not_published(PINTEREST, error) from error
 
     async def _send(self, token: str, video: Media) -> str:
         registered = unwrap(
