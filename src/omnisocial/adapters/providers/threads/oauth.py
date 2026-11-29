@@ -14,7 +14,8 @@ from urllib.parse import urlencode
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.threads.client import ThreadsClient, as_dict, as_int, as_str, unwrap
+from omnisocial.adapters.http.payload import as_dict, as_int
+from omnisocial.adapters.providers.threads.client import ThreadsClient, as_str, unwrap
 from omnisocial.adapters.providers.threads.config import THREADS
 from omnisocial.application.ports import Clock, OAuthClient
 from omnisocial.domain.authorization import Purpose

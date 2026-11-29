@@ -7,12 +7,16 @@ import hmac
 from collections.abc import AsyncIterator, Mapping
 from datetime import UTC, datetime
 
+from omnisocial.adapters.http.payload import as_dict, as_id, as_int, as_list, from_epoch, parse_iso
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.meta.config import META, MetaConfig
 from omnisocial.adapters.providers.meta.spec import ERRORS, TOKEN_DEAD_CODES
 from omnisocial.domain.errors import ProviderError
 from omnisocial.domain.provider import ProviderId
 from omnisocial.domain.window import TimeWindow
+
+# Los ids de esta API llegan a veces como número: se leen como texto igual.
+as_str = as_id
 
 _SUCCESS = range(200, 300)
 
@@ -21,11 +25,8 @@ PERMISSION_CODE = "10"
 
 
 def _from_epoch(value: float) -> datetime | None:
-    """Segundos (o milisegundos) desde 1970. Un número que no cabe en una fecha no es una fecha."""
-    try:
-        return datetime.fromtimestamp(value / 1000 if value > 10**11 else value, UTC)
-    except (ValueError, OverflowError, OSError):
-        return None
+    """Segundos (o milisegundos) desde 1970."""
+    return from_epoch(value / 1000 if value > 10**11 else value)
 
 
 def parse_time(value: object) -> datetime | None:
@@ -39,35 +40,11 @@ def parse_time(value: object) -> datetime | None:
             return datetime.strptime(value, fmt).astimezone(UTC)
         except ValueError:
             continue
-    try:
-        parsed = datetime.fromisoformat(value)
-    except ValueError:
-        return None
-    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+    return parse_iso(value)
 
 
 def unix(moment: datetime) -> int:
     return int(moment.timestamp())
-
-
-def as_dict(value: object) -> dict[str, object]:
-    return value if isinstance(value, dict) else {}
-
-
-def as_list(value: object) -> list[dict[str, object]]:
-    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
-
-
-def as_str(value: object) -> str | None:
-    if isinstance(value, str):
-        return value
-    if isinstance(value, int) and not isinstance(value, bool):
-        return str(value)
-    return None
-
-
-def as_int(value: object) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
 def summary_count(node: object, key: str = "total_count") -> int | None:
@@ -199,7 +176,7 @@ class GraphClient:
         error = as_dict(body.get("error"))
         code = as_int(error.get("code"))
         subcode = as_int(error.get("error_subcode"))
-        message = as_str(error.get("message")) or response.text[:300] or f"HTTP {response.status}"
+        message = as_str(error.get("message")) or response.summary()
         if code in TOKEN_DEAD_CODES:
             message = f"Meta rechazó el token: {message}"
         raise ERRORS.error(

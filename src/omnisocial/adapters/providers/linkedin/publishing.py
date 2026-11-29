@@ -12,45 +12,24 @@ from collections.abc import Mapping, Sequence
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, TransportError
-from omnisocial.adapters.providers.linkedin.client import (
-    LinkedInClient,
-    api_error,
-    as_dict,
-    as_int,
-    as_list,
-    as_str,
-    bearer,
-    encode,
-    unwrap,
-)
+from omnisocial.adapters.providers.linkedin.client import LinkedInClient, api_error, bearer, encode, unwrap
 from omnisocial.adapters.providers.linkedin.config import LINKEDIN, LinkedInOptions, urn
 from omnisocial.adapters.providers.linkedin.content import permalink
 from omnisocial.adapters.providers.linkedin.text import escape
 from omnisocial.application.ports import Publisher
 from omnisocial.domain.asset import Asset
-from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, ProviderError, TokenRejected
+from omnisocial.domain.errors import (
+    NotPublished,
+    ProviderError,
+    TokenRejected,
+    not_published,
+)
 from omnisocial.domain.publishing import Draft, Media, MediaKind, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
-_SAYS_WHY = frozenset(
-    {
-        ErrorKind.MISSING_PERMISSION,
-        ErrorKind.RATE_LIMITED,
-        ErrorKind.QUOTA_EXHAUSTED,
-        ErrorKind.INVALID_REQUEST,
-    }
-)
-
-
-def _not_published(error: OmnisocialError, status: int | None = None) -> OmnisocialError:
-    """Un error antes de crear la publicación: con certeza no salió."""
-    if isinstance(error, TokenRejected) or (isinstance(error, ProviderError) and error.kind in _SAYS_WHY):
-        return error
-    return NotPublished(LINKEDIN, str(error), status=status)
 
 
 def _content(
@@ -119,9 +98,9 @@ class LinkedInPublisher(Publisher):
 
     async def _create(self, token: str, body: Mapping[str, object]) -> str:
         response = await self._client.call("POST", "posts", token, json=body)
-        if _CLIENT_ERROR <= response.status < _SERVER_ERROR:
+        if response.rejected:
             # Un 4xx es un rechazo: LinkedIn no creó nada.
-            raise _not_published(api_error(response), response.status)
+            raise not_published(LINKEDIN, api_error(response), status=response.status)
         created = unwrap(response)
         post_urn = response.header("x-restli-id") or as_str(created.get("id"))
         if not post_urn:
@@ -160,7 +139,7 @@ class LinkedInPublisher(Publisher):
         except TransportError as error:
             raise NotPublished(LINKEDIN, f"La subida se cortó: {error}") from error
         except (TokenRejected, ProviderError) as error:
-            raise _not_published(error) from error
+            raise not_published(LINKEDIN, error) from error
 
     async def _start(self, resource: str, token: str, request: Mapping[str, object]) -> dict[str, object]:
         response = await self._client.call(
@@ -174,7 +153,7 @@ class LinkedInPublisher(Publisher):
 
     async def _put(self, url: str, data: bytes, headers: Mapping[str, str]) -> HttpResponse:
         response = await self._client.transport.request("PUT", url, content=data, headers=headers)
-        if response.status >= _CLIENT_ERROR:
+        if response.failed:
             raise api_error(response)
         return response
 

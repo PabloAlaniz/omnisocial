@@ -13,8 +13,9 @@ import hmac
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import datetime
 
+from omnisocial.adapters.http.payload import as_int, from_epoch
 from omnisocial.adapters.providers.meta.config import MetaConfig
 from omnisocial.domain.errors import OmnisocialError
 
@@ -60,14 +61,7 @@ def _decode_payload(encoded: str) -> dict[str, object]:
 
 
 def _issued_at(payload: dict[str, object]) -> datetime | None:
-    issued = payload.get("issued_at")
-    if not isinstance(issued, int) or isinstance(issued, bool):
-        return None
-    try:
-        return datetime.fromtimestamp(issued, UTC)
-    except (ValueError, OverflowError, OSError):
-        # Un número que no cabe en una fecha.
-        return None
+    return from_epoch(as_int(payload.get("issued_at")))
 
 
 def parse_signed_request(signed_request: str, secrets: Sequence[str]) -> DeletionRequest:

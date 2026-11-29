@@ -6,7 +6,8 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.bluesky.client import BlueskyClient, as_dict, as_int, as_str, parse_time
+from omnisocial.adapters.http.payload import as_dict, as_int, as_str, parse_iso
+from omnisocial.adapters.providers.bluesky.client import BlueskyClient
 from omnisocial.adapters.providers.bluesky.config import post_url
 from omnisocial.application.ports import ContentReader
 from omnisocial.domain.asset import Asset
@@ -23,7 +24,7 @@ def to_post(view: dict[str, object], asset_external_id: str) -> Post:
     return Post(
         external_id=uri,
         asset_external_id=asset_external_id,
-        created_at=parse_time(record.get("createdAt")) or parse_time(view.get("indexedAt")),
+        created_at=parse_iso(record.get("createdAt")) or parse_iso(view.get("indexedAt")),
         text=as_str(record.get("text")),
         permalink=post_url(author, uri),
         media_type=embed.rsplit(".", 1)[-1] or "text",

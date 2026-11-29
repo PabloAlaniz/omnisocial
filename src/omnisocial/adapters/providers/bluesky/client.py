@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Mapping
 from datetime import UTC, datetime
 
+from omnisocial.adapters.http.payload import as_dict, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.adapters.providers.bluesky.config import BLUESKY, BlueskyConfig
 from omnisocial.adapters.providers.bluesky.spec import ERRORS
@@ -12,36 +13,9 @@ from omnisocial.application.ports import Clock
 from omnisocial.domain.errors import OmnisocialError
 from omnisocial.domain.token import Token
 
-_CLIENT_ERROR = 400
 _TOO_MANY_REQUESTS = 429
 
 Query = Mapping[str, str | int]
-
-
-def as_dict(value: object) -> dict[str, object]:
-    return value if isinstance(value, dict) else {}
-
-
-def as_list(value: object) -> list[dict[str, object]]:
-    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
-
-
-def as_str(value: object) -> str | None:
-    return value if isinstance(value, str) and value else None
-
-
-def as_int(value: object) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
-
-
-def parse_time(value: object) -> datetime | None:
-    if not isinstance(value, str) or not value:
-        return None
-    try:
-        parsed = datetime.fromisoformat(value)
-    except ValueError:
-        return None
-    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
 
 def iso(moment: datetime) -> str:
@@ -71,7 +45,7 @@ class BlueskyClient:
 
     def error(self, response: HttpResponse) -> OmnisocialError:
         body = as_dict(response.data)
-        message = as_str(body.get("message")) or response.text[:300] or f"HTTP {response.status}"
+        message = as_str(body.get("message")) or response.summary()
         return ERRORS.error(
             BLUESKY,
             message,
@@ -83,12 +57,12 @@ class BlueskyClient:
     def _retry_after(self, response: HttpResponse) -> float | None:
         """Bluesky dice cuándo vuelve el límite con una hora (`ratelimit-reset`), no con una espera."""
         reset = response.header("ratelimit-reset") or ""
-        if response.status != _TOO_MANY_REQUESTS or not reset.isdigit():
+        if response.status != _TOO_MANY_REQUESTS or not reset.isdecimal():
             return response.retry_after()
         return max(0.0, int(reset) - self._clock.now().timestamp())
 
     def unwrap(self, response: HttpResponse) -> dict[str, object]:
-        if response.status >= _CLIENT_ERROR:
+        if response.failed:
             raise self.error(response)
         return as_dict(response.data)
 

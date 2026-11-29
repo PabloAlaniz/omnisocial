@@ -15,6 +15,7 @@ from urllib.parse import urlencode
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_count, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.application.ports import Clock, IdentityReader, OAuthClient
 from omnisocial.domain.authorization import Purpose
@@ -25,7 +26,6 @@ from omnisocial.domain.token import Token, TokenKind
 
 # RFC 6749: la credencial (el código o el token de renovación) venció, fue revocada o ya se usó.
 _GRANT_DEAD = "invalid_grant"
-_CLIENT_ERROR = 400
 _SCOPE_SEPARATORS = re.compile(r"[,\s]+")
 
 
@@ -36,18 +36,6 @@ class OAuthApp:
     client_id: str
     client_secret: str = field(repr=False)
     scopes: Mapping[Purpose, tuple[str, ...]] = field(default_factory=dict)
-
-
-def _text(value: object) -> str | None:
-    return value if isinstance(value, str) and value else None
-
-
-def _seconds(value: object) -> int | None:
-    if isinstance(value, bool):
-        return None
-    if isinstance(value, int):
-        return value
-    return int(value) if isinstance(value, str) and value.isdigit() else None
 
 
 class StandardOAuth(OAuthClient):
@@ -129,15 +117,15 @@ class StandardOAuth(OAuthClient):
             await self._post(self._spec.revoke_url, {"token": token.access_token}, revoking=True)
 
     def _token(self, body: Mapping[str, object], *, previous: Token | None = None) -> Token:
-        access = _text(body.get("access_token"))
+        access = as_str(body.get("access_token"))
         if access is None:
             raise ProviderError(self._network.id, f"{self._network.name} no devolvió un token.")
-        expires_in = _seconds(body.get("expires_in"))
-        granted = frozenset(s for s in _SCOPE_SEPARATORS.split(_text(body.get("scope")) or "") if s)
+        expires_in = as_count(body.get("expires_in"))
+        granted = frozenset(s for s in _SCOPE_SEPARATORS.split(as_str(body.get("scope")) or "") if s)
         return Token(
             TokenKind.USER,
             access,
-            refresh_token=_text(body.get("refresh_token")) or (previous.refresh_token if previous else None),
+            refresh_token=as_str(body.get("refresh_token")) or (previous.refresh_token if previous else None),
             expires_at=self._clock.now() + timedelta(seconds=expires_in) if expires_in else None,
             scopes=granted or (previous.scopes if previous else frozenset()),
         )
@@ -167,11 +155,11 @@ class StandardOAuth(OAuthClient):
             retry_safe="no publica nada en la cuenta",
         )
         body: Mapping[str, object] = response.data if isinstance(response.data, dict) else {}
-        code = _text(body.get("error"))
+        code = as_str(body.get("error"))
         if code is not None:
-            raise self._error(response, code, _text(body.get("error_description")) or code)
-        if response.status >= _CLIENT_ERROR or not (revoking or isinstance(response.data, dict)):
-            raise self._error(response, None, response.text[:300] or f"HTTP {response.status}")
+            raise self._error(response, code, as_str(body.get("error_description")) or code)
+        if response.failed or not (revoking or isinstance(response.data, dict)):
+            raise self._error(response, None, response.summary())
         return body
 
     def _error(self, response: HttpResponse, code: str | None, message: str) -> Exception:

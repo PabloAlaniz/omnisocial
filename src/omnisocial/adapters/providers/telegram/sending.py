@@ -15,37 +15,26 @@ from dataclasses import dataclass
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, TransportError
-from omnisocial.adapters.providers.telegram.client import (
-    TelegramClient,
-    Upload,
-    api_error,
-    as_dict,
-    as_int,
-    as_list,
-    as_str,
-    unwrap,
-)
+from omnisocial.adapters.providers.telegram.client import TelegramClient, Upload, api_error, unwrap
 from omnisocial.adapters.providers.telegram.config import TELEGRAM, TelegramOptions
 from omnisocial.adapters.providers.telegram.spec import MAX_CAPTION, MESSAGE_LIMITS, REPLY_WINDOW
 from omnisocial.application.ports import IdGenerator, MessagingGateway, Publisher
 from omnisocial.domain.asset import Asset
-from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, ProviderError, TokenRejected
+from omnisocial.domain.errors import (
+    ErrorKind,
+    ProviderError,
+    TokenRejected,
+    not_published,
+)
 from omnisocial.domain.messaging import Conversation, Message, MessagingLimits, OutboundMessage
 from omnisocial.domain.publishing import Draft, Media, MediaKind, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
 _SAYS_WHY = frozenset({ErrorKind.RATE_LIMITED, ErrorKind.INVALID_REQUEST})
 _NO_HISTORY = "Telegram no deja leer los mensajes pasados: llegan por avisos."
-
-
-def _not_published(error: OmnisocialError, status: int | None = None) -> OmnisocialError:
-    if isinstance(error, TokenRejected) or (isinstance(error, ProviderError) and error.kind in _SAYS_WHY):
-        return error
-    return NotPublished(TELEGRAM, str(error), status=status)
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,7 +56,7 @@ class Sent:
 def _chat(chat_id: str) -> str | int:
     """El id de un chat es un número; `@canal` va como texto."""
     stripped = chat_id.strip()
-    return int(stripped) if stripped.lstrip("-").isdigit() else stripped
+    return int(stripped) if stripped.lstrip("-").isdecimal() else stripped
 
 
 def _kind(media: Media) -> str:
@@ -153,9 +142,9 @@ class TelegramPublisher(Publisher):
         base = self._base(options)
         # Si el pedido sale y no hay respuesta, no se sabe si se publicó: el error sigue como vino.
         response = await self._sender.send(token.access_token, base, draft.text, draft.media)
-        if _CLIENT_ERROR <= response.status < _SERVER_ERROR:
+        if response.rejected:
             # Un 4xx es un rechazo: Telegram no publicó nada.
-            raise _not_published(api_error(response), response.status)
+            raise not_published(TELEGRAM, api_error(response), status=response.status, says_why=_SAYS_WHY)
         sent = _sent(unwrap(response), options.chat_id)
         if sent is None:
             raise ProviderError(TELEGRAM, "Telegram aceptó la publicación pero no devolvió su id.")

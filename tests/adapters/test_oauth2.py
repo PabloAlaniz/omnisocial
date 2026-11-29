@@ -117,6 +117,11 @@ async def test_un_token_sin_vencimiento_ni_permisos() -> None:
     transport = FakeTransport()
     transport.on("POST", TOKEN_URL, {"access_token": "a1", "expires_in": True})
     token = await client(transport).exchange_code(code="c", redirect_uri="r", code_verifier=None)
+    assert token.expires_at is None
+    transport = FakeTransport()
+    # `isdigit` acepta "²", pero `int` no lo lee: no es una duración.
+    transport.on("POST", TOKEN_URL, {"access_token": "a1", "expires_in": "²"})
+    token = await client(transport).exchange_code(code="c", redirect_uri="r", code_verifier=None)
     assert (token.expires_at, token.scopes, token.refresh_token) == (None, frozenset(), None)
     assert "code_verifier" not in (transport.calls[0].form or {})
 

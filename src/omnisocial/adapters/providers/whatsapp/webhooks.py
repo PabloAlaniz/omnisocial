@@ -13,7 +13,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from omniwebhook import Verifier, hmac_body_scheme
 from typing_extensions import override
 
-from omnisocial.adapters.providers.whatsapp.client import as_dict, as_list, as_str, from_epoch
+from omnisocial.adapters.http.payload import as_count, as_dict, as_list, as_str, from_epoch
 from omnisocial.adapters.providers.whatsapp.config import WHATSAPP, WhatsAppConfig
 from omnisocial.application.ports import WebhookParser
 from omnisocial.domain.messaging import Attachment, AttachmentKind, DeliveryStatus
@@ -120,7 +120,8 @@ class WhatsAppWebhookParser(WebhookParser):
                 action=EventAction.CREATED,
                 asset_external_id=number,
                 object_external_id=message_id,
-                occurred_at=from_epoch(message.get("timestamp")),
+                # Los avisos traen la hora en segundos, como texto.
+                occurred_at=from_epoch(as_count(message.get("timestamp"))),
                 actor_id=sender,
                 actor_name=names.get(sender),
                 text=as_str(as_dict(message.get("text")).get("body")) or caption,
@@ -146,7 +147,7 @@ class WhatsAppWebhookParser(WebhookParser):
                 action=EventAction.UPDATED,
                 asset_external_id=number,
                 object_external_id=message_id,
-                occurred_at=from_epoch(status.get("timestamp")),
+                occurred_at=from_epoch(as_count(status.get("timestamp"))),
                 actor_id=recipient,
                 # Si falló, por qué: muchas veces WhatsApp acepta el mensaje y avisa después.
                 text=detail or as_str(problem.get("title")),

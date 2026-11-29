@@ -11,7 +11,8 @@ from collections.abc import Mapping, Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.telegram.client import TOKEN, TelegramClient, as_int, as_str
+from omnisocial.adapters.http.payload import as_int, as_str
+from omnisocial.adapters.providers.telegram.client import TOKEN, TelegramClient
 from omnisocial.adapters.providers.telegram.config import TELEGRAM, TELEGRAM_BOT
 from omnisocial.adapters.providers.telegram.spec import BOT_CAPABILITIES
 from omnisocial.application.ports import AssetDirectory, CredentialLogin, IdentityReader

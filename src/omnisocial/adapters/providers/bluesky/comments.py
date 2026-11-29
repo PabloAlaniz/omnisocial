@@ -10,15 +10,8 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.bluesky.client import (
-    BlueskyClient,
-    as_dict,
-    as_int,
-    as_list,
-    as_str,
-    iso,
-    parse_time,
-)
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str, parse_iso
+from omnisocial.adapters.providers.bluesky.client import BlueskyClient, iso
 from omnisocial.adapters.providers.bluesky.config import BLUESKY, LIKE, POST
 from omnisocial.adapters.providers.bluesky.richtext import facets
 from omnisocial.application.ports import CommentGateway
@@ -38,7 +31,7 @@ def _comment(view: dict[str, object], object_id: str) -> Comment:
     return Comment(
         external_id=str(view["uri"]),
         object_external_id=object_id,
-        created_at=parse_time(record.get("createdAt")),
+        created_at=parse_iso(record.get("createdAt")),
         text=as_str(record.get("text")),
         author_id=as_str(author.get("did")),
         author_name=as_str(author.get("handle")),

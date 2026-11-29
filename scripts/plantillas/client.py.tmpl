@@ -4,17 +4,9 @@ from __future__ import annotations
 
 from omnisocial.adapters.providers.$id.config import $const, ${clase}Config
 from omnisocial.adapters.providers.$id.spec import ERRORS
-from omnisocial.network import HttpResponse, HttpTransport, Params
+from omnisocial.network import HttpResponse, HttpTransport, Params, as_dict, as_str
 
 _CLIENT_ERROR = 400
-
-
-def as_dict(value: object) -> dict[str, object]:
-    return value if isinstance(value, dict) else {}
-
-
-def as_str(value: object) -> str | None:
-    return value if isinstance(value, str) and value else None
 
 
 class ${clase}Client:

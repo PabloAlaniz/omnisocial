@@ -9,8 +9,9 @@ from __future__ import annotations
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_int
 from omnisocial.adapters.providers.meta.config import INSTAGRAM_ACCOUNT
-from omnisocial.adapters.providers.meta.graph import GraphClient, as_dict, as_int, as_str
+from omnisocial.adapters.providers.meta.graph import GraphClient, as_str
 from omnisocial.application.ports import ProfileLookup
 from omnisocial.domain.asset import Asset
 from omnisocial.domain.errors import ProviderError

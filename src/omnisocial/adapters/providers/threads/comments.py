@@ -6,7 +6,8 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.threads.client import ThreadsClient, as_str, parse_time, unwrap
+from omnisocial.adapters.http.payload import parse_iso
+from omnisocial.adapters.providers.threads.client import ThreadsClient, as_str, unwrap
 from omnisocial.adapters.providers.threads.config import THREADS
 from omnisocial.application.ports import CommentGateway
 from omnisocial.domain.asset import Asset
@@ -25,7 +26,7 @@ def _comment(item: dict[str, object], object_id: str) -> Comment:
     return Comment(
         external_id=str(item["id"]),
         object_external_id=object_id,
-        created_at=parse_time(item.get("timestamp")),
+        created_at=parse_iso(item.get("timestamp")),
         text=as_str(item.get("text")),
         # Threads identifica al autor por su nombre de usuario: no da un id.
         author_name=as_str(item.get("username")),

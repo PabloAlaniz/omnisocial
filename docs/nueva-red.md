@@ -8,6 +8,11 @@ Una red es un `Provider` con las capacidades que implementa y una descripción (
 cuáles son. Todo lo que un adaptador necesita se importa de `omnisocial.network`: los puertos, la
 descripción, el transporte y los errores.
 
+También las funciones para leer lo que responde la red sin confiar en su forma (`as_dict`, `as_list`,
+`as_str`, `as_id`, `as_int`, `as_count`, `parse_iso`, `from_epoch`): un dato mal formado vuelve vacío y
+nunca como excepción, y toda fecha vuelve en UTC. Una red no escribe las suyas; si necesita una lectura
+propia (milisegundos, un formato raro), la arma sobre estas.
+
 ## 1. Crear el esqueleto
 
 ```bash

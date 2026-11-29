@@ -10,7 +10,8 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.tiktok.client import TikTokClient, as_dict, as_int
+from omnisocial.adapters.http.payload import as_dict, as_int
+from omnisocial.adapters.providers.tiktok.client import TikTokClient
 from omnisocial.adapters.providers.tiktok.config import TIKTOK_ACCOUNT
 from omnisocial.application.ports import Clock, InsightsReader
 from omnisocial.domain.asset import Asset

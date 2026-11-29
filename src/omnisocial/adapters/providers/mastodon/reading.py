@@ -6,15 +6,8 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.mastodon.client import (
-    MastodonClient,
-    as_dict,
-    as_int,
-    as_list,
-    as_str,
-    parse_time,
-    plain,
-)
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list, parse_iso
+from omnisocial.adapters.providers.mastodon.client import MastodonClient, as_str, plain
 from omnisocial.adapters.providers.mastodon.oauth import own_account
 from omnisocial.adapters.providers.mastodon.spec import ACCOUNT_CAPABILITIES
 from omnisocial.application.ports import (
@@ -46,7 +39,6 @@ STATS = ("followers_count", "following_count", "statuses_count")
 # Ocultar o borrar la respuesta de otra cuenta no existe en el protocolo.
 _OFFERED = frozenset({CommentAction.REPLY, CommentAction.LIKE})
 _NOT_FOUND = 404
-_CLIENT_ERROR = 400
 
 
 def catalog_for(account_kind: str) -> MetricCatalog:
@@ -82,7 +74,7 @@ def _post(status: dict[str, object], asset: Asset) -> Post:
     return Post(
         external_id=str(status["id"]),
         asset_external_id=asset.external_id,
-        created_at=parse_time(status.get("created_at")),
+        created_at=parse_iso(status.get("created_at")),
         text=plain(status.get("content")),
         permalink=as_str(status.get("url")) or as_str(status.get("uri")),
         media_type=as_str(media[0].get("type")) if media else "text",
@@ -128,7 +120,7 @@ def _comment(status: dict[str, object], object_id: str) -> Comment:
     return Comment(
         external_id=str(status["id"]),
         object_external_id=as_str(status.get("in_reply_to_id")) or object_id,
-        created_at=parse_time(status.get("created_at")),
+        created_at=parse_iso(status.get("created_at")),
         text=plain(status.get("content")),
         author_id=as_str(account.get("id")),
         author_name=as_str(account.get("acct")),

@@ -7,7 +7,8 @@ from dataclasses import replace
 from typing_extensions import override
 
 from omnisocial.adapters.http.oauth2 import OAuthApp, StandardOAuth
-from omnisocial.adapters.providers.x.client import XClient, as_dict, as_str
+from omnisocial.adapters.http.payload import as_dict, as_str
+from omnisocial.adapters.providers.x.client import XClient
 from omnisocial.adapters.providers.x.config import X
 from omnisocial.adapters.providers.x.spec import SPEC, oauth_spec
 from omnisocial.application.ports import Clock, IdentityReader

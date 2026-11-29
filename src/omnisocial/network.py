@@ -1,11 +1,22 @@
 """Lo que hace falta para escribir una red, en un solo lugar.
 
 Un adaptador (de este paquete o de uno aparte) importa de acá: los puertos que implementa, la descripción
-que declara, el transporte por el que habla y los errores que lanza. No carga ningún paquete opcional.
+que declara, el transporte por el que habla, cómo lee sus respuestas y los errores que lanza. No carga
+ningún paquete opcional.
 """
 
 from omnisocial.adapters.http.oauth2 import OAuthApp, StandardOAuth
 from omnisocial.adapters.http.pacing import PacedTransport, paced
+from omnisocial.adapters.http.payload import (
+    as_count,
+    as_dict,
+    as_id,
+    as_int,
+    as_list,
+    as_str,
+    from_epoch,
+    parse_iso,
+)
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params, TransportError
 from omnisocial.adapters.system import SystemClock
 from omnisocial.application.ports import (
@@ -38,6 +49,7 @@ from omnisocial.domain.errors import (
     QuotaExhausted,
     RateLimited,
     TokenRejected,
+    not_published,
 )
 from omnisocial.domain.identity import Identity
 from omnisocial.domain.lookup import Choice, LookupSpec
@@ -130,6 +142,15 @@ __all__ = [
     "TokenRejected",
     "TransportError",
     "WebhookParser",
+    "as_count",
+    "as_dict",
+    "as_id",
+    "as_int",
+    "as_list",
+    "as_str",
+    "from_epoch",
     "load_entry_point",
+    "not_published",
     "paced",
+    "parse_iso",
 ]

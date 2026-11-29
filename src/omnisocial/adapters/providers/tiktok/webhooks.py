@@ -8,7 +8,8 @@ from collections.abc import Mapping, Sequence
 from omniwebhook import Verifier, tiktok_scheme
 from typing_extensions import override
 
-from omnisocial.adapters.providers.tiktok.client import as_dict, as_str, from_epoch
+from omnisocial.adapters.http.payload import as_dict, from_epoch
+from omnisocial.adapters.providers.tiktok.client import as_str
 from omnisocial.adapters.providers.tiktok.config import TIKTOK, TikTokConfig
 from omnisocial.application.ports import Clock, WebhookParser
 from omnisocial.domain.webhooks import EventAction, EventKind, SocialEvent

@@ -6,50 +6,20 @@ Es de Meta y se parece a la Graph API, pero es otra: otro servidor, otra app y o
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Mapping
-from datetime import UTC, datetime
 
+from omnisocial.adapters.http.payload import as_dict, as_id, as_list
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.threads.config import THREADS, ThreadsConfig
 from omnisocial.adapters.providers.threads.spec import ERRORS
 from omnisocial.domain.errors import OmnisocialError
 
-_CLIENT_ERROR = 400
-
-
-def as_dict(value: object) -> dict[str, object]:
-    return value if isinstance(value, dict) else {}
-
-
-def as_list(value: object) -> list[dict[str, object]]:
-    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
-
-
-def as_str(value: object) -> str | None:
-    if isinstance(value, str):
-        return value or None
-    if isinstance(value, int) and not isinstance(value, bool):
-        return str(value)
-    return None
-
-
-def as_int(value: object) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
-
-
-def parse_time(value: object) -> datetime | None:
-    """Fechas con `+0000`, como las de la Graph API."""
-    if not isinstance(value, str) or not value:
-        return None
-    try:
-        parsed = datetime.fromisoformat(value)
-    except ValueError:
-        return None
-    return parsed.astimezone(UTC) if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+# Los ids de esta API llegan a veces como número: se leen como texto igual.
+as_str = as_id
 
 
 def api_error(response: HttpResponse) -> OmnisocialError:
     error = as_dict(as_dict(response.data).get("error"))
-    message = as_str(error.get("message")) or response.text[:300] or f"HTTP {response.status}"
+    message = as_str(error.get("message")) or response.summary()
     return ERRORS.error(
         THREADS,
         message,
@@ -61,7 +31,7 @@ def api_error(response: HttpResponse) -> OmnisocialError:
 
 def unwrap(response: HttpResponse) -> dict[str, object]:
     body = as_dict(response.data)
-    if response.status >= _CLIENT_ERROR or "error" in body:
+    if response.failed or "error" in body:
         raise api_error(response)
     return body
 

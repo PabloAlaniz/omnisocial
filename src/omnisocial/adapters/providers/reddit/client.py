@@ -8,45 +8,18 @@ from __future__ import annotations
 
 import re
 from collections.abc import AsyncIterator, Mapping
-from datetime import UTC, datetime
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.reddit.config import REDDIT, RedditConfig
 from omnisocial.adapters.providers.reddit.spec import ERRORS
 from omnisocial.domain.errors import ErrorKind, OmnisocialError, ProviderError
 
-_CLIENT_ERROR = 400
 _AUTH_ERROR = re.compile(r'error="([a-z_]+)"')
 _WAIT = re.compile(r"(\d+)\s+(second|minute|hour)")
 _SECONDS = {"second": 1, "minute": 60, "hour": 3600}
-
-
-def as_dict(value: object) -> dict[str, object]:
-    return value if isinstance(value, dict) else {}
-
-
-def as_list(value: object) -> list[dict[str, object]]:
-    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
-
-
-def as_str(value: object) -> str | None:
-    return value if isinstance(value, str) and value else None
-
-
-def as_int(value: object) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
-
-
-def from_epoch(value: object) -> datetime | None:
-    if isinstance(value, bool) or not isinstance(value, int | float):
-        return None
-    try:
-        return datetime.fromtimestamp(value, UTC)
-    except (ValueError, OverflowError, OSError):
-        # Un número que no cabe en una fecha.
-        return None
 
 
 class UserAgentTransport(HttpTransport):
@@ -93,7 +66,7 @@ def _retry_after(response: HttpResponse) -> float | None:
 def api_error(response: HttpResponse) -> OmnisocialError:
     found = _AUTH_ERROR.search(response.header("www-authenticate") or "")
     body = as_dict(response.data)
-    message = as_str(body.get("message")) or response.text[:300] or f"HTTP {response.status}"
+    message = as_str(body.get("message")) or response.summary()
     if reason := as_str(body.get("reason")):
         message = f"{message} ({reason})"
     return ERRORS.error(
@@ -126,7 +99,7 @@ def refusal(body: Mapping[str, object]) -> OmnisocialError | None:
 
 
 def unwrap(response: HttpResponse) -> object:
-    if response.status >= _CLIENT_ERROR:
+    if response.failed:
         raise api_error(response)
     return response.data
 

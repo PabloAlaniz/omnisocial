@@ -88,7 +88,7 @@ class DiscordOptions(PublishOptions):
     """El id de un mensaje de ese canal al que se responde."""
 
     def __post_init__(self) -> None:
-        if not self.channel_id.strip().isdigit():
+        if not self.channel_id.strip().isdecimal():
             raise ValueError("Falta el canal donde se publica (`channel_id`).")
         if self.thread_name is not None and not 0 < len(self.thread_name) <= MAX_THREAD_NAME:
             raise ValueError(

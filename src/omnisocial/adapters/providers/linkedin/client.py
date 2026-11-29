@@ -7,40 +7,19 @@ paréntesis y las comas de `List(...)` sin codificar, y un cliente HTTP común c
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Mapping
-from datetime import UTC, datetime
+from datetime import datetime
 from urllib.parse import quote
 
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str, from_epoch
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.adapters.providers.linkedin.config import LINKEDIN, LinkedInConfig
 from omnisocial.adapters.providers.linkedin.spec import ERRORS
 from omnisocial.domain.errors import OmnisocialError
 
-_CLIENT_ERROR = 400
-
-
-def as_dict(value: object) -> dict[str, object]:
-    return value if isinstance(value, dict) else {}
-
-
-def as_list(value: object) -> list[dict[str, object]]:
-    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
-
-
-def as_str(value: object) -> str | None:
-    return value if isinstance(value, str) and value else None
-
-
-def as_int(value: object) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
-
 
 def from_millis(value: object) -> datetime | None:
     millis = as_int(value)
-    try:
-        return datetime.fromtimestamp(millis / 1000, UTC) if millis is not None else None
-    except (ValueError, OverflowError, OSError):
-        # Un número que no cabe en una fecha.
-        return None
+    return from_epoch(millis / 1000) if millis is not None else None
 
 
 def encode(value: str) -> str:
@@ -54,14 +33,14 @@ def api_error(response: HttpResponse) -> OmnisocialError:
     if code is None and as_int(body.get("serviceErrorCode")) is not None:
         # Las respuestas viejas no traen `code`: queda el número.
         code = str(body["serviceErrorCode"])
-    message = as_str(body.get("message")) or response.text[:300] or f"HTTP {response.status}"
+    message = as_str(body.get("message")) or response.summary()
     return ERRORS.error(
         LINKEDIN, message, status=response.status, code=code, retry_after=response.retry_after()
     )
 
 
 def unwrap(response: HttpResponse) -> dict[str, object]:
-    if response.status >= _CLIENT_ERROR:
+    if response.failed:
         raise api_error(response)
     return as_dict(response.data)
 

@@ -7,8 +7,9 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
+from omnisocial.adapters.http.payload import parse_iso
 from omnisocial.adapters.http.transport import HttpResponse
-from omnisocial.adapters.providers.mastodon.client import MastodonClient, parse_time, plain
+from omnisocial.adapters.providers.mastodon.client import MastodonClient, plain
 from omnisocial.adapters.providers.mastodon.config import (
     MASTODON,
     MASTODON_ACCOUNT,
@@ -54,8 +55,8 @@ def test_el_texto_viene_como_html() -> None:
     )
     assert plain("") is None
     assert plain(None) is None
-    assert parse_time("2026-11-20T10:00:00.000Z") == datetime(2026, 11, 20, 10, tzinfo=UTC)
-    assert parse_time("ayer") is None
+    assert parse_iso("2026-11-20T10:00:00.000Z") == datetime(2026, 11, 20, 10, tzinfo=UTC)
+    assert parse_iso("ayer") is None
 
 
 @pytest.mark.parametrize(

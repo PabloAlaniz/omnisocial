@@ -6,7 +6,8 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.linkedin.client import LinkedInClient, as_dict, as_str
+from omnisocial.adapters.http.payload import as_dict, as_str
+from omnisocial.adapters.providers.linkedin.client import LinkedInClient
 from omnisocial.adapters.providers.linkedin.config import LINKEDIN_MEMBER, LINKEDIN_ORGANIZATION
 from omnisocial.adapters.providers.linkedin.oauth import LinkedInIdentity
 from omnisocial.adapters.providers.linkedin.spec import MEMBER_CAPABILITIES, ORGANIZATION_CAPABILITIES

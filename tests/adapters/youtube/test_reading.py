@@ -7,9 +7,10 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
+from omnisocial.adapters.http.payload import as_count, parse_iso
 from omnisocial.adapters.http.transport import HttpResponse
 from omnisocial.adapters.providers.youtube.assets import YouTubeAssetDirectory
-from omnisocial.adapters.providers.youtube.client import YouTubeClient, as_int, parse_time
+from omnisocial.adapters.providers.youtube.client import YouTubeClient
 from omnisocial.adapters.providers.youtube.comments import YouTubeCommentGateway
 from omnisocial.adapters.providers.youtube.config import YOUTUBE_CHANNEL, YouTubeConfig
 from omnisocial.adapters.providers.youtube.content import YouTubeContentReader
@@ -63,14 +64,15 @@ def test_la_configuracion_valida_lo_basico() -> None:
 
 
 def test_valores_de_la_api() -> None:
-    assert as_int("1230") == 1230
-    assert as_int(7) == 7
-    assert as_int(True) is None
-    assert as_int("mucho") is None
-    assert parse_time("2026-11-20T10:00:00Z") == datetime(2026, 11, 20, 10, tzinfo=UTC)
-    assert parse_time("2026-11-20T10:00:00") == datetime(2026, 11, 20, 10, tzinfo=UTC)
-    assert parse_time("ayer") is None
-    assert parse_time(None) is None
+    assert as_count("1230") == 1230
+    assert as_count(7) == 7
+    assert as_count(True) is None
+    assert as_count("mucho") is None
+    assert as_count("²") is None  # `isdigit` lo acepta, pero `int` no lo lee
+    assert parse_iso("2026-11-20T10:00:00Z") == datetime(2026, 11, 20, 10, tzinfo=UTC)
+    assert parse_iso("2026-11-20T10:00:00") == datetime(2026, 11, 20, 10, tzinfo=UTC)
+    assert parse_iso("ayer") is None
+    assert parse_iso(None) is None
 
 
 @pytest.mark.parametrize(

@@ -10,6 +10,10 @@ from omnisocial.domain.errors import OmnisocialError
 
 Params = Mapping[str, str | int]
 
+_CLIENT_ERROR = 400
+_SERVER_ERROR = 500
+_SUMMARY_LENGTH = 300
+
 
 class TransportError(OmnisocialError):
     """No hubo respuesta: la conexión falló, se cortó o venció el tiempo de espera."""
@@ -22,6 +26,20 @@ class HttpResponse:
     """El cuerpo ya decodificado como JSON, o `None` si no era JSON."""
     text: str = field(default="", repr=False)
     headers: Mapping[str, str] = field(default_factory=dict, repr=False)
+
+    @property
+    def failed(self) -> bool:
+        """La red respondió con un error (4xx o 5xx)."""
+        return self.status >= _CLIENT_ERROR
+
+    @property
+    def rejected(self) -> bool:
+        """Un 4xx: la red rechazó el pedido y no hizo nada. Un 5xx no lo asegura."""
+        return _CLIENT_ERROR <= self.status < _SERVER_ERROR
+
+    def summary(self) -> str:
+        """El comienzo del cuerpo, para el mensaje de un error que la red no explicó."""
+        return self.text[:_SUMMARY_LENGTH] or f"HTTP {self.status}"
 
     def header(self, name: str) -> str | None:
         """Las cabeceras HTTP no distinguen mayúsculas."""

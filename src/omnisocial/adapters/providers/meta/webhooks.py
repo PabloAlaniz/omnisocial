@@ -9,8 +9,9 @@ from collections.abc import Mapping, Sequence
 from omniwebhook import Verifier, hmac_body_scheme
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_list
 from omnisocial.adapters.providers.meta.config import META, MetaConfig
-from omnisocial.adapters.providers.meta.graph import as_dict, as_list, as_str, parse_time
+from omnisocial.adapters.providers.meta.graph import as_str, parse_time
 from omnisocial.application.ports import WebhookParser
 from omnisocial.domain.webhooks import EventAction, EventKind, SocialEvent
 

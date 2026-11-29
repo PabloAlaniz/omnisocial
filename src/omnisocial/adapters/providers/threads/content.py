@@ -6,7 +6,8 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.threads.client import ThreadsClient, as_str, parse_time
+from omnisocial.adapters.http.payload import parse_iso
+from omnisocial.adapters.providers.threads.client import ThreadsClient, as_str
 from omnisocial.application.ports import ContentReader
 from omnisocial.domain.asset import Asset
 from omnisocial.domain.content import Post
@@ -20,7 +21,7 @@ def _post(item: dict[str, object], asset: Asset) -> Post:
     return Post(
         external_id=str(item["id"]),
         asset_external_id=asset.external_id,
-        created_at=parse_time(item.get("timestamp")),
+        created_at=parse_iso(item.get("timestamp")),
         text=as_str(item.get("text")),
         permalink=as_str(item.get("permalink")),
         media_type=as_str(item.get("media_type")),

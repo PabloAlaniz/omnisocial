@@ -10,13 +10,8 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.linkedin.client import (
-    LinkedInClient,
-    as_dict,
-    as_str,
-    encode,
-    from_millis,
-)
+from omnisocial.adapters.http.payload import as_dict, as_str
+from omnisocial.adapters.providers.linkedin.client import LinkedInClient, encode, from_millis
 from omnisocial.adapters.providers.linkedin.config import urn
 from omnisocial.adapters.providers.linkedin.text import plain
 from omnisocial.application.ports import ContentReader
