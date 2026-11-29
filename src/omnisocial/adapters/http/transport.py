@@ -41,8 +41,16 @@ class HttpResponse:
         return _CLIENT_ERROR <= self.status < _SERVER_ERROR
 
     def summary(self) -> str:
-        """El comienzo del cuerpo, para el mensaje de un error que la red no explicó."""
-        return self.text[:_SUMMARY_LENGTH] or f"HTTP {self.status}"
+        """El comienzo del cuerpo, para el mensaje de un error que la red no explicó.
+
+        Una red que manda el token en la URL usa `status_summary`: la página de error de un proxy puede
+        repetir la URL en el cuerpo, y el mensaje de un error nunca lleva el token.
+        """
+        return self.text[:_SUMMARY_LENGTH] or self.status_summary()
+
+    def status_summary(self) -> str:
+        """Solo el estado, sin nada del cuerpo."""
+        return f"HTTP {self.status}"
 
     def header(self, name: str) -> str | None:
         """Las cabeceras HTTP no distinguen mayúsculas."""

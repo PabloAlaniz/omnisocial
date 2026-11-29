@@ -80,7 +80,10 @@ def _unwrapped(response: HttpResponse) -> dict[str, object]:
     body = as_dict(response.data)
     if response.failed or "error" in body or "error_type" in body:
         error = as_dict(body.get("error"))
-        message = as_str(error.get("message")) or as_str(body.get("error_message")) or response.summary()
+        # El token va en la URL: el cuerpo de un error que no es de Instagram no entra en el mensaje.
+        message = (
+            as_str(error.get("message")) or as_str(body.get("error_message")) or response.status_summary()
+        )
         code = as_int(error.get("code"))
         raise ERRORS.error(
             INSTAGRAM, message, status=response.status, code=str(code) if code is not None else None

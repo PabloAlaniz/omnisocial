@@ -19,7 +19,8 @@ as_str = as_id
 
 def api_error(response: HttpResponse) -> OmnisocialError:
     error = as_dict(as_dict(response.data).get("error"))
-    message = as_str(error.get("message")) or response.summary()
+    # El token va en la URL: el cuerpo de un error que no es de Threads no entra en el mensaje.
+    message = as_str(error.get("message")) or response.status_summary()
     return ERRORS.error(
         THREADS,
         message,
