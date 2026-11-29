@@ -133,3 +133,8 @@ async def test_modo_token_sin_app(fake: FakeGraph) -> None:
     fake.on("GET", "me", {"id": "1"})
     await GraphClient(token_only, fake).get("me", "tok")
     assert "appsecret_proof" not in fake.calls[0].params
+
+
+@pytest.mark.parametrize("value", [10**30, -(10**30), float("inf"), float("nan")])
+def test_un_numero_que_no_cabe_en_una_fecha_no_es_una_fecha(value: float) -> None:
+    assert parse_time(value) is None

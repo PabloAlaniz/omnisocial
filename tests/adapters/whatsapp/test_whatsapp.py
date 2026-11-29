@@ -484,3 +484,11 @@ async def test_los_errores_se_clasifican_por_su_codigo(
     with pytest.raises(ProviderError) as unknown:
         await client.get("me", "t")
     assert unknown.value.kind.value == "transient"
+
+
+def test_avisos_con_datos_imposibles() -> None:
+    parser = WhatsAppWebhookParser(config())
+    assert parser.parse(b"[" * 100_000) == []
+    mensaje = {"from": "5491155550199", "id": "wamid.Z", "timestamp": "9" * 30, "type": "text"}
+    [sin_fecha] = parser.parse(signed(webhook({"messages": [mensaje]})).body)
+    assert sin_fecha.occurred_at is None

@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.adapters.providers.tiktok.config import TIKTOK, TikTokConfig
@@ -33,6 +34,15 @@ def as_str(value: object) -> str | None:
 
 def as_int(value: object) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def from_epoch(value: object) -> datetime | None:
+    """Segundos desde 1970. Un número que no cabe en una fecha no es una fecha."""
+    seconds = as_int(value)
+    try:
+        return datetime.fromtimestamp(seconds, UTC) if seconds is not None else None
+    except (ValueError, OverflowError, OSError):
+        return None
 
 
 class TikTokClient:

@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping, Sequence
-from datetime import UTC, datetime
 
 from omniwebhook import Verifier, tiktok_scheme
 from typing_extensions import override
 
-from omnisocial.adapters.providers.tiktok.client import as_dict, as_int, as_str
+from omnisocial.adapters.providers.tiktok.client import as_dict, as_str, from_epoch
 from omnisocial.adapters.providers.tiktok.config import TIKTOK, TikTokConfig
 from omnisocial.application.ports import Clock, WebhookParser
 from omnisocial.domain.webhooks import EventAction, EventKind, SocialEvent
@@ -57,17 +56,16 @@ class TikTokWebhookParser(WebhookParser):
     def parse(self, body: bytes, *, query: Mapping[str, str] | None = None) -> Sequence[SocialEvent]:
         try:
             payload = as_dict(json.loads(body))
-        except ValueError:
+        except (ValueError, RecursionError):
             return []
         name = as_str(payload.get("event"))
         open_id = as_str(payload.get("user_openid"))
         if not name or not open_id:
             return []
         kind, action = _EVENTS.get(name, (EventKind.OTHER, EventAction.UNKNOWN))
-        created = as_int(payload.get("create_time"))
         try:
             content = as_dict(json.loads(as_str(payload.get("content")) or "{}"))
-        except ValueError:
+        except (ValueError, RecursionError):
             content = {}
         return [
             SocialEvent(
@@ -76,7 +74,7 @@ class TikTokWebhookParser(WebhookParser):
                 action=action,
                 asset_external_id=open_id,
                 object_external_id=as_str(content.get("share_id")),
-                occurred_at=datetime.fromtimestamp(created, UTC) if created is not None else None,
+                occurred_at=from_epoch(payload.get("create_time")),
                 raw={"event": name, **payload, "content": content},
             )
         ]

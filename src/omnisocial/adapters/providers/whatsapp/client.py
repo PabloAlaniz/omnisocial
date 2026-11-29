@@ -36,7 +36,7 @@ def from_epoch(value: object) -> datetime | None:
     """Los avisos traen la hora en segundos, como texto."""
     try:
         return datetime.fromtimestamp(int(str(value)), UTC) if value is not None else None
-    except ValueError:
+    except (ValueError, OverflowError, OSError):
         return None
 
 

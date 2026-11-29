@@ -187,3 +187,11 @@ def test_traduce_los_avisos(clock: FakeClock) -> None:
     assert (other.kind, other.raw["content"]) == (EventKind.OTHER, {})
     assert parser.parse(b"no es json") == []
     assert parser.parse(json.dumps({"event": "x"}).encode()) == []
+
+
+def test_avisos_con_datos_imposibles(clock: FakeClock) -> None:
+    parser = TikTokWebhookParser(config(), clock)
+    assert parser.parse(b"[" * 100_000) == []
+    aviso = {"event": "authorization.removed", "user_openid": "oid-1", "create_time": 10**30}
+    [sin_fecha] = parser.parse(json.dumps({**aviso, "content": "[" * 100_000}).encode())
+    assert (sin_fecha.occurred_at, sin_fecha.asset_external_id) == (None, "oid-1")

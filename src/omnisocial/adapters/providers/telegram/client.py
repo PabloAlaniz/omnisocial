@@ -40,7 +40,11 @@ def as_int(value: object) -> int | None:
 
 def from_epoch(value: object) -> datetime | None:
     seconds = as_int(value)
-    return datetime.fromtimestamp(seconds, UTC) if seconds is not None else None
+    try:
+        return datetime.fromtimestamp(seconds, UTC) if seconds is not None else None
+    except (ValueError, OverflowError, OSError):
+        # Un número que no cabe en una fecha.
+        return None
 
 
 @dataclass(frozen=True, slots=True)

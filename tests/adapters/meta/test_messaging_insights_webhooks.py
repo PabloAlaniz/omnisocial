@@ -279,3 +279,7 @@ def test_traduce_avisos_de_pagina_instagram_y_mensajes() -> None:
 
 def test_un_cuerpo_que_no_es_json_no_produce_eventos() -> None:
     assert MetaWebhookParser(config()).parse(b"<html>") == []
+
+
+def test_un_aviso_con_json_demasiado_anidado_no_trae_eventos() -> None:
+    assert MetaWebhookParser(config()).parse(b"[" * 100_000) == []
