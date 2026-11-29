@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Sequence
-from datetime import UTC, datetime
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.tiktok.client import TikTokClient, as_int, as_list, as_str
+from omnisocial.adapters.providers.tiktok.client import TikTokClient, as_int, as_list, as_str, from_epoch
 from omnisocial.application.ports import ContentReader
 from omnisocial.domain.asset import Asset
 from omnisocial.domain.content import Post
@@ -30,16 +29,11 @@ VIDEO_FIELDS = (
 )
 
 
-def _created(item: dict[str, object]) -> datetime | None:
-    seconds = as_int(item.get("create_time"))
-    return datetime.fromtimestamp(seconds, UTC) if seconds is not None else None
-
-
 def _post(item: dict[str, object], asset: Asset) -> Post:
     return Post(
         external_id=str(item["id"]),
         asset_external_id=asset.external_id,
-        created_at=_created(item),
+        created_at=from_epoch(item.get("create_time")),
         text=as_str(item.get("video_description")) or as_str(item.get("title")),
         permalink=as_str(item.get("share_url")) or as_str(item.get("embed_link")),
         media_type="video",

@@ -75,7 +75,7 @@ class TelegramVerifier(Verifier):
             return problem
         try:
             update = as_int(as_dict(json.loads(request.body)).get("update_id"))
-        except ValueError:
+        except (ValueError, RecursionError):
             return Rejected("malformed")
         # Telegram repite un aviso con el mismo número hasta que se le responde bien.
         key = str(update) if update is not None else hashlib.sha256(request.body).hexdigest()
@@ -197,7 +197,7 @@ class TelegramWebhookParser(WebhookParser):
         bot_id = (query or {}).get(BOT_PARAM)
         try:
             update = as_dict(json.loads(body))
-        except ValueError:
+        except (ValueError, RecursionError):
             return []
         if not bot_id:
             return []

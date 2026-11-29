@@ -50,6 +50,21 @@ Lo más útil es la respuesta de la API que lo provoca. Sumala como caso de prue
 personales) y después corregí el adaptador. Si el problema es que un error se clasifica mal (una conexión
 sana que queda inválida, por ejemplo), el arreglo suele ser una línea en la tabla `ERRORS` de la red.
 
+## Fuzzing
+
+Lo que recibe datos de afuera sin poder confiar en ellos (lo que alguien pega como nombre de cuenta, el
+cuerpo de un aviso, el `signed_request` de Meta) tiene un arnés en `fuzz/`: le tira entradas al azar y
+falla si aparece una excepción que no sea la documentada. Corren en CI un minuto cada uno, con
+[Atheris](https://github.com/google/atheris), que solo se instala en Linux con Python 3.12 o más nuevo:
+
+```bash
+uv run --group fuzz python fuzz/fuzz_webhooks.py -max_total_time=60
+uv run --group fuzz python fuzz/fuzz_webhooks.py crash-<huella>   # repetir una entrada que rompió
+```
+
+Si sumás código que parsea datos de afuera, sumale su arnés (y su nombre a la matriz de
+`.github/workflows/fuzz.yml`). Lo que encuentre un arnés se arregla con un test en `tests/` que lo repita.
+
 ## Commits y versiones
 
 Los mensajes siguen [Conventional Commits](https://www.conventionalcommits.org/es/), en español:

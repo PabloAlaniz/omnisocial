@@ -98,3 +98,9 @@ def test_nombres_de_redes_federadas(network: Network, raw: str, value: str, kind
 )
 def test_lo_que_no_es_un_nombre_de_una_red_federada(network: Network, raw: str) -> None:
     assert parse_handle(network, raw) is None
+
+
+@pytest.mark.parametrize("raw", ["http://[", "https://[::1", "http://exam\u2100ple.com/@a", "facebook.com]"])
+@pytest.mark.parametrize("network", list(Network))
+def test_una_url_mal_formada_no_es_una_cuenta(network: Network, raw: str) -> None:
+    assert parse_handle(network, raw) is None

@@ -473,3 +473,15 @@ async def test_el_proveedor_trae_todo(transport: FakeTransport) -> None:
     assert provider.credentials is not None
     assert provider.refresher is provider.credentials
     assert Token(TokenKind.USER, BOT_TOKEN).access_token not in repr(config())
+
+
+def test_avisos_con_datos_imposibles() -> None:
+    parser = TelegramWebhookParser(WEBHOOK_SECRET)
+    anidado = b"[" * 100_000
+    assert parser.parse(anidado, query={"bot": BOT_ID}) == []
+    good = update({"update_id": 1})
+    request = IncomingRequest(headers=good.headers, query=good.query, body=anidado)
+    assert parser.verifier.verify(request).outcome == "malformed"
+    imposible = update({"update_id": 8, "message": {"chat": {"id": 1}, "message_id": 2, "date": 10**30}})
+    [sin_fecha] = parser.parse(imposible.body, query={"bot": BOT_ID})
+    assert sin_fecha.occurred_at is None

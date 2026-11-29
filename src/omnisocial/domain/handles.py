@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from enum import StrEnum
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import SplitResult, parse_qs, unquote, urlsplit
 
 from typing_extensions import override
 
@@ -83,10 +83,18 @@ def _host_matches(host: str, hosts: tuple[str, ...]) -> bool:
     return any(host == known or host.endswith(f".{known}") for known in hosts)
 
 
+def _split(url: str) -> SplitResult:
+    """Las partes de la URL. Una mal formada (`http://[`) se lee como vacía: no es de ninguna red."""
+    try:
+        return urlsplit(url)
+    except ValueError:
+        return urlsplit("")
+
+
 def _from_url(raw: str, rule: _Rule) -> str | None:
     """El segmento del nombre en una URL de la red, o `None` si la URL es de otro sitio."""
     url = raw if _SCHEME.match(raw) else f"https://{raw}"
-    parts = urlsplit(url)
+    parts = _split(url)
     if not _host_matches(parts.hostname or "", rule.hosts):
         return None
     # Las barras codificadas (`%2F`) se decodifican antes de partir la ruta; si no, quedan dentro del nombre.
@@ -110,7 +118,7 @@ def _mastodon(text: str) -> Handle | None:
     """`@ana@mastodon.social`, `ana@mastodon.social` o `https://mastodon.social/@ana`: el nombre lleva
     el servidor, porque la misma persona puede existir en varios."""
     if _SCHEME.match(text):
-        parts = urlsplit(text)
+        parts = _split(text)
         segments = [s for s in unquote(parts.path).split("/") if s]
         text = f"{segments[0]}@{parts.hostname}" if segments and segments[0].startswith("@") else ""
     user, _, server = text.lstrip("@").lower().partition("@")
@@ -124,7 +132,7 @@ def _bluesky(text: str) -> Handle | None:
     """`ana.bsky.social`, `@ana.bsky.social`, `https://bsky.app/profile/ana.bsky.social` o un DID. El
     nombre es un dominio y puede cambiar; el DID no."""
     if _SCHEME.match(text):
-        parts = urlsplit(text)
+        parts = _split(text)
         segments = [s for s in unquote(parts.path).split("/") if s]
         is_profile = parts.hostname == "bsky.app" and segments[:1] == ["profile"] and len(segments) > 1
         text = segments[1] if is_profile else ""

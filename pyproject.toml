@@ -61,6 +61,10 @@ dev = [
 docs = [
     "mkdocs-material>=9.6",
 ]
+# Los arneses de `fuzz/`. Atheris solo publica paquetes para Linux y Python 3.12 en adelante, y corre en CI.
+fuzz = [
+    "atheris>=3.1; sys_platform == 'linux' and python_version >= '3.12'",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/omnisocial"]
@@ -189,6 +193,8 @@ ban-relative-imports = "all"
 "tests/live/**" = ["TID251"]
 # Herramientas del repositorio: se corren sueltas, no son un paquete.
 "scripts/*.py" = ["INP001"]
+# Los arneses de fuzzing también se corren sueltos.
+"fuzz/*.py" = ["INP001"]
 
 # Reglas de arquitectura. Las dependencias apuntan hacia adentro:
 #   entrypoints → adapters → application → domain

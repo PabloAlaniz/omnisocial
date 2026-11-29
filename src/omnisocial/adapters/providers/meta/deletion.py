@@ -52,11 +52,22 @@ def _b64decode(value: str) -> bytes:
 def _decode_payload(encoded: str) -> dict[str, object]:
     try:
         payload = json.loads(_b64decode(encoded))
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         raise InvalidSignedRequest("Los datos del signed_request no son JSON.") from error
     if not isinstance(payload, dict):
         raise InvalidSignedRequest("Los datos del signed_request no son un objeto.")
     return payload
+
+
+def _issued_at(payload: dict[str, object]) -> datetime | None:
+    issued = payload.get("issued_at")
+    if not isinstance(issued, int) or isinstance(issued, bool):
+        return None
+    try:
+        return datetime.fromtimestamp(issued, UTC)
+    except (ValueError, OverflowError, OSError):
+        # Un número que no cabe en una fecha.
+        return None
 
 
 def parse_signed_request(signed_request: str, secrets: Sequence[str]) -> DeletionRequest:
@@ -78,13 +89,7 @@ def parse_signed_request(signed_request: str, secrets: Sequence[str]) -> Deletio
     user_id = payload.get("user_id")
     if not isinstance(user_id, str | int) or isinstance(user_id, bool) or not str(user_id):
         raise InvalidSignedRequest("El signed_request no trae user_id.")
-    issued = payload.get("issued_at")
-    issued_at = (
-        datetime.fromtimestamp(issued, UTC)
-        if isinstance(issued, int) and not isinstance(issued, bool)
-        else None
-    )
-    return DeletionRequest(user_id=str(user_id), issued_at=issued_at, payload=payload)
+    return DeletionRequest(user_id=str(user_id), issued_at=_issued_at(payload), payload=payload)
 
 
 class MetaDeletionRequests:

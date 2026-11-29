@@ -20,11 +20,18 @@ PERMISSION_CODE = "10"
 """Falta un permiso para un campo. A veces conviene reintentar sin ese campo."""
 
 
+def _from_epoch(value: float) -> datetime | None:
+    """Segundos (o milisegundos) desde 1970. Un número que no cabe en una fecha no es una fecha."""
+    try:
+        return datetime.fromtimestamp(value / 1000 if value > 10**11 else value, UTC)
+    except (ValueError, OverflowError, OSError):
+        return None
+
+
 def parse_time(value: object) -> datetime | None:
     """Fechas de la Graph API: ISO con `+0000` o segundos desde 1970."""
     if isinstance(value, int | float) and not isinstance(value, bool):
-        seconds = value / 1000 if value > 10**11 else value
-        return datetime.fromtimestamp(seconds, UTC)
+        return _from_epoch(value)
     if not isinstance(value, str) or not value:
         return None
     for fmt in ("%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%S.%f%z"):

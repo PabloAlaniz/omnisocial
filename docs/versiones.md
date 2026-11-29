@@ -27,12 +27,24 @@ Además, [`scorecard.yml`](https://github.com/PabloAlaniz/omnisocial/blob/main/.
 prácticas de seguridad del repositorio, y Dependabot propone las actualizaciones de dependencias y de
 acciones. Las acciones van fijadas por commit.
 
+En cada pull request corren además dos revisiones de seguridad:
+
+- **Análisis estático** ([`codeql.yml`](https://github.com/PabloAlaniz/omnisocial/blob/main/.github/workflows/codeql.yml)):
+  CodeQL sigue los datos que entran de afuera a través del código, y mira también los workflows.
+- **Fuzzing** ([`fuzz.yml`](https://github.com/PabloAlaniz/omnisocial/blob/main/.github/workflows/fuzz.yml)):
+  los arneses de `fuzz/` le tiran entradas al azar a lo que parsea nombres de cuenta, avisos y el
+  `signed_request` de Meta, y fallan si aparece una excepción que no sea la documentada.
+
+Tres puntos de la puntuación quedan bajos a sabiendas. *Code-Review* y parte de *Branch-Protection* piden
+que otra persona apruebe cada cambio, y hoy el proyecto tiene un solo mantenedor: exigirlo sería no poder
+integrar nada. *Maintained* no puntúa hasta que el repositorio cumpla 90 días.
+
 La configuración del repositorio que esto necesita:
 
 | Dónde | Qué |
 |---|---|
 | GitHub, *Settings → Code security* | Activar *Code scanning*, que es donde Scorecard deja sus resultados |
-| GitHub, *Settings → Rules → Rulesets* | El ruleset `main`: cambios solo por pull request, CI obligatoria, sin force-push ni borrado. Es lo que más pesa en la puntuación |
+| GitHub, *Settings → Rules → Rulesets* | El ruleset `main`: cambios solo por pull request, CI obligatoria y con la rama al día, conversaciones resueltas, sin force-push ni borrado. Es lo que más pesa en la puntuación |
 
 ## Publicación de confianza
 

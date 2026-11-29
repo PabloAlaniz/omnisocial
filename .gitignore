@@ -14,3 +14,9 @@ dist/
 # El sitio de documentación, armado
 _site/
 site/
+# Lo que deja libFuzzer al correr un arnés de fuzz/
+crash-*
+leak-*
+timeout-*
+oom-*
+fuzz/corpus/

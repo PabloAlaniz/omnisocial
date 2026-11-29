@@ -85,7 +85,7 @@ class WhatsAppWebhookParser(WebhookParser):
     def parse(self, body: bytes, *, query: Mapping[str, str] | None = None) -> Sequence[SocialEvent]:
         try:
             payload = as_dict(json.loads(body))
-        except ValueError:
+        except (ValueError, RecursionError):
             return []
         if payload.get("object") != _OBJECT:
             return []

@@ -65,3 +65,16 @@ def test_datos_que_no_son_json() -> None:
     signature = _b64(hmac.new(b"secreto", encoded.encode(), hashlib.sha256).digest())
     with pytest.raises(InvalidSignedRequest, match="JSON"):
         parse_signed_request(f"{signature}.{encoded}", ["secreto"])
+
+
+def test_datos_con_json_demasiado_anidado() -> None:
+    encoded = _b64(b"[" * 100_000)
+    signature = _b64(hmac.new(b"secreto", encoded.encode(), hashlib.sha256).digest())
+    with pytest.raises(InvalidSignedRequest, match="JSON"):
+        parse_signed_request(f"{signature}.{encoded}", ["secreto"])
+
+
+@pytest.mark.parametrize("issued_at", [10**30, -(10**30)])
+def test_una_fecha_de_emision_imposible_se_ignora(issued_at: int) -> None:
+    request = parse_signed_request(signed({**VALID, "issued_at": issued_at}), ["secreto"])
+    assert (request.user_id, request.issued_at) == ("123", None)
