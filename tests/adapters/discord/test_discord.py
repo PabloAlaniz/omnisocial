@@ -491,6 +491,16 @@ async def test_un_webhook_borrado_deja_la_conexion_sin_valor(
     assert type(raised.value) is error
 
 
+async def test_la_clave_del_webhook_no_entra_en_el_mensaje_de_un_error(
+    transport: FakeTransport, hook: DiscordWebhookPublisher
+) -> None:
+    """La página de error de un proxy puede repetir la URL, y la clave del webhook va en la ruta."""
+    transport.on("POST", WEBHOOK, HttpResponse(502, None, f"Bad gateway: /api/{WEBHOOK}"))
+    with pytest.raises(ProviderError, match="HTTP 502") as raised:
+        await hook.publish(CHANNEL, HOOK, draft=Draft("Hola"))
+    assert "clave-del_webhook" not in str(raised.value)
+
+
 async def test_borrar_lo_que_publico_el_webhook(
     transport: FakeTransport, hook: DiscordWebhookPublisher
 ) -> None:

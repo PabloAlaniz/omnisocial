@@ -135,7 +135,9 @@ class DiscordClient:
     def error(self, response: HttpResponse) -> OmnisocialError:
         body = as_dict(response.data)
         code = as_int(body.get("code"))
-        message = as_str(body.get("message")) or response.summary()
+        # La clave de un webhook va en la ruta: el cuerpo de un error que no es de Discord no entra en el
+        # mensaje, porque la página de error de un proxy puede repetir la URL.
+        message = as_str(body.get("message")) or response.status_summary()
         retry_after = as_number(body.get("retry_after"))
         return self._errors.error(
             self._provider,

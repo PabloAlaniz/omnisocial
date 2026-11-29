@@ -17,7 +17,8 @@ propia (milisegundos, un formato raro), la arma sobre estas.
     El mensaje de un error que la red no explicó sale de `response.summary()`, que toma el comienzo del
     cuerpo. Si la red pide el token en la URL (en la ruta o en la query), una página de error de un proxy
     puede repetirla, y el token terminaría en el mensaje y en los registros. Esas redes usan
-    `response.status_summary()`, que dice solo el estado. Así lo hacen Telegram, Meta y Threads.
+    `response.status_summary()`, que dice solo el estado. Así lo hacen Telegram, Meta, Threads y los
+    webhooks de Discord.
 
 ## 1. Crear el esqueleto
 
