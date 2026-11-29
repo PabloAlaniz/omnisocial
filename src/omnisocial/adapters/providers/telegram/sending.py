@@ -67,7 +67,7 @@ class Sent:
 def _chat(chat_id: str) -> str | int:
     """El id de un chat es un número; `@canal` va como texto."""
     stripped = chat_id.strip()
-    return int(stripped) if stripped.lstrip("-").isdigit() else stripped
+    return int(stripped) if stripped.lstrip("-").isdecimal() else stripped
 
 
 def _kind(media: Media) -> str:

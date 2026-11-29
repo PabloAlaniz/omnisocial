@@ -83,7 +83,7 @@ class BlueskyClient:
     def _retry_after(self, response: HttpResponse) -> float | None:
         """Bluesky dice cuándo vuelve el límite con una hora (`ratelimit-reset`), no con una espera."""
         reset = response.header("ratelimit-reset") or ""
-        if response.status != _TOO_MANY_REQUESTS or not reset.isdigit():
+        if response.status != _TOO_MANY_REQUESTS or not reset.isdecimal():
             return response.retry_after()
         return max(0.0, int(reset) - self._clock.now().timestamp())
 

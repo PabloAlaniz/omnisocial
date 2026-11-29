@@ -87,6 +87,12 @@ async def test_el_limite_dice_cuando_vuelve_con_una_hora(
     with pytest.raises(RateLimited) as raised:
         await client.get(GET_SESSION, TOKEN, {})
     assert raised.value.retry_after == 300.0
+    transport.routes.clear()
+    # `isdigit` acepta "²", pero `int` no lo lee: una cabecera así no es una hora.
+    transport.on("GET", GET_SESSION, failure("RateLimitExceeded", 429, **{"ratelimit-reset": "²"}))
+    with pytest.raises(RateLimited) as odd:
+        await client.get(GET_SESSION, TOKEN, {})
+    assert odd.value.retry_after is None
 
 
 def test_links_y_hashtags_se_marcan_por_bytes() -> None:

@@ -107,6 +107,12 @@ async def test_el_limite_dice_cuando_vuelve_con_una_hora(transport: FakeTranspor
     with pytest.raises(RateLimited) as past:
         await client.get("users/me", "tok")
     assert past.value.retry_after == 0.0
+    transport.routes.clear()
+    # `isdigit` acepta "²", pero `int` no lo lee: una cabecera así no es una hora.
+    transport.on("GET", "users/me", problem(429, **{"x-rate-limit-reset": "²"}))
+    with pytest.raises(RateLimited) as odd:
+        await client.get("users/me", "tok")
+    assert odd.value.retry_after is None
 
 
 # ── Login y cuenta ──────────────────────────────────────────────────────────────────────────────

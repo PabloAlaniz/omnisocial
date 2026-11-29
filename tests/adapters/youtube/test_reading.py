@@ -67,6 +67,7 @@ def test_valores_de_la_api() -> None:
     assert as_int(7) == 7
     assert as_int(True) is None
     assert as_int("mucho") is None
+    assert as_int("²") is None  # `isdigit` lo acepta, pero `int` no lo lee
     assert parse_time("2026-11-20T10:00:00Z") == datetime(2026, 11, 20, 10, tzinfo=UTC)
     assert parse_time("2026-11-20T10:00:00") == datetime(2026, 11, 20, 10, tzinfo=UTC)
     assert parse_time("ayer") is None
