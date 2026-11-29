@@ -56,11 +56,8 @@ class UserAgentTransport(HttpTransport):
 
 def _retry_after(response: HttpResponse) -> float | None:
     """`X-Ratelimit-Reset` dice en cuántos segundos termina el período."""
-    value = response.header("x-ratelimit-reset")
-    try:
-        return max(0.0, float(value)) if value is not None else response.retry_after()
-    except ValueError:
-        return response.retry_after()
+    seconds = response.header_seconds("x-ratelimit-reset")
+    return seconds if seconds is not None else response.retry_after()
 
 
 def api_error(response: HttpResponse) -> OmnisocialError:

@@ -18,11 +18,8 @@ def as_number(value: object) -> float | None:
 
 def _retry_after(response: HttpResponse) -> float | None:
     """`x-ratelimit-reset` dice en cuántos segundos vuelve el cupo."""
-    value = response.header("x-ratelimit-reset")
-    try:
-        return max(0.0, float(value)) if value is not None else response.retry_after()
-    except ValueError:
-        return response.retry_after()
+    seconds = response.header_seconds("x-ratelimit-reset")
+    return seconds if seconds is not None else response.retry_after()
 
 
 def api_error(response: HttpResponse) -> OmnisocialError:

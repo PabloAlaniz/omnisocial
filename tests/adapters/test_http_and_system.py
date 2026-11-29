@@ -96,3 +96,22 @@ def test_el_resumen_de_un_error_sin_explicacion() -> None:
 
 def test_la_cabecera_de_un_token() -> None:
     assert bearer("abc") == {"Authorization": "Bearer abc"}
+
+
+@pytest.mark.parametrize(
+    ("value", "seconds"),
+    [
+        ("7", 7.0),
+        ("1.5", 1.5),
+        ("-3", 0.0),
+        # `float` acepta todos estos, pero ninguno es una espera.
+        ("inf", None),
+        ("1e400", None),
+        ("nan", None),
+        ("Wed, 21 Oct 2026 07:28:00 GMT", None),
+        (None, None),
+    ],
+)
+def test_los_segundos_de_una_cabecera(value: str | None, seconds: float | None) -> None:
+    response = HttpResponse(429, headers={} if value is None else {"Retry-After": value})
+    assert response.retry_after() == seconds

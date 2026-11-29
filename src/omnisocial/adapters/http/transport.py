@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Protocol
@@ -46,15 +47,21 @@ class HttpResponse:
         wanted = name.lower()
         return next((value for key, value in self.headers.items() if key.lower() == wanted), None)
 
-    def retry_after(self) -> float | None:
-        """Los segundos de la cabecera `Retry-After`, si la red la mandó como número."""
-        value = self.header("retry-after")
-        if value is None:
-            return None
+    def header_seconds(self, name: str) -> float | None:
+        """Los segundos que dice una cabecera, si es un número finito. Uno negativo se lee como cero.
+
+        `float` acepta `inf` y `nan`: una espera infinita, o una que no es un número, no es una espera.
+        """
+        value = self.header(name)
         try:
-            return max(0.0, float(value))
+            seconds = float(value) if value is not None else None
         except ValueError:
             return None
+        return max(0.0, seconds) if seconds is not None and math.isfinite(seconds) else None
+
+    def retry_after(self) -> float | None:
+        """Los segundos de la cabecera `Retry-After`, si la red la mandó como número."""
+        return self.header_seconds("retry-after")
 
 
 class HttpTransport(Protocol):
