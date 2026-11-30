@@ -11,6 +11,7 @@ from datetime import datetime
 from urllib.parse import quote
 
 from omnisocial.adapters.http.headers import bearer
+from omnisocial.adapters.http.paging import follow
 from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str, from_epoch
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.adapters.providers.linkedin.config import LINKEDIN, LinkedInConfig
@@ -102,12 +103,14 @@ class LinkedInClient:
         """Recorre un buscador con `start` y `count`. Una página puede traer menos de lo pedido: se sigue
         mientras LinkedIn diga que hay otra."""
         count = self._config.page_size
-        start = 0
-        while True:
-            page = await self.get(f"{path}&count={count}&start={start}", token, finder=True)
+
+        async def fetch(start: int | None) -> tuple[list[dict[str, object]], int | None]:
+            offset = start or 0
+            page = await self.get(f"{path}&count={count}&start={offset}", token, finder=True)
             elements = as_list(page.get("elements"))
-            yield elements
             links = as_list(as_dict(page.get("paging")).get("links"))
-            if not elements or not any(link.get("rel") == "next" for link in links):
-                return
-            start += count
+            more = bool(elements) and any(link.get("rel") == "next" for link in links)
+            return elements, offset + count if more else None
+
+        async for elements in follow(fetch):
+            yield elements

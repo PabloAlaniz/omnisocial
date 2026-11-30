@@ -8,6 +8,7 @@ ningún paquete opcional.
 from omnisocial.adapters.http.headers import bearer
 from omnisocial.adapters.http.oauth2 import OAuthApp, StandardOAuth
 from omnisocial.adapters.http.pacing import PacedTransport, paced
+from omnisocial.adapters.http.paging import MAX_PAGES, follow
 from omnisocial.adapters.http.payload import (
     as_count,
     as_dict,
@@ -80,6 +81,7 @@ from omnisocial.domain.token import Token, TokenKind
 
 __all__ = [
     "ENTRY_POINT_GROUP",
+    "MAX_PAGES",
     "Asset",
     "AssetDirectory",
     "Attachment",
@@ -152,6 +154,7 @@ __all__ = [
     "as_number",
     "as_str",
     "bearer",
+    "follow",
     "from_epoch",
     "load_entry_point",
     "not_published",

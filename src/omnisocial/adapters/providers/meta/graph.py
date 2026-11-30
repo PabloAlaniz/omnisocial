@@ -7,6 +7,7 @@ import hmac
 from collections.abc import AsyncIterator, Mapping
 from datetime import UTC, datetime
 
+from omnisocial.adapters.http.paging import follow
 from omnisocial.adapters.http.payload import as_dict, as_id, as_int, as_list, as_number, from_epoch, parse_iso
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.meta.config import META, MetaConfig
@@ -121,14 +122,18 @@ class GraphClient:
         self, path: str, token: str, params: Params | None = None
     ) -> AsyncIterator[list[dict[str, object]]]:
         """Recorre `paging.next` página por página. Quien llama decide cuándo cortar."""
-        page = await self.get(path, token, params)
-        while True:
-            yield as_list(page.get("data"))
-            next_url = as_str(as_dict(page.get("paging")).get("next"))
-            if not next_url:
-                return
+
+        async def fetch(next_url: str | None) -> tuple[list[dict[str, object]], str | None]:
             # `next` ya trae el token y la firma.
-            page = self._unwrap(await self._transport.request("GET", next_url))
+            page = (
+                self._unwrap(await self._transport.request("GET", next_url))
+                if next_url
+                else await self.get(path, token, params)
+            )
+            return as_list(page.get("data")), as_str(as_dict(page.get("paging")).get("next"))
+
+        async for items in follow(fetch):
+            yield items
 
     async def collect(
         self,

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Mapping
 
 from omnisocial.adapters.http.headers import bearer
+from omnisocial.adapters.http.paging import follow
 from omnisocial.adapters.http.payload import as_dict, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.google_business.config import GOOGLE_BUSINESS, GoogleBusinessConfig
@@ -70,10 +71,10 @@ class GoogleBusinessClient:
         """Recorre una lista con `pageToken`. Devuelve cada página entera: algunas traen totales además
         de los elementos, que están en `key`."""
         query: dict[str, str | int] = dict(params or {})
-        for _ in range(self._config.max_pages):
-            page = await self.get(url, token, query)
+
+        async def fetch(cursor: str | None) -> tuple[dict[str, object], str | None]:
+            page = await self.get(url, token, {**query, "pageToken": cursor} if cursor else query)
+            return page, as_str(page.get("nextPageToken")) if as_list(page.get(key)) else None
+
+        async for page in follow(fetch, max_pages=self._config.max_pages):
             yield page
-            following = as_str(page.get("nextPageToken"))
-            if following is None or not as_list(page.get(key)):
-                return
-            query["pageToken"] = following

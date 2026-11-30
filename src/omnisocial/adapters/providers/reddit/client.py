@@ -11,6 +11,7 @@ from collections.abc import AsyncIterator, Mapping
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.paging import follow
 from omnisocial.adapters.http.payload import as_dict, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.reddit.config import REDDIT, RedditConfig
@@ -150,10 +151,15 @@ class RedditClient:
     ) -> AsyncIterator[list[dict[str, object]]]:
         """Recorre un listado con `after`. Cada elemento es el `data` de una cosa."""
         query: dict[str, str | int] = {**(params or {}), "limit": self._config.page_size}
-        for _ in range(self._config.max_pages):
-            data = as_dict(as_dict(await self.get(path, token, query)).get("data"))
-            yield [as_dict(child.get("data")) for child in as_list(data.get("children"))]
-            after = as_str(data.get("after"))
-            if after is None:
-                return
-            query["after"] = after
+
+        async def fetch(cursor: str | None) -> tuple[list[dict[str, object]], str | None]:
+            data = as_dict(
+                as_dict(await self.get(path, token, {**query, "after": cursor} if cursor else query)).get(
+                    "data"
+                )
+            )
+            children = [as_dict(child.get("data")) for child in as_list(data.get("children"))]
+            return children, as_str(data.get("after"))
+
+        async for children in follow(fetch, max_pages=self._config.max_pages):
+            yield children

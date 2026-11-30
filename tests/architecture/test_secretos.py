@@ -15,7 +15,7 @@ import re
 
 import omnisocial
 
-_SECRET = re.compile(r"(?:^|_)(?:secret|password|token|session)(?:$|_)")
+_SECRET = re.compile(r"(?:^|_)(?:secret|password|token|session|api_key)(?:$|_)")
 """Los nombres de campo que delatan un secreto."""
 _NOT_SECRET = re.compile(r"_(?:param|url|kind)$")
 """El nombre de un parámetro, una dirección o una clase de token: hablan del secreto, no lo son."""

@@ -6,6 +6,7 @@ from collections.abc import AsyncIterator, Mapping
 from datetime import UTC, datetime
 
 from omnisocial.adapters.http.headers import bearer
+from omnisocial.adapters.http.paging import follow
 from omnisocial.adapters.http.payload import as_dict, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.adapters.providers.x.config import X, XConfig
@@ -108,11 +109,11 @@ class XClient:
 
     async def pages(self, path: str, token: str, params: Query) -> AsyncIterator[dict[str, object]]:
         """Recorre `meta.next_token`. Devuelve la página entera: los autores vienen aparte, en `includes`."""
-        query = dict(params)
-        while True:
-            page = await self.get(path, token, query)
+        name = "pagination_token" if "search" not in path else "next_token"
+
+        async def fetch(cursor: str | None) -> tuple[dict[str, object], str | None]:
+            page = await self.get(path, token, {**params, name: cursor} if cursor else params)
+            return page, as_str(as_dict(page.get("meta")).get("next_token"))
+
+        async for page in follow(fetch):
             yield page
-            next_token = as_str(as_dict(page.get("meta")).get("next_token"))
-            if next_token is None:
-                return
-            query["pagination_token" if "search" not in path else "next_token"] = next_token

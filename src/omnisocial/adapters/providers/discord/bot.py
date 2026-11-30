@@ -12,6 +12,7 @@ from dataclasses import replace
 from typing_extensions import override
 
 from omnisocial.adapters.http.oauth2 import OAuthApp, StandardOAuth
+from omnisocial.adapters.http.paging import follow
 from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, TransportError
 from omnisocial.adapters.providers.discord.client import DiscordClient, Look, message
@@ -88,22 +89,15 @@ class DiscordBot:
 
     async def guild_ids(self) -> set[str]:
         """Los servidores donde está el bot."""
-        found: set[str] = set()
-        after: str | None = None
-        for _ in range(_MAX_PAGES):
+
+        async def fetch(after: str | None) -> tuple[list[str], str | None]:
             params: dict[str, str | int] = {"limit": _PAGE, **({"after": after} if after else {})}
-            page = [
-                g
-                for g in (
-                    as_str(item.get("id")) for item in as_list(await self.get("users/@me/guilds", params))
-                )
-                if g
-            ]
-            found.update(page)
-            if len(page) < _PAGE:
-                break
-            after = page[-1]
-        return found
+            ids = (as_str(item.get("id")) for item in as_list(await self.get("users/@me/guilds", params)))
+            page = [guild for guild in ids if guild]
+            # Una página incompleta es la última.
+            return page, page[-1] if len(page) == _PAGE else None
+
+        return {guild async for page in follow(fetch, max_pages=_MAX_PAGES) for guild in page}
 
 
 class DiscordIdentity(IdentityReader):

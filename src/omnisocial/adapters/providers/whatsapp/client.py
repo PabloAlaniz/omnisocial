@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Mapping
 
 from omnisocial.adapters.http.headers import bearer
+from omnisocial.adapters.http.paging import follow
 from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.whatsapp.config import WHATSAPP, WhatsAppConfig
@@ -81,11 +82,12 @@ class WhatsAppClient:
         self, path: str, token: str, params: Params | None = None
     ) -> AsyncIterator[list[dict[str, object]]]:
         query: dict[str, str | int] = {**(params or {}), "limit": 100}
-        for _ in range(_MAX_PAGES):
-            page = await self.get(path, token, query)
-            yield as_list(page.get("data"))
+
+        async def fetch(cursor: str | None) -> tuple[list[dict[str, object]], str | None]:
+            page = await self.get(path, token, {**query, "after": cursor} if cursor else query)
             paging = as_dict(page.get("paging"))
             after = as_str(as_dict(paging.get("cursors")).get("after"))
-            if after is None or not paging.get("next"):
-                return
-            query["after"] = after
+            return as_list(page.get("data")), after if paging.get("next") else None
+
+        async for items in follow(fetch, max_pages=_MAX_PAGES):
+            yield items

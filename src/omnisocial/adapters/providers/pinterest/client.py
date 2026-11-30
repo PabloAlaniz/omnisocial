@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Mapping
 
 from omnisocial.adapters.http.headers import bearer
+from omnisocial.adapters.http.paging import follow
 from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.pinterest.config import PINTEREST, PinterestConfig
@@ -79,10 +80,10 @@ class PinterestClient:
         """Recorre una lista con `bookmark`. Una página puede venir vacía y traer igual la marca de la
         siguiente: se sigue mientras haya marca, hasta el tope de páginas."""
         query: dict[str, str | int] = {**(params or {}), "page_size": self._config.page_size}
-        for _ in range(self._config.max_pages):
-            page = await self.get(path, token, query)
-            yield as_list(page.get("items"))
-            bookmark = as_str(page.get("bookmark"))
-            if bookmark is None:
-                return
-            query["bookmark"] = bookmark
+
+        async def fetch(bookmark: str | None) -> tuple[list[dict[str, object]], str | None]:
+            page = await self.get(path, token, {**query, "bookmark": bookmark} if bookmark else query)
+            return as_list(page.get("items")), as_str(page.get("bookmark"))
+
+        async for items in follow(fetch, max_pages=self._config.max_pages):
+            yield items

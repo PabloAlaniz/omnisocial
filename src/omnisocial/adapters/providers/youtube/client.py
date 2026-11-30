@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Mapping
 
 from omnisocial.adapters.http.headers import bearer
+from omnisocial.adapters.http.paging import follow
 from omnisocial.adapters.http.payload import as_dict, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.adapters.providers.youtube.config import YOUTUBE, YouTubeConfig
@@ -120,14 +121,13 @@ class YouTubeClient:
 
     async def pages(self, path: str, token: str, params: Query) -> AsyncIterator[list[dict[str, object]]]:
         """Recorre `nextPageToken` página por página. Quien llama decide cuándo cortar."""
-        query = dict(params)
-        while True:
-            page = await self.get(path, token, query)
-            yield as_list(page.get("items"))
-            next_token = as_str(page.get("nextPageToken"))
-            if next_token is None:
-                return
-            query["pageToken"] = next_token
+
+        async def fetch(cursor: str | None) -> tuple[list[dict[str, object]], str | None]:
+            page = await self.get(path, token, {**params, "pageToken": cursor} if cursor else params)
+            return as_list(page.get("items")), as_str(page.get("nextPageToken"))
+
+        async for items in follow(fetch):
+            yield items
 
 
 def unwrap(response: HttpResponse) -> dict[str, object]:
