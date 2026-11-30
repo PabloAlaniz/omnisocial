@@ -61,6 +61,23 @@ async def test_publicaciones_con_el_token_del_activo(world: World) -> None:
     assert world.network.content.calls == [("pag-1", "tok-pagina")]
 
 
+async def test_el_detalle_de_una_publicacion_trae_sus_numeros_y_desgloses(world: World) -> None:
+    page = await _page_id(world)
+    result = await world.social.read_post_insights.execute(page, post_id="post-1")
+    assert isinstance(result, Done)
+    assert result.value.post.metrics == {"enviados": 100.0}
+    links = result.value.breakdown("links")
+    assert links is not None
+    assert [(row.label, dict(row.values)) for row in links.rows] == [("https://ejemplo.com", {"clics": 7.0})]
+    assert result.value.breakdown("paises") is None
+
+
+async def test_el_detalle_de_una_publicacion_que_no_existe(world: World) -> None:
+    page = await _page_id(world)
+    missing = await world.social.read_post_insights.execute(page, post_id="otra")
+    assert missing == Refused(Refusal.NOT_FOUND, capability=Capability.POST_INSIGHTS)
+
+
 async def test_comentarios_responder_y_ocultar(world: World) -> None:
     page = await _page_id(world)
     listed = await world.social.list_comments.execute(page, object_id="post-1")

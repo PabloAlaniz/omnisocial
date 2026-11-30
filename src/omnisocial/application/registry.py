@@ -17,6 +17,7 @@ from omnisocial.application.ports import (
     LookupReader,
     MessagingGateway,
     OAuthClient,
+    PostInsightsReader,
     ProfileLookup,
     Publisher,
     ServerOAuth,
@@ -54,6 +55,8 @@ class Provider:
     """Las consultas auxiliares para publicar. No es una capacidad aparte: acompaña a `publishing`."""
     identity: IdentityReader | None = None
     """Quién es el dueño de un token sin pasar por OAuth. Si falta, se usa el del OAuth."""
+    post_insights: PostInsightsReader | None = None
+    """El detalle de una publicación: sus números y sus desgloses."""
     spec: NetworkSpec | None = None
     """La descripción de la red: de ahí salen la matriz de capacidades y el contrato común."""
 
@@ -67,6 +70,7 @@ class Provider:
             Capability.COMMENTS: self.comments,
             Capability.MESSAGING: self.messaging,
             Capability.INSIGHTS: self.insights,
+            Capability.POST_INSIGHTS: self.post_insights,
             Capability.WEBHOOKS: self.webhooks,
             Capability.PUBLIC_PROFILES: self.profiles,
             Capability.PUBLISHING: self.publisher,
@@ -95,6 +99,9 @@ class Provider:
 
     def require_insights(self) -> InsightsReader:
         return self._require(self.insights, Capability.INSIGHTS)
+
+    def require_post_insights(self) -> PostInsightsReader:
+        return self._require(self.post_insights, Capability.POST_INSIGHTS)
 
     def require_webhooks(self) -> WebhookParser:
         return self._require(self.webhooks, Capability.WEBHOOKS)

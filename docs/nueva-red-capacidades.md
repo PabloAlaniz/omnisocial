@@ -20,6 +20,7 @@ separados, en el [ADR 0002](adr/0002-capacidades-por-red.md).
 | `CommentGateway` | `comments` | Leer, responder, ocultar, borrar y dar like a comentarios |
 | `MessagingGateway` | `messaging` | Conversaciones, mensajes, enviar y la ventana para responder |
 | `InsightsReader` | `insights` | Métricas por nombre propio, con su catálogo de nombres comunes |
+| `PostInsightsReader` | `post_insights` | El detalle de una publicación: sus números y sus desgloses ([ADR 0015](adr/0015-numeros-y-detalle-de-una-publicacion.md)) |
 | `Publisher` | `publisher` | Publicar un borrador, retomar una publicación en etapas y borrarla |
 | `LookupReader` | `lookups` | Las consultas auxiliares para publicar (tableros, comunidades) |
 | `ProfileLookup` | `profiles` | Perfiles públicos de cuentas ajenas |
