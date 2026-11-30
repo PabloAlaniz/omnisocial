@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+from datetime import timedelta
+
 import httpx
 import pytest
 
+from omnisocial.adapters.http.headers import bearer
 from omnisocial.adapters.http.httpx_transport import HttpxTransport
 from omnisocial.adapters.http.transport import HttpResponse, TransportError
 from omnisocial.adapters.system import SystemClock, SystemSecrets, UuidGenerator, uniform_jitter
+from tests.fakes import NOW
 
 
 async def test_transporte_httpx() -> None:
@@ -91,3 +95,44 @@ def test_la_respuesta_dice_si_fallo_y_si_fue_un_rechazo(status: int, *, failed: 
 def test_el_resumen_de_un_error_sin_explicacion() -> None:
     assert HttpResponse(502).summary() == "HTTP 502"
     assert HttpResponse(400, text="x" * 500).summary() == "x" * 300
+
+
+def test_la_cabecera_de_un_token() -> None:
+    assert bearer("abc") == {"Authorization": "Bearer abc"}
+
+
+@pytest.mark.parametrize(
+    ("value", "seconds"),
+    [
+        ("7", 7.0),
+        ("1.5", 1.5),
+        ("-3", 0.0),
+        # `float` acepta todos estos, pero ninguno es una espera.
+        ("inf", None),
+        ("1e400", None),
+        ("nan", None),
+        ("Wed, 21 Oct 2026 07:28:00 GMT", None),
+        (None, None),
+    ],
+)
+def test_los_segundos_de_una_cabecera(value: str | None, seconds: float | None) -> None:
+    response = HttpResponse(429, headers={} if value is None else {"Retry-After": value})
+    assert response.retry_after() == seconds
+
+
+@pytest.mark.parametrize(
+    ("value", "seconds"),
+    [
+        (str(int((NOW + timedelta(minutes=5)).timestamp())), 300.0),
+        ((NOW + timedelta(minutes=2)).isoformat(), 120.0),
+        # Una hora que ya pasó: se puede volver a probar ya.
+        (str(int((NOW - timedelta(hours=1)).timestamp())), 0.0),
+        # Un número que no cabe en una fecha no es una hora.
+        ("9" * 30, None),
+        ("pronto", None),
+        (None, None),
+    ],
+)
+def test_los_segundos_hasta_la_hora_de_una_cabecera(value: str | None, seconds: float | None) -> None:
+    response = HttpResponse(429, headers={} if value is None else {"ratelimit-reset": value})
+    assert response.seconds_until("ratelimit-reset", NOW) == seconds

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Mapping
 
+from omnisocial.adapters.http.headers import bearer
 from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.pinterest.config import PINTEREST, PinterestConfig
@@ -17,11 +18,8 @@ def as_number(value: object) -> float | None:
 
 def _retry_after(response: HttpResponse) -> float | None:
     """`x-ratelimit-reset` dice en cuántos segundos vuelve el cupo."""
-    value = response.header("x-ratelimit-reset")
-    try:
-        return max(0.0, float(value)) if value is not None else response.retry_after()
-    except ValueError:
-        return response.retry_after()
+    seconds = response.header_seconds("x-ratelimit-reset")
+    return seconds if seconds is not None else response.retry_after()
 
 
 def api_error(response: HttpResponse) -> OmnisocialError:
@@ -72,7 +70,7 @@ class PinterestClient:
             f"{self._config.api_base}/{path.lstrip('/')}",
             params=params,
             json=json,
-            headers={"Authorization": f"Bearer {token}"},
+            headers=bearer(token),
             retry_safe="no crea nada visible en Pinterest" if read else None,
         )
 

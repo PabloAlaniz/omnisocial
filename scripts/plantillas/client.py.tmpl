@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from omnisocial.adapters.providers.$id.config import $const, ${clase}Config
 from omnisocial.adapters.providers.$id.spec import ERRORS
-from omnisocial.network import HttpResponse, HttpTransport, Params, as_dict, as_str
+from omnisocial.network import HttpResponse, HttpTransport, Params, as_dict, as_str, bearer
 
 _CLIENT_ERROR = 400
 
@@ -27,7 +27,7 @@ class ${clase}Client:
             "GET",
             f"{self._config.api_base}/{path.lstrip('/')}",
             params=params,
-            headers={"Authorization": f"Bearer {token}"},
+            headers=bearer(token),
         )
         return self._unwrap(response)
 

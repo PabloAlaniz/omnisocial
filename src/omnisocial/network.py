@@ -5,6 +5,7 @@ que declara, el transporte por el que habla, cómo lee sus respuestas y los erro
 ningún paquete opcional.
 """
 
+from omnisocial.adapters.http.headers import bearer
 from omnisocial.adapters.http.oauth2 import OAuthApp, StandardOAuth
 from omnisocial.adapters.http.pacing import PacedTransport, paced
 from omnisocial.adapters.http.payload import (
@@ -148,6 +149,7 @@ __all__ = [
     "as_int",
     "as_list",
     "as_str",
+    "bearer",
     "from_epoch",
     "load_entry_point",
     "not_published",

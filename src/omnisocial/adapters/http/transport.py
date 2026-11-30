@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Protocol
 
+from omnisocial.adapters.http.payload import from_epoch, parse_iso
 from omnisocial.domain.errors import OmnisocialError
 
 Params = Mapping[str, str | int]
@@ -46,15 +49,28 @@ class HttpResponse:
         wanted = name.lower()
         return next((value for key, value in self.headers.items() if key.lower() == wanted), None)
 
-    def retry_after(self) -> float | None:
-        """Los segundos de la cabecera `Retry-After`, si la red la mandó como número."""
-        value = self.header("retry-after")
-        if value is None:
-            return None
+    def header_seconds(self, name: str) -> float | None:
+        """Los segundos que dice una cabecera, si es un número finito. Uno negativo se lee como cero.
+
+        `float` acepta `inf` y `nan`: una espera infinita, o una que no es un número, no es una espera.
+        """
+        value = self.header(name)
         try:
-            return max(0.0, float(value))
+            seconds = float(value) if value is not None else None
         except ValueError:
             return None
+        return max(0.0, seconds) if seconds is not None and math.isfinite(seconds) else None
+
+    def seconds_until(self, name: str, now: datetime) -> float | None:
+        """Los segundos que faltan para la hora que dice una cabecera, en segundos desde 1970 (X, Bluesky) o
+        como fecha ISO (Mastodon). Una hora pasada da cero."""
+        value = self.header(name)
+        moment = from_epoch(int(value)) if value is not None and value.isdecimal() else parse_iso(value)
+        return max(0.0, (moment - now).total_seconds()) if moment is not None else None
+
+    def retry_after(self) -> float | None:
+        """Los segundos de la cabecera `Retry-After`, si la red la mandó como número."""
+        return self.header_seconds("retry-after")
 
 
 class HttpTransport(Protocol):

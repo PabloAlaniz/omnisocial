@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Mapping
 
+from omnisocial.adapters.http.headers import bearer
 from omnisocial.adapters.http.payload import as_dict, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.adapters.providers.youtube.config import YOUTUBE, YouTubeConfig
@@ -127,10 +128,6 @@ class YouTubeClient:
             if next_token is None:
                 return
             query["pageToken"] = next_token
-
-
-def bearer(token: str) -> dict[str, str]:
-    return {"Authorization": f"Bearer {token}"}
 
 
 def unwrap(response: HttpResponse) -> dict[str, object]:

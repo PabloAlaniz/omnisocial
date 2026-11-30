@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterator, Mapping
 from datetime import UTC, datetime
 
+from omnisocial.adapters.http.headers import bearer
 from omnisocial.adapters.http.payload import as_dict, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.adapters.providers.x.config import X, XConfig
@@ -19,10 +20,6 @@ Query = Mapping[str, str | int]
 
 def iso(moment: datetime) -> str:
     return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def bearer(token: str) -> dict[str, str]:
-    return {"Authorization": f"Bearer {token}"}
 
 
 def _problem(body: dict[str, object]) -> tuple[str | None, str | None]:
@@ -68,10 +65,12 @@ class XClient:
 
     def _retry_after(self, response: HttpResponse) -> float | None:
         """X dice cuándo vuelve el límite con una hora (`x-rate-limit-reset`), no con una espera."""
-        reset = response.header("x-rate-limit-reset") or ""
-        if response.status != _TOO_MANY_REQUESTS or not reset.isdecimal():
-            return response.retry_after()
-        return max(0.0, int(reset) - self._clock.now().timestamp())
+        if (
+            response.status == _TOO_MANY_REQUESTS
+            and (reset := response.seconds_until("x-rate-limit-reset", self._clock.now())) is not None
+        ):
+            return reset
+        return response.retry_after()
 
     def unwrap(self, response: HttpResponse) -> dict[str, object]:
         if response.failed:

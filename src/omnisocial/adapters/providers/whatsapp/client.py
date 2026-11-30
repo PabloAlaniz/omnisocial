@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Mapping
 
+from omnisocial.adapters.http.headers import bearer
 from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.whatsapp.config import WHATSAPP, WhatsAppConfig
@@ -56,7 +57,7 @@ class WhatsAppClient:
             "GET",
             f"{self._config.api_base}/{path.lstrip('/')}",
             params=params,
-            headers={"Authorization": f"Bearer {token}"},
+            headers=bearer(token),
         )
         return unwrap(response)
 
@@ -65,7 +66,7 @@ class WhatsAppClient:
             "POST",
             f"{self._config.api_base}/{path.lstrip('/')}",
             json=json,
-            headers={"Authorization": f"Bearer {token}"},
+            headers=bearer(token),
         )
         return unwrap(response)
 

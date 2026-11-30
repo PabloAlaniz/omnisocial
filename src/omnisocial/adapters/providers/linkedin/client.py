@@ -10,6 +10,7 @@ from collections.abc import AsyncIterator, Mapping
 from datetime import datetime
 from urllib.parse import quote
 
+from omnisocial.adapters.http.headers import bearer
 from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str, from_epoch
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.adapters.providers.linkedin.config import LINKEDIN, LinkedInConfig
@@ -43,10 +44,6 @@ def unwrap(response: HttpResponse) -> dict[str, object]:
     if response.failed:
         raise api_error(response)
     return as_dict(response.data)
-
-
-def bearer(token: str) -> dict[str, str]:
-    return {"Authorization": f"Bearer {token}"}
 
 
 class LinkedInClient:

@@ -17,9 +17,10 @@ from datetime import datetime, timedelta
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.headers import bearer
 from omnisocial.adapters.http.payload import as_dict, as_int, as_str, from_epoch
 from omnisocial.adapters.http.transport import HttpResponse
-from omnisocial.adapters.providers.bluesky.client import BlueskyClient, bearer
+from omnisocial.adapters.providers.bluesky.client import BlueskyClient
 from omnisocial.adapters.providers.bluesky.config import BLUESKY
 from omnisocial.application.ports import CredentialLogin, IdentityReader
 from omnisocial.domain.authorization import CredentialField
