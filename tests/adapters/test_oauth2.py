@@ -80,6 +80,12 @@ def test_sin_pkce_no_manda_el_desafio() -> None:
     assert (query["client_key"], query["scope"]) == (["app"], ["a,b"])
 
 
+def test_sin_permisos_no_manda_el_parametro() -> None:
+    oauth = client(FakeTransport())
+    url = oauth.authorization_url(state="s", redirect_uri="r", scopes=(), code_challenge=None)
+    assert "scope" not in parse_qs(urlsplit(url).query)
+
+
 def test_no_se_arma_sin_la_descripcion_del_oauth() -> None:
     bare = NetworkSpec(id=RED, name="Red", capabilities=frozenset({Capability.LOGIN}))
     with pytest.raises(ValueError, match="OAuth"):

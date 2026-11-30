@@ -42,5 +42,26 @@ Una métrica común que la red no tiene para ese activo no es un error: vuelve e
 llegan igual. Qué traduce cada red, y desde qué versión de la API, está en su página (por ejemplo, el
 [catálogo de Meta](meta.md)).
 
+## Los números de una publicación
+
+Además de los cuatro contadores comunes (`like_count`, `comment_count`, `share_count`, `view_count`), una
+publicación trae en `Post.metrics` los demás números que la red informa, con el nombre de la red. Si la
+red ofrece el detalle (`post_insights`), `read_post_insights` devuelve la publicación con sus números al
+día y sus desgloses:
+
+```python
+from omnisocial import Done
+
+detail = await social.read_post_insights.execute(asset_id, post_id="c0000000a2")
+if isinstance(detail, Done):
+    detail.value.post.metrics
+    for breakdown in detail.value.breakdowns:
+        breakdown.name, [(row.label, row.values) for row in breakdown.rows]
+```
+
+Qué números y qué desgloses trae cada red está en su página (por ejemplo, [Mailchimp](mailchimp.md)).
+
+## Cuánto tiempo por llamada
+
 Cada red limita cuánto tiempo devuelve por llamada. En Meta, una ventana más larga se parte sola
 (`MetaConfig.insights_max_span`); en las demás, ver la página de la red.

@@ -37,6 +37,7 @@ from omnisocial.application.ports import (
     LookupReader,
     MessagingGateway,
     OAuthClient,
+    PostInsightsReader,
     ProfileLookup,
     ServerOAuth,
     WebhookParser,
@@ -110,6 +111,11 @@ class NetworkHarness(ABC):
     def server(self) -> str | None:
         """En una red federada, el servidor donde está la cuenta de prueba."""
         return None
+
+    def has_scopes(self) -> bool:
+        """Si la red reparte el acceso en permisos. En una que no (el token da acceso a toda la cuenta), no
+        hay nada que pedir en la URL de autorización."""
+        return True
 
     def credentials(self) -> Mapping[str, str]:
         """En una red que conecta con una credencial, la de la cuenta de prueba."""
@@ -256,6 +262,10 @@ async def _insights(world: _World, asset: Asset) -> object:
     )
 
 
+async def _post_insights(world: _World, asset: Asset) -> object:
+    return await world.social.read_post_insights.execute(asset.id, post_id="objeto")
+
+
 def _sample(kind: MediaKind, limits: PublishLimits) -> Media:
     by_url = limits.media_by_url
     if kind is MediaKind.VIDEO and limits.video_by_url is not None:
@@ -288,6 +298,7 @@ _PROBES: Mapping[Capability, Probe] = {
     Capability.COMMENTS: _comments,
     Capability.MESSAGING: _conversations,
     Capability.INSIGHTS: _insights,
+    Capability.POST_INSIGHTS: _post_insights,
 }
 """Una lectura por capacidad, para ver qué hace cada una cuando la red falla."""
 
@@ -301,6 +312,7 @@ _PORTS: Mapping[str, type] = {
     "comments": CommentGateway,
     "messaging": MessagingGateway,
     "insights": InsightsReader,
+    "post_insights": PostInsightsReader,
     "webhooks": WebhookParser,
     "profiles": ProfileLookup,
     "lookups": LookupReader,
@@ -350,11 +362,14 @@ class ProviderContract:
     # ── Autorizar ───────────────────────────────────────────────────────────────────────────────
 
     def test_la_url_de_autorizacion_lleva_lo_que_manda_el_nucleo(self) -> None:
-        oauth = self.harness().provider().oauth
+        harness = self.harness()
+        oauth = harness.provider().oauth
         if oauth is None:
             return
         scopes = oauth.default_scopes(Purpose.CONNECT)
-        assert oauth.default_scopes(Purpose.LOGIN), "Hacen falta permisos para el login."
+        assert bool(oauth.default_scopes(Purpose.LOGIN)) == harness.has_scopes(), (
+            "Hacen falta permisos para el login, salvo que la red no tenga permisos."
+        )
         url = oauth.authorization_url(
             state="estado-1", redirect_uri=_REDIRECT, scopes=scopes, code_challenge="desafio-1"
         )

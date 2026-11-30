@@ -31,44 +31,46 @@ esas reglas de cada red:
 Redes disponibles, y qué puede hacer cada una y cada tipo de activo:
 
 <!-- matriz:inicio (generada por scripts/matriz.py, no editar a mano) -->
-| Red | Activo | Soporte | Login | Credencial | Activos | Publicaciones | Publicar | Comentarios | Mensajes | Métricas | Webhooks | Perfiles públicos |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [**Bluesky**](https://pabloalaniz.github.io/omnisocial/bluesky/) |  | experimental |  | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ |  | ✓ |
-|  | `bluesky_account` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |
-| [**Discord**](https://pabloalaniz.github.io/omnisocial/discord/) |  | experimental | ✓ |  | ✓ |  | ✓ |  |  |  |  |  |
-|  | `discord_guild` |  |  |  |  |  | ✓ |  |  |  |  |  |
-| [**Discord (webhook)**](https://pabloalaniz.github.io/omnisocial/discord/) |  | experimental |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |
-|  | `discord_webhook` |  |  |  |  |  | ✓ |  |  |  |  |  |
-| [**Google Business Profile**](https://pabloalaniz.github.io/omnisocial/google-business/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  |
-|  | `google_business_location` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |
-| [**Instagram (login propio)**](https://pabloalaniz.github.io/omnisocial/instagram/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  |
-|  | `instagram_account` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |
-| [**LinkedIn**](https://pabloalaniz.github.io/omnisocial/linkedin/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  |
-|  | `linkedin_member` |  |  |  |  |  | ✓ |  |  |  |  |  |
-|  | `linkedin_organization` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |
-| [**Mastodon**](https://pabloalaniz.github.io/omnisocial/mastodon/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  | ✓ |
-|  | `mastodon_account` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |
-| [**Meta**](https://pabloalaniz.github.io/omnisocial/meta/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-|  | `facebook_page` |  |  |  |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
-|  | `instagram_account` |  |  |  |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
-| [**Pinterest**](https://pabloalaniz.github.io/omnisocial/pinterest/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ |  |  | ✓ |  |  |
-|  | `pinterest_account` |  |  |  |  | ✓ | ✓ |  |  | ✓ |  |  |
-| [**Pixelfed**](https://pabloalaniz.github.io/omnisocial/mastodon/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  |
-|  | `pixelfed_account` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |
-| [**Reddit**](https://pabloalaniz.github.io/omnisocial/reddit/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  |  |  |
-|  | `reddit_account` |  |  |  |  | ✓ | ✓ | ✓ |  |  |  |  |
-| [**Telegram**](https://pabloalaniz.github.io/omnisocial/telegram/) |  | experimental |  | ✓ | ✓ |  | ✓ |  | ✓ |  | ✓ |  |
-|  | `telegram_bot` |  |  |  |  |  | ✓ |  | ✓ |  | ✓ |  |
-| [**Threads**](https://pabloalaniz.github.io/omnisocial/threads/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  |
-|  | `threads_account` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |
-| [**TikTok**](https://pabloalaniz.github.io/omnisocial/tiktok/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ |  |  | ✓ | ✓ |  |
-|  | `tiktok_account` |  |  |  |  | ✓ | ✓ |  |  | ✓ |  |  |
-| [**WhatsApp Business**](https://pabloalaniz.github.io/omnisocial/whatsapp/) |  | experimental | ✓ |  | ✓ |  |  |  | ✓ |  | ✓ |  |
-|  | `whatsapp_number` |  |  |  |  |  |  |  | ✓ |  | ✓ |  |
-| [**X**](https://pabloalaniz.github.io/omnisocial/x/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  | ✓ |
-|  | `x_account` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |
-| [**YouTube**](https://pabloalaniz.github.io/omnisocial/youtube/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  | ✓ |
-|  | `youtube_channel` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |
+| Red | Activo | Soporte | Login | Credencial | Activos | Publicaciones | Publicar | Comentarios | Mensajes | Métricas | Detalle de publicación | Webhooks | Perfiles públicos |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [**Bluesky**](https://pabloalaniz.github.io/omnisocial/bluesky/) |  | experimental |  | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  | ✓ |
+|  | `bluesky_account` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |  |
+| [**Discord**](https://pabloalaniz.github.io/omnisocial/discord/) |  | experimental | ✓ |  | ✓ |  | ✓ |  |  |  |  |  |  |
+|  | `discord_guild` |  |  |  |  |  | ✓ |  |  |  |  |  |  |
+| [**Discord (webhook)**](https://pabloalaniz.github.io/omnisocial/discord/) |  | experimental |  | ✓ | ✓ |  | ✓ |  |  |  |  |  |  |
+|  | `discord_webhook` |  |  |  |  |  | ✓ |  |  |  |  |  |  |
+| [**Google Business Profile**](https://pabloalaniz.github.io/omnisocial/google-business/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  |  |
+|  | `google_business_location` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |  |
+| [**Instagram (login propio)**](https://pabloalaniz.github.io/omnisocial/instagram/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  |  |
+|  | `instagram_account` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |  |
+| [**LinkedIn**](https://pabloalaniz.github.io/omnisocial/linkedin/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  |  |
+|  | `linkedin_member` |  |  |  |  |  | ✓ |  |  |  |  |  |  |
+|  | `linkedin_organization` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |  |
+| [**Mailchimp**](https://pabloalaniz.github.io/omnisocial/mailchimp/) |  | experimental | ✓ |  | ✓ | ✓ |  |  |  | ✓ | ✓ |  |  |
+|  | `mailchimp_audience` |  |  |  |  | ✓ |  |  |  | ✓ | ✓ |  |  |
+| [**Mastodon**](https://pabloalaniz.github.io/omnisocial/mastodon/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  | ✓ |
+|  | `mastodon_account` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |  |
+| [**Meta**](https://pabloalaniz.github.io/omnisocial/meta/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ |
+|  | `facebook_page` |  |  |  |  | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |
+|  | `instagram_account` |  |  |  |  | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |
+| [**Pinterest**](https://pabloalaniz.github.io/omnisocial/pinterest/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ |  |  | ✓ |  |  |  |
+|  | `pinterest_account` |  |  |  |  | ✓ | ✓ |  |  | ✓ |  |  |  |
+| [**Pixelfed**](https://pabloalaniz.github.io/omnisocial/mastodon/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  |  |
+|  | `pixelfed_account` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |  |
+| [**Reddit**](https://pabloalaniz.github.io/omnisocial/reddit/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  |  |  |  |  |
+|  | `reddit_account` |  |  |  |  | ✓ | ✓ | ✓ |  |  |  |  |  |
+| [**Telegram**](https://pabloalaniz.github.io/omnisocial/telegram/) |  | experimental |  | ✓ | ✓ |  | ✓ |  | ✓ |  |  | ✓ |  |
+|  | `telegram_bot` |  |  |  |  |  | ✓ |  | ✓ |  |  | ✓ |  |
+| [**Threads**](https://pabloalaniz.github.io/omnisocial/threads/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  |  |
+|  | `threads_account` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |  |
+| [**TikTok**](https://pabloalaniz.github.io/omnisocial/tiktok/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ |  |  | ✓ |  | ✓ |  |
+|  | `tiktok_account` |  |  |  |  | ✓ | ✓ |  |  | ✓ |  |  |  |
+| [**WhatsApp Business**](https://pabloalaniz.github.io/omnisocial/whatsapp/) |  | experimental | ✓ |  | ✓ |  |  |  | ✓ |  |  | ✓ |  |
+|  | `whatsapp_number` |  |  |  |  |  |  |  | ✓ |  |  | ✓ |  |
+| [**X**](https://pabloalaniz.github.io/omnisocial/x/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  | ✓ |
+|  | `x_account` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |  |
+| [**YouTube**](https://pabloalaniz.github.io/omnisocial/youtube/) |  | experimental | ✓ |  | ✓ | ✓ | ✓ | ✓ |  | ✓ |  |  | ✓ |
+|  | `youtube_channel` |  |  |  |  | ✓ | ✓ | ✓ |  | ✓ |  |  |  |
 <!-- matriz:fin -->
 
 Instagram está dos veces: a través de una página de Facebook (dentro de Meta, con todo) o con su login

@@ -72,12 +72,14 @@ class StandardOAuth(OAuthClient):
     ) -> str:
         query = {
             self._spec.client_id_param: self._app.client_id,
-            "scope": self._spec.scope_separator.join(scopes),
             "response_type": "code",
             "redirect_uri": redirect_uri,
             "state": state,
             **self._spec.authorize_params,
         }
+        if scopes:
+            # Una red sin permisos no espera el parámetro.
+            query["scope"] = self._spec.scope_separator.join(scopes)
         if self._spec.pkce and code_challenge is not None:
             query |= {"code_challenge": code_challenge, "code_challenge_method": "S256"}
         return f"{self._spec.authorize_url}?{urlencode(query)}"

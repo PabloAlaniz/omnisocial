@@ -49,6 +49,7 @@ jobs:
           - telegram
           - discord
           - discord_webhook
+          - mailchimp
     env:
       # Cada secreto se nombra a mano: si el nombre se armara con la red de la matriz, GitHub le pasaría
       # al job todos los secretos del repositorio. Una red nueva va en la matriz y también acá.
@@ -71,6 +72,7 @@ jobs:
         matrix.red == 'telegram' && secrets.OMNISOCIAL_LIVE_TELEGRAM ||
         matrix.red == 'discord' && secrets.OMNISOCIAL_LIVE_DISCORD ||
         matrix.red == 'discord_webhook' && secrets.OMNISOCIAL_LIVE_DISCORD_WEBHOOK ||
+        matrix.red == 'mailchimp' && secrets.OMNISOCIAL_LIVE_MAILCHIMP ||
         ''
         }}
       RED: ${{ matrix.red }}

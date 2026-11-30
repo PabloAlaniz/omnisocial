@@ -19,7 +19,7 @@ from omniwebhook import Verifier
 from omnisocial.domain.asset import Asset, DiscoveredAsset
 from omnisocial.domain.authorization import AuthorizationRequest, CredentialField, Purpose, ServerApp
 from omnisocial.domain.connection import Connection, ConnectionChange
-from omnisocial.domain.content import Comment, CommentAction, Post
+from omnisocial.domain.content import Comment, CommentAction, Post, PostInsights
 from omnisocial.domain.handles import Handle, Network
 from omnisocial.domain.identity import Identity
 from omnisocial.domain.lookup import Choice
@@ -171,6 +171,14 @@ class InsightsReader(Protocol):
     async def read(
         self, asset: Asset, token: Token, *, metrics: Sequence[str], period: Period, window: TimeWindow
     ) -> Sequence[MetricSeries]: ...
+
+
+class PostInsightsReader(Protocol):
+    """El detalle de una publicación de un activo: sus números al día y sus desgloses."""
+
+    async def read_post(self, asset: Asset, token: Token, *, post_id: str) -> PostInsights | None:
+        """`None` si la publicación no existe o no es de ese activo."""
+        ...
 
 
 class Publisher(Protocol):

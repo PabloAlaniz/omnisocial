@@ -45,7 +45,7 @@ En *Settings → Secrets and variables → Actions*, un secreto llamado `OMNISOC
 
 `<RED>` es el id de la red en mayúsculas. Los ids son `meta`, `instagram`, `tiktok`, `youtube`, `linkedin`, `x`,
 `threads`, `bluesky`, `mastodon`, `pixelfed`, `pinterest`, `reddit`, `google_business`, `whatsapp`,
-`telegram`, `discord` y `discord_webhook`.
+`telegram`, `discord`, `discord_webhook` y `mailchimp`.
 
 ### Por dónde empezar
 

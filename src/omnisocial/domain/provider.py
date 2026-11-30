@@ -18,6 +18,8 @@ class Capability(StrEnum):
     COMMENTS = "comments"
     MESSAGING = "messaging"
     INSIGHTS = "insights"
+    POST_INSIGHTS = "post_insights"
+    """El detalle de una publicación: sus números al día y sus desgloses (por link, por país…)."""
     WEBHOOKS = "webhooks"
     PUBLISHING = "publishing"
     """Publicar en un activo, retomar una publicación en curso y borrarla."""

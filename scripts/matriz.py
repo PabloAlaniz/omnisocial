@@ -33,6 +33,7 @@ COLUMNS = {
     Capability.COMMENTS: "Comentarios",
     Capability.MESSAGING: "Mensajes",
     Capability.INSIGHTS: "Métricas",
+    Capability.POST_INSIGHTS: "Detalle de publicación",
     Capability.WEBHOOKS: "Webhooks",
     Capability.PUBLIC_PROFILES: "Perfiles públicos",
 }
