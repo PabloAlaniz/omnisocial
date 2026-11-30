@@ -53,6 +53,7 @@ NETWORKS = (
     "telegram",
     "discord",
     "discord_webhook",
+    "mailchimp",
 )
 """Las redes que se pueden probar en vivo. Un test comprueba que estén todas las del paquete."""
 
