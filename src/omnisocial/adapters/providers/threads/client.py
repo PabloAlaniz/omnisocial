@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Mapping
 
+from omnisocial.adapters.http.paging import follow
 from omnisocial.adapters.http.payload import as_dict, as_id, as_list
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.threads.config import THREADS, ThreadsConfig
@@ -70,11 +71,12 @@ class ThreadsClient:
 
     async def pages(self, path: str, token: str, params: Params) -> AsyncIterator[list[dict[str, object]]]:
         """Recorre `paging.cursors.after`. Quien llama decide cuándo cortar."""
-        query = dict(params)
-        while True:
-            page = await self.get(path, token, query)
-            yield as_list(page.get("data"))
+
+        async def fetch(cursor: str | None) -> tuple[list[dict[str, object]], str | None]:
+            page = await self.get(path, token, {**params, "after": cursor} if cursor else params)
+            items = as_list(page.get("data"))
             after = as_str(as_dict(as_dict(page.get("paging")).get("cursors")).get("after"))
-            if after is None or not page.get("data"):
-                return
-            query["after"] = after
+            return items, after if page.get("data") else None
+
+        async for items in follow(fetch):
+            yield items

@@ -6,6 +6,7 @@ from collections.abc import AsyncIterator, Mapping
 from datetime import UTC, datetime
 
 from omnisocial.adapters.http.headers import bearer
+from omnisocial.adapters.http.paging import follow
 from omnisocial.adapters.http.payload import as_dict, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.adapters.providers.bluesky.config import BLUESKY, BlueskyConfig
@@ -119,11 +120,10 @@ class BlueskyClient:
         self, method: str, token: Token, params: Query, key: str
     ) -> AsyncIterator[list[dict[str, object]]]:
         """Recorre `cursor`. Quien llama decide cuándo cortar."""
-        query = dict(params)
-        while True:
-            page = await self.get(method, token, query)
-            yield as_list(page.get(key))
-            cursor = as_str(page.get("cursor"))
-            if cursor is None or not page.get(key):
-                return
-            query["cursor"] = cursor
+
+        async def fetch(cursor: str | None) -> tuple[list[dict[str, object]], str | None]:
+            page = await self.get(method, token, {**params, "cursor": cursor} if cursor else params)
+            return as_list(page.get(key)), as_str(page.get("cursor")) if page.get(key) else None
+
+        async for items in follow(fetch):
+            yield items

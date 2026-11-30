@@ -346,6 +346,20 @@ async def test_las_publicaciones_propias(transport: FakeTransport, client: Masto
     assert len(transport.calls) == 2
 
 
+async def test_un_servidor_que_ignora_max_id_no_deja_pidiendo_para_siempre(
+    transport: FakeTransport, client: MastodonClient
+) -> None:
+    """Si el servidor devuelve siempre la misma página, el último id se repite y el recorrido corta. La
+    página repetida pasa una vez: recién al pedirla se sabe que es la misma."""
+    path = "api/v1/accounts/109/statuses"
+    transport.on("GET", path, HttpResponse(200, [_status("40", 22), _status("30", 20)], ""))
+    posts = await MastodonContentReader(client, 40).list_posts(
+        ACCOUNT, TOKEN, window=TimeWindow(), limit=None
+    )
+    assert [post.external_id for post in posts] == ["40", "30", "40", "30"]
+    assert len(transport.calls) == 2
+
+
 async def test_el_tope_y_un_error_al_listar(transport: FakeTransport, client: MastodonClient) -> None:
     path = "api/v1/accounts/109/statuses"
     transport.on("GET", path, HttpResponse(200, [_status("40", 22), _status("30", 20)], ""))

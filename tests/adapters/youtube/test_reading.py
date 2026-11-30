@@ -334,6 +334,15 @@ async def test_leer_comentarios_con_sus_respuestas(transport: FakeTransport, cli
     assert transport.calls[1].params["pageToken"] == "pag-2"
 
 
+async def test_un_cursor_que_no_cambia_no_deja_pidiendo_para_siempre(
+    transport: FakeTransport, client: YouTubeClient
+) -> None:
+    """Una API que devuelve siempre la misma marca: antes, el recorrido no terminaba nunca."""
+    transport.on("GET", "commentThreads", {"items": [], "nextPageToken": "siempre-la-misma"})
+    assert await YouTubeCommentGateway(client).list_comments(CHANNEL, TOKEN, object_id="v1") == []
+    assert len(transport.calls) == 2
+
+
 async def test_un_video_con_los_comentarios_desactivados_no_es_un_error(
     transport: FakeTransport, client: YouTubeClient
 ) -> None:

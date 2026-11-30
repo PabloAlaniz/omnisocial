@@ -8,6 +8,7 @@ from collections.abc import AsyncIterator, Mapping
 from dataclasses import dataclass, field
 
 from omnisocial.adapters.http.headers import bearer
+from omnisocial.adapters.http.paging import follow
 from omnisocial.adapters.http.payload import as_dict, as_id, as_list
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.mastodon.config import Flavor
@@ -128,14 +129,15 @@ class MastodonClient:
 
     async def items(self, path: str, token: Token, params: Params) -> AsyncIterator[list[dict[str, object]]]:
         """Recorre una lista con `max_id`: cada página pide lo anterior al último de la página previa."""
-        query = dict(params)
-        while True:
-            response = await self.call("GET", path, token, params=query)
+
+        async def fetch(cursor: str | None) -> tuple[list[dict[str, object]], str | None]:
+            response = await self.call(
+                "GET", path, token, params={**params, "max_id": cursor} if cursor else params
+            )
             if response.failed:
                 raise self.error(response)
             page = as_list(response.data)
+            return page, as_str(page[-1].get("id")) if page else None
+
+        async for page in follow(fetch):
             yield page
-            last = as_str(page[-1].get("id")) if page else None
-            if last is None:
-                return
-            query["max_id"] = last

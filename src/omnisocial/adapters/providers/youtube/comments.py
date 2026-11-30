@@ -9,6 +9,7 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.paging import follow
 from omnisocial.adapters.http.payload import as_count, as_dict, as_list, as_str, parse_iso
 from omnisocial.adapters.providers.youtube.client import WRITE, YouTubeClient, api_error, error_reason, unwrap
 from omnisocial.adapters.providers.youtube.config import YOUTUBE
@@ -81,19 +82,23 @@ class YouTubeCommentGateway(CommentGateway):
             "maxResults": self._client.config.comments_page_size,
             "textFormat": "plainText",
         }
-        comments: list[Comment] = []
-        while True:
-            response = await self._client.call("GET", "commentThreads", token.access_token, params=query)
+
+        async def fetch(cursor: str | None) -> tuple[list[Comment] | None, str | None]:
+            params = {**query, "pageToken": cursor} if cursor else query
+            response = await self._client.call("GET", "commentThreads", token.access_token, params=params)
             if response.status == _FORBIDDEN and error_reason(response) == COMMENTS_DISABLED:
                 # No es un error: el video tiene los comentarios desactivados.
-                return []
+                return None, None
             page = unwrap(response)
             threads = (_thread(item, object_id) for item in as_list(page.get("items")))
-            comments.extend(thread for thread in threads if thread is not None)
-            next_token = as_str(page.get("nextPageToken"))
-            if next_token is None:
-                return comments
-            query["pageToken"] = next_token
+            return [thread for thread in threads if thread is not None], as_str(page.get("nextPageToken"))
+
+        comments: list[Comment] = []
+        async for page in follow(fetch):
+            if page is None:
+                return []
+            comments.extend(page)
+        return comments
 
     @override
     async def reply(self, asset: Asset, token: Token, *, comment_id: str, text: str) -> str:
