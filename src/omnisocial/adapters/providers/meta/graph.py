@@ -7,7 +7,7 @@ import hmac
 from collections.abc import AsyncIterator, Mapping
 from datetime import UTC, datetime
 
-from omnisocial.adapters.http.payload import as_dict, as_id, as_int, as_list, from_epoch, parse_iso
+from omnisocial.adapters.http.payload import as_dict, as_id, as_int, as_list, as_number, from_epoch, parse_iso
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.meta.config import META, MetaConfig
 from omnisocial.adapters.providers.meta.spec import ERRORS, TOKEN_DEAD_CODES
@@ -31,8 +31,8 @@ def _from_epoch(value: float) -> datetime | None:
 
 def parse_time(value: object) -> datetime | None:
     """Fechas de la Graph API: ISO con `+0000` o segundos desde 1970."""
-    if isinstance(value, int | float) and not isinstance(value, bool):
-        return _from_epoch(value)
+    if (number := as_number(value)) is not None:
+        return _from_epoch(number)
     if not isinstance(value, str) or not value:
         return None
     for fmt in ("%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%S.%f%z"):
@@ -176,7 +176,8 @@ class GraphClient:
         error = as_dict(body.get("error"))
         code = as_int(error.get("code"))
         subcode = as_int(error.get("error_subcode"))
-        message = as_str(error.get("message")) or response.summary()
+        # El token va en la URL: el cuerpo de un error que no es de Meta no entra en el mensaje.
+        message = as_str(error.get("message")) or response.status_summary()
         if code in TOKEN_DEAD_CODES:
             message = f"Meta rechazó el token: {message}"
         raise ERRORS.error(

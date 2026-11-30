@@ -48,7 +48,8 @@ def multipart(boundary: str, fields: Mapping[str, str], files: Sequence[Upload])
 def api_error(response: HttpResponse) -> OmnisocialError:
     body = as_dict(response.data)
     status = as_int(body.get("error_code")) or response.status
-    message = as_str(body.get("description")) or f"HTTP {response.status}"
+    # El token del bot va en la URL: el cuerpo de un error que no es de Telegram no entra en el mensaje.
+    message = as_str(body.get("description")) or response.status_summary()
     retry_after = as_int(as_dict(body.get("parameters")).get("retry_after"))
     return ERRORS.error(
         TELEGRAM,

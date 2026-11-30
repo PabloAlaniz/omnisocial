@@ -12,10 +12,6 @@ from omnisocial.adapters.providers.pinterest.spec import ERRORS
 from omnisocial.domain.errors import OmnisocialError
 
 
-def as_number(value: object) -> float | None:
-    return float(value) if isinstance(value, int | float) and not isinstance(value, bool) else None
-
-
 def _retry_after(response: HttpResponse) -> float | None:
     """`x-ratelimit-reset` dice en cuántos segundos vuelve el cupo."""
     seconds = response.header_seconds("x-ratelimit-reset")

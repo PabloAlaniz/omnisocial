@@ -12,6 +12,7 @@ from omnisocial.adapters.http.payload import (
     as_id,
     as_int,
     as_list,
+    as_number,
     as_str,
     from_epoch,
     parse_iso,
@@ -83,3 +84,21 @@ def test_fechas_iso_siempre_en_utc(value: object, expected: datetime | None) -> 
 )
 def test_segundos_desde_1970(value: object, expected: datetime | None) -> None:
     assert from_epoch(value) == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "number"),
+    [
+        (3, 3.0),
+        (2.5, 2.5),
+        (True, None),
+        ("4", None),
+        # El JSON que decodifica Python acepta `Infinity` y `NaN`.
+        (float("inf"), None),
+        (float("-inf"), None),
+        (float("nan"), None),
+        (None, None),
+    ],
+)
+def test_numeros_finitos(value: object, number: float | None) -> None:
+    assert as_number(value) == number

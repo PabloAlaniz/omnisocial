@@ -245,6 +245,8 @@ async def test_las_impresiones_se_suman_y_un_cero_no_viene(
                     "dailyMetricTimeSeries": [
                         series("BUSINESS_IMPRESSIONS_DESKTOP_MAPS", (22, "10"), (23, None)),
                         series("BUSINESS_IMPRESSIONS_MOBILE_SEARCH", (22, "5"), (23, "7")),
+                        # `float` lee "NaN" e "inf": no son impresiones, y un NaN arruinaría la suma.
+                        series("BUSINESS_IMPRESSIONS_DESKTOP_SEARCH", (22, "NaN"), (23, "inf")),
                         series("CALL_CLICKS", (22, "3"), (23, "raro")),
                         {"timeSeries": {"datedValues": []}},
                         series("WEBSITE_CLICKS", (22, "1")) | {"timeSeries": {"datedValues": [{"date": {}}]}},

@@ -237,6 +237,8 @@ async def test_un_texto_que_no_entra_al_pie_sale_aparte(
         (failure(404, "Not Found"), NotPublished, True),
         # Un 5xx, un corte o una respuesta sin id: no se sabe, y no se afirma que no salió.
         (HttpResponse(502, None, "Bad Gateway"), ProviderError, False),
+        # Una página de error de un proxy que repite la URL, con el token adentro.
+        (HttpResponse(502, None, f"Bad Gateway: /bot{BOT_TOKEN}/sendMessage"), ProviderError, False),
         (TransportError("se cortó"), TransportError, False),
         (ok({}), ProviderError, False),
     ],

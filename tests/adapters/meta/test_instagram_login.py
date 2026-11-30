@@ -202,6 +202,19 @@ async def test_canjes_que_fallan(
         )
 
 
+async def test_el_token_de_la_url_no_entra_en_el_mensaje_de_un_error(transport: FakeTransport) -> None:
+    """La página de error de un proxy puede repetir la URL, y el token va en la query."""
+    clock = FakeClock()
+    oauth = InstagramLogin(config(), transport, clock)
+    token = Token(TokenKind.USER, "IGAA-secreto", expires_at=clock.now() + timedelta(days=60))
+    clock.advance(timedelta(hours=25))
+    page = "Bad gateway: /refresh_access_token?access_token=IGAA-secreto"
+    transport.on("GET", REFRESH_URL, HttpResponse(502, None, page))
+    with pytest.raises(ProviderError, match="HTTP 502") as raised:
+        await oauth.refresh(token)
+    assert "IGAA-secreto" not in str(raised.value)
+
+
 async def test_se_renueva_el_mismo_token_y_solo_si_tiene_mas_de_un_dia(transport: FakeTransport) -> None:
     clock = FakeClock()
     oauth = InstagramLogin(config(), transport, clock)

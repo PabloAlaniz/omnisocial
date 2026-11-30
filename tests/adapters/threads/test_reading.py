@@ -75,6 +75,16 @@ async def test_errores(
     assert getattr(raised.value, "kind", None) is kind
 
 
+async def test_el_token_de_la_url_no_entra_en_el_mensaje_de_un_error(
+    transport: FakeTransport, client: ThreadsClient
+) -> None:
+    """La página de error de un proxy puede repetir la URL, y el token va en la query."""
+    transport.on("GET", "me", HttpResponse(502, None, "Bad gateway: /me?access_token=tok-secreto"))
+    with pytest.raises(ProviderError, match="HTTP 502") as raised:
+        await client.get("me", "tok-secreto")
+    assert "tok-secreto" not in str(raised.value)
+
+
 # ── Login ───────────────────────────────────────────────────────────────────────────────────────
 
 

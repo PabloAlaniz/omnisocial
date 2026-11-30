@@ -94,6 +94,7 @@ def test_la_respuesta_dice_si_fallo_y_si_fue_un_rechazo(status: int, *, failed: 
 
 def test_el_resumen_de_un_error_sin_explicacion() -> None:
     assert HttpResponse(502).summary() == "HTTP 502"
+    assert HttpResponse(502, text="Bad gateway: /me?access_token=x").status_summary() == "HTTP 502"
     assert HttpResponse(400, text="x" * 500).summary() == "x" * 300
 
 

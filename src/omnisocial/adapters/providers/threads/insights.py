@@ -11,7 +11,7 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.http.payload import as_dict, as_list, parse_iso
+from omnisocial.adapters.http.payload import as_dict, as_list, as_number, parse_iso
 from omnisocial.adapters.providers.threads.client import ThreadsClient, as_str
 from omnisocial.adapters.providers.threads.config import THREADS_ACCOUNT
 from omnisocial.application.ports import Clock, InsightsReader
@@ -38,10 +38,6 @@ DEFAULT_CATALOG = MetricCatalog(
         CatalogEntry(THREADS_ACCOUNT, CanonicalMetric.VIEWS, "views"),
     )
 )
-
-
-def _number(value: object) -> float | None:
-    return float(value) if isinstance(value, int | float) and not isinstance(value, bool) else None
 
 
 class ThreadsInsightsReader(InsightsReader):
@@ -87,14 +83,14 @@ class ThreadsInsightsReader(InsightsReader):
             name = as_str(item.get("name"))
             if name is None:
                 continue
-            total = _number(as_dict(item.get("total_value")).get("value"))
+            total = as_number(as_dict(item.get("total_value")).get("value"))
             if total is not None:
                 found.append(MetricSeries(name, Period.LIFETIME, (MetricPoint(self._clock.now(), total),)))
                 continue
             points = tuple(
                 MetricPoint(parse_iso(value.get("end_time")), number)
                 for value in as_list(item.get("values"))
-                if (number := _number(value.get("value"))) is not None
+                if (number := as_number(value.get("value"))) is not None
             )
             if points:
                 found.append(MetricSeries(name, Period.DAY, points))

@@ -7,8 +7,8 @@ from datetime import timedelta
 
 from typing_extensions import override
 
-from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str, parse_iso
-from omnisocial.adapters.providers.pinterest.client import PinterestClient, as_number
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_number, as_str, parse_iso
+from omnisocial.adapters.providers.pinterest.client import PinterestClient
 from omnisocial.adapters.providers.pinterest.config import PINTEREST, PINTEREST_ACCOUNT
 from omnisocial.adapters.providers.pinterest.spec import ACCOUNT_CAPABILITIES, BOARD_SECTIONS
 from omnisocial.application.ports import AssetDirectory, Clock, ContentReader, InsightsReader, LookupReader

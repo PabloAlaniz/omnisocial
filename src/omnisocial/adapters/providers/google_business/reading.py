@@ -9,7 +9,7 @@ from urllib.parse import urlencode
 
 from typing_extensions import override
 
-from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str, parse_iso
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_number, as_str, parse_iso
 from omnisocial.adapters.providers.google_business.client import GoogleBusinessClient, unwrap
 from omnisocial.adapters.providers.google_business.config import GOOGLE_BUSINESS, GOOGLE_BUSINESS_LOCATION
 from omnisocial.adapters.providers.google_business.spec import LOCATION_CAPABILITIES
@@ -240,10 +240,12 @@ def _day(date: dict[str, object]) -> datetime | None:
 
 def _value(value: object) -> float:
     """Los valores vienen como texto, y un cero no viene."""
-    try:
-        return float(value) if isinstance(value, str | int | float) and not isinstance(value, bool) else 0.0
-    except ValueError:
-        return 0.0
+    if isinstance(value, str):
+        try:
+            value = float(value)
+        except ValueError:
+            return 0.0
+    return as_number(value) or 0.0
 
 
 class GoogleBusinessInsightsReader(InsightsReader):
