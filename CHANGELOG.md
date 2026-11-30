@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0](https://github.com/PabloAlaniz/omnisocial/compare/v0.3.2...v0.4.0) (2026-11-30)
+
+
+### Features
+
+* las redes comparten cómo leen respuestas y arman sus errores ([#20](https://github.com/PabloAlaniz/omnisocial/issues/20)) ([45b297f](https://github.com/PabloAlaniz/omnisocial/commit/45b297f1dba9525dc306bedd0a99e5a6435701af))
+* **mailchimp:** red nueva, números propios y detalle de una publicación ([#25](https://github.com/PabloAlaniz/omnisocial/issues/25)) ([b6892a7](https://github.com/PabloAlaniz/omnisocial/commit/b6892a7723d756867773a1176defa42bcdf1f562))
+
+
+### Bug Fixes
+
+* el límite de uso se lee igual en todas las redes; últimas copias de [#20](https://github.com/PabloAlaniz/omnisocial/issues/20) ([#22](https://github.com/PabloAlaniz/omnisocial/issues/22)) ([0cecede](https://github.com/PabloAlaniz/omnisocial/commit/0cecede4d38f85b206018399773eda83af7c4863))
+* los secretos no aparecen en errores ni en un repr; números siempre finitos ([#23](https://github.com/PabloAlaniz/omnisocial/issues/23)) ([5949ba4](https://github.com/PabloAlaniz/omnisocial/commit/5949ba493fbd6b73409cc01fa4d72cf7a2f73e56))
+* una API que repite el cursor ya no deja el recorrido pidiendo para siempre ([#24](https://github.com/PabloAlaniz/omnisocial/issues/24)) ([8e680ee](https://github.com/PabloAlaniz/omnisocial/commit/8e680eea2e767c9c34d66b03615206e260dcaaa2))
+
 ## [0.3.2](https://github.com/PabloAlaniz/omnisocial/compare/v0.3.1...v0.3.2) (2026-11-29)
 
 
