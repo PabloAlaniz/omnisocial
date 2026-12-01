@@ -44,8 +44,10 @@ La persona autoriza en la red, y la red vuelve al callback (`redirect_uri_for`).
   `provider_denied` si la persona canceló.
 
 Sin Starlette, el callback se completa a mano con
-`social.complete_authorization.execute(state=..., code=..., error=...)`, que devuelve `Connected` o
-`Refused`.
+`social.complete_authorization.execute(state=..., code=..., error=..., iss=...)`, que devuelve `Connected`
+o `Refused`. `iss` es el parámetro del mismo nombre del callback, si vino
+([RFC 9207](https://www.rfc-editor.org/rfc/rfc9207)): en una red federada, una respuesta de otro servidor que
+el elegido se rechaza con `ISSUER_MISMATCH`.
 
 Volver a conectar una cuenta que ya estaba conectada conserva el id de la conexión y los de sus activos.
 

@@ -7,6 +7,7 @@ import hashlib
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import StrEnum
+from urllib.parse import urlsplit
 
 from omnisocial.domain.provider import ProviderId
 
@@ -65,6 +66,20 @@ class AuthorizationRequest:
 
     def is_expired(self, now: datetime) -> bool:
         return now >= self.expires_at
+
+    def accepts_issuer(self, iss: str | None) -> bool:
+        """Si la respuesta vino del servidor al que se mandó a la persona (RFC 9207).
+
+        Solo se compara en una red federada: ahí cualquiera puede levantar un servidor, y uno malicioso
+        podría desviar a la persona a otro legítimo para quedarse con su código cuando se canjea en el
+        primero (el ataque de mezcla). En una red fija no hay servidor ajeno con el que mezclar.
+
+        Una respuesta sin `iss` pasa: no todos los servidores lo mandan.
+        """
+        if iss is None or self.server is None:
+            return True
+        issuer = urlsplit(iss)
+        return issuer.scheme == "https" and issuer.hostname == self.server
 
     @property
     def code_challenge(self) -> str | None:

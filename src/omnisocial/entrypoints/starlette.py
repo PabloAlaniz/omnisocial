@@ -72,7 +72,10 @@ def oauth_routes(
             return _not_found()
         query = request.query_params
         result = await social.complete_authorization.execute(
-            state=query.get("state", ""), code=query.get("code"), error=query.get("error")
+            state=query.get("state", ""),
+            code=query.get("code"),
+            error=query.get("error"),
+            iss=query.get("iss"),
         )
         if isinstance(result, LoggedIn):
             if on_logged_in is None:

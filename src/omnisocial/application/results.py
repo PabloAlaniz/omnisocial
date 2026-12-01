@@ -35,6 +35,9 @@ class Refusal(StrEnum):
     OWNER_REQUIRED = "owner_required"
     UNKNOWN_STATE = "unknown_state"
     EXPIRED_STATE = "expired_state"
+    ISSUER_MISMATCH = "issuer_mismatch"
+    """La respuesta de la autorización la dio otro servidor que el del pedido (RFC 9207). Puede ser un ataque:
+    el código no se canjea."""
     PROVIDER_DENIED = "provider_denied"
     NOT_FOUND = "not_found"
     CONNECTION_EXPIRED = "connection_expired"

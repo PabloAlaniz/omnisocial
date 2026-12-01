@@ -44,6 +44,7 @@ los demás la dejan como estaba.
 | `OWNER_REQUIRED` | Se quiso conectar sin dueño | Pasar `owner` |
 | `UNKNOWN_STATE` | El `state` del callback no existe o ya se usó | Empezar la autorización de nuevo |
 | `EXPIRED_STATE` | El `state` venció: la persona tardó demasiado en autorizar | Empezar de nuevo |
+| `ISSUER_MISMATCH` | En una red federada, la respuesta la dio otro servidor que el elegido (RFC 9207). Puede ser un ataque: el código no se canjea | Empezar de nuevo; si se repite, desconfiar de ese servidor |
 | `PROVIDER_DENIED` | La red no autorizó: la persona canceló, o el token o la credencial no sirven | Mostrarlo; la persona puede reintentar |
 | `SERVER_REQUIRED` | Red federada sin servidor | Pasar `server` |
 | `INVALID_SERVER` | El servidor no es un dominio público | Pedir otro |

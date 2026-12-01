@@ -61,7 +61,10 @@ async def test_conectar_sin_return_url_responde_json() -> None:
     world = build_world()
     client, _ = _app(world)
     state = await _start(world, Purpose.CONNECT, owner="c")
-    response = client.get("/oauth/falsa/callback", params={"state": state, "code": "abc"})
+    # Una red fija no tiene servidor con quien comparar el `iss`.
+    response = client.get(
+        "/oauth/falsa/callback", params={"state": state, "code": "abc", "iss": "https://red.ejemplo"}
+    )
     assert response.json() == {"status": "connected", "connection_id": "id1"}
 
 
