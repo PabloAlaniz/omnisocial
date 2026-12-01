@@ -21,7 +21,8 @@ async def pool() -> AsyncIterator[AsyncConnectionPool[Any]]:
             await conn.execute(
                 "DROP TABLE IF EXISTS omnisocial_assets, omnisocial_connections, "
                 "omnisocial_authorization_states, omnisocial_publications, omnisocial_quota, "
-                "omnisocial_rate_limits, omnisocial_server_apps, omniwebhook_events"
+                "omnisocial_rate_limits, omnisocial_server_apps, omnisocial_metric_history, "
+                "omniwebhook_events"
             )
         await create_schema(pool)
         yield pool

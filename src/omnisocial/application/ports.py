@@ -11,7 +11,7 @@ Hay dos familias:
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from datetime import datetime
+from datetime import UTC, date, datetime, tzinfo
 from typing import Protocol
 
 from omniwebhook import Verifier
@@ -21,6 +21,7 @@ from omnisocial.domain.authorization import AuthorizationRequest, CredentialFiel
 from omnisocial.domain.connection import Connection, ConnectionChange
 from omnisocial.domain.content import Comment, CommentAction, Post
 from omnisocial.domain.handles import Handle, Network
+from omnisocial.domain.history import DailySeries, DailyValue, HistoryKey
 from omnisocial.domain.identity import Identity
 from omnisocial.domain.lookup import Choice
 from omnisocial.domain.messaging import Conversation, Message, MessagingLimits, OutboundMessage, ReplyWindow
@@ -185,6 +186,11 @@ class InsightsReader(Protocol):
     @property
     def api_version(self) -> str: ...
 
+    @property
+    def day_zone(self) -> tzinfo:
+        """En qué zona horaria cierra los días la red. Casi todas, en UTC; la que no, lo cambia."""
+        return UTC
+
     async def read(
         self, asset: Asset, token: Token, *, metrics: Sequence[str], period: Period, window: TimeWindow
     ) -> Sequence[MetricSeries]: ...
@@ -316,6 +322,40 @@ class PublicationRepository(Protocol):
 
     async def remove(self, publication_id: str) -> None:
         """Libera la reserva de una publicación que con certeza no salió, para poder reintentarla."""
+        ...
+
+
+class MetricHistory(Protocol):
+    """La historia de las métricas: un valor por activo, objeto, métrica y día.
+
+    Son números: no guarda tokens ni nada que haga falta cifrar.
+    """
+
+    async def record(self, key: HistoryKey, values: Sequence[DailyValue], *, recorded_at: datetime) -> None:
+        """Guarda los valores. Si ya había uno para el mismo activo, objeto, métrica y día, lo pisa."""
+        ...
+
+    async def last_day(self, key: HistoryKey, *, subject: str = "") -> date | None:
+        """El último día con algún valor guardado para ese objeto del activo (vacío: el activo), o `None`."""
+        ...
+
+    async def read(
+        self,
+        key: HistoryKey,
+        *,
+        metrics: Sequence[str],
+        since: date,
+        until: date,
+        subject: str | None = "",
+    ) -> Sequence[DailySeries]:
+        """Las series de `since` a `until`, los dos incluidos, ordenadas por métrica y por objeto.
+
+        `metrics` vacío trae todas. `subject` vacío trae las del activo; `None`, las de todos sus objetos.
+        """
+        ...
+
+    async def forget(self, key: HistoryKey) -> int:
+        """Borra toda la historia del activo. Devuelve cuántos valores borró."""
         ...
 
 

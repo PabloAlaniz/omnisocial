@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import timedelta
+from datetime import date, timedelta
 
 from omnisocial.application.ports import (
     AssetRepository,
     AuthorizationStateStore,
     ConnectionRepository,
+    MetricHistory,
     PublicationRepository,
     QuotaLedger,
     ServerAppStore,
@@ -16,6 +17,7 @@ from omnisocial.application.ports import (
 from omnisocial.domain.asset import Asset
 from omnisocial.domain.authorization import AuthorizationRequest, Purpose, ServerApp
 from omnisocial.domain.connection import Connection, ConnectionStatus
+from omnisocial.domain.history import DailySeries, DailyValue, HistoryKey
 from omnisocial.domain.identity import Identity
 from omnisocial.domain.provider import Capability, ProviderId
 from omnisocial.domain.publishing import Outcome, Publication, PublicationStatus
@@ -221,3 +223,55 @@ async def server_app_contract(store: ServerAppStore) -> None:
     await store.replace(moved)
     assert await store.get(P, "mastodon.social") == moved
     assert "secreto-1" not in repr(first)
+
+
+PAGE = HistoryKey("red", "pagina", "p1")
+OTHER = HistoryKey("red", "pagina", "p2")
+D1, D2, D3 = date(2026, 11, 1), date(2026, 11, 2), date(2026, 11, 3)
+
+
+async def history_contract(history: MetricHistory) -> None:
+    assert await history.last_day(PAGE) is None
+    assert not await history.read(PAGE, metrics=[], since=D1, until=D3)
+    await history.record(PAGE, [], recorded_at=NOW)
+    await history.record(
+        PAGE,
+        [
+            DailyValue(D1, "seguidores", 10),
+            DailyValue(D2, "seguidores", 11),
+            DailyValue(D3, "seguidores", 12),
+            DailyValue(D1, "alcance", 50),
+            DailyValue(D2, "likes", 4, subject="post-1"),
+            DailyValue(D3, "likes", 7, subject="post-2"),
+        ],
+        recorded_at=NOW,
+    )
+    await history.record(OTHER, [DailyValue(D3, "seguidores", 99)], recorded_at=NOW)
+    # El mismo día se pisa.
+    await history.record(PAGE, [DailyValue(D2, "seguidores", 20.5)], recorded_at=NOW + timedelta(days=1))
+
+    assert list(await history.read(PAGE, metrics=["seguidores"], since=D2, until=D3)) == [
+        DailySeries("seguidores", "", ((D2, 20.5), (D3, 12))),
+    ]
+    assert list(await history.read(PAGE, metrics=[], since=D1, until=D1)) == [
+        DailySeries("alcance", "", ((D1, 50),)),
+        DailySeries("seguidores", "", ((D1, 10),)),
+    ]
+    assert list(await history.read(PAGE, metrics=["likes"], since=D1, until=D3, subject=None)) == [
+        DailySeries("likes", "post-1", ((D2, 4),)),
+        DailySeries("likes", "post-2", ((D3, 7),)),
+    ]
+    assert list(await history.read(PAGE, metrics=[], since=D1, until=D3, subject="post-2")) == [
+        DailySeries("likes", "post-2", ((D3, 7),)),
+    ]
+
+    assert await history.last_day(PAGE) == D3
+    assert await history.last_day(PAGE, subject="post-1") == D2
+    assert await history.last_day(PAGE, subject="nadie") is None
+
+    assert await history.forget(PAGE) == 6
+    assert await history.forget(PAGE) == 0
+    assert not await history.read(PAGE, metrics=[], since=D1, until=D3, subject=None)
+    assert list(await history.read(OTHER, metrics=[], since=D1, until=D3)) == [
+        DailySeries("seguidores", "", ((D3, 99),)),
+    ]
