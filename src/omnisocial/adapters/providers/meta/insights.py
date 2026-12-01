@@ -8,16 +8,10 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_list, as_number
 from omnisocial.adapters.providers.meta.catalog import DEFAULT_CATALOG, INSTAGRAM_TOTAL_VALUE_METRICS
 from omnisocial.adapters.providers.meta.config import INSTAGRAM_ACCOUNT
-from omnisocial.adapters.providers.meta.graph import (
-    GraphClient,
-    as_dict,
-    as_list,
-    as_str,
-    parse_time,
-    unix,
-)
+from omnisocial.adapters.providers.meta.graph import GraphClient, as_str, parse_time, unix
 from omnisocial.application.ports import Clock, InsightsReader
 from omnisocial.domain.asset import Asset
 from omnisocial.domain.history import day_start, days_touched
@@ -44,15 +38,11 @@ Plan = list[tuple[tuple[str, ...], str | None, tuple[TimeWindow, ...]]]
 
 
 def _number(value: object) -> float | None:
-    if isinstance(value, bool):
-        return None
-    if isinstance(value, int | float):
-        return float(value)
     if isinstance(value, dict):
         # Desgloses (por país, por tipo…): se suma el total.
-        numbers = [float(v) for v in value.values() if isinstance(v, int | float) and not isinstance(v, bool)]
+        numbers = [number for v in value.values() if (number := as_number(v)) is not None]
         return sum(numbers) if numbers else None
-    return None
+    return as_number(value)
 
 
 class MetaInsightsReader(InsightsReader):

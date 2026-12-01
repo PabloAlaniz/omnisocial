@@ -26,6 +26,7 @@ body:
         - WhatsApp Business
         - Telegram
         - Discord
+        - Mailchimp
         - El núcleo, no una red
     validations:
       required: true

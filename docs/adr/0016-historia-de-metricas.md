@@ -1,4 +1,4 @@
-# 0015. Historia de métricas
+# 0016. Historia de métricas
 
 - **Estado:** Aceptada.
 - **Fecha:** 2026-12-01

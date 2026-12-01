@@ -18,12 +18,13 @@ from urllib.parse import urlencode
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.adapters.providers.meta.catalog import DEFAULT_CATALOG
 from omnisocial.adapters.providers.meta.comments import MetaCommentGateway
 from omnisocial.adapters.providers.meta.config import INSTAGRAM, INSTAGRAM_ACCOUNT, MetaConfig
 from omnisocial.adapters.providers.meta.content import MetaContentReader
-from omnisocial.adapters.providers.meta.graph import GraphClient, as_dict, as_int, as_list, as_str
+from omnisocial.adapters.providers.meta.graph import GraphClient, as_str
 from omnisocial.adapters.providers.meta.insights import MetaInsightsReader
 from omnisocial.adapters.providers.meta.publishing import MetaPublisher
 from omnisocial.adapters.providers.meta.spec import ERRORS, INSTAGRAM_LOGIN_CAPABILITIES, INSTAGRAM_SPEC
@@ -51,7 +52,6 @@ PUBLISH_SCOPES: tuple[str, ...] = ("instagram_business_content_publish",)
 PROFILE_FIELDS = "user_id,username,name,profile_picture_url"
 LIFETIME = timedelta(days=60)
 MIN_AGE = timedelta(hours=24)
-_CLIENT_ERROR = 400
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -78,13 +78,11 @@ class InstagramConfig:
 def _unwrapped(response: HttpResponse) -> dict[str, object]:
     """El cuerpo de una respuesta de tokens o de perfil. Puede venir suelto o dentro de `data`."""
     body = as_dict(response.data)
-    if response.status >= _CLIENT_ERROR or "error" in body or "error_type" in body:
+    if response.failed or "error" in body or "error_type" in body:
         error = as_dict(body.get("error"))
+        # El token va en la URL: el cuerpo de un error que no es de Instagram no entra en el mensaje.
         message = (
-            as_str(error.get("message"))
-            or as_str(body.get("error_message"))
-            or response.text[:300]
-            or "error"
+            as_str(error.get("message")) or as_str(body.get("error_message")) or response.status_summary()
         )
         code = as_int(error.get("code"))
         raise ERRORS.error(

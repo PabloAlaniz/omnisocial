@@ -96,7 +96,7 @@ SPEC = NetworkSpec(
     id=META,
     name="Meta",
     # Todas menos conectar con una credencial: el token de un usuario de sistema se registra aparte.
-    capabilities=frozenset(Capability) - {Capability.CREDENTIALS},
+    capabilities=frozenset(Capability) - {Capability.CREDENTIALS, Capability.POST_INSIGHTS},
     assets={FACEBOOK_PAGE: PAGE_CAPABILITIES, INSTAGRAM_ACCOUNT: INSTAGRAM_CAPABILITIES},
     errors=ERRORS,
     docs="docs/meta.md",

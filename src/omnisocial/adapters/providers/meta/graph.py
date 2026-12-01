@@ -7,12 +7,17 @@ import hmac
 from collections.abc import AsyncIterator, Mapping
 from datetime import UTC, datetime
 
+from omnisocial.adapters.http.paging import follow
+from omnisocial.adapters.http.payload import as_dict, as_id, as_int, as_list, as_number, from_epoch, parse_iso
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.meta.config import META, MetaConfig
 from omnisocial.adapters.providers.meta.spec import ERRORS, TOKEN_DEAD_CODES
 from omnisocial.domain.errors import ProviderError
 from omnisocial.domain.provider import ProviderId
 from omnisocial.domain.window import TimeWindow
+
+# Los ids de esta API llegan a veces como número: se leen como texto igual.
+as_str = as_id
 
 _SUCCESS = range(200, 300)
 
@@ -21,17 +26,14 @@ PERMISSION_CODE = "10"
 
 
 def _from_epoch(value: float) -> datetime | None:
-    """Segundos (o milisegundos) desde 1970. Un número que no cabe en una fecha no es una fecha."""
-    try:
-        return datetime.fromtimestamp(value / 1000 if value > 10**11 else value, UTC)
-    except (ValueError, OverflowError, OSError):
-        return None
+    """Segundos (o milisegundos) desde 1970."""
+    return from_epoch(value / 1000 if value > 10**11 else value)
 
 
 def parse_time(value: object) -> datetime | None:
     """Fechas de la Graph API: ISO con `+0000` o segundos desde 1970."""
-    if isinstance(value, int | float) and not isinstance(value, bool):
-        return _from_epoch(value)
+    if (number := as_number(value)) is not None:
+        return _from_epoch(number)
     if not isinstance(value, str) or not value:
         return None
     for fmt in ("%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%S.%f%z"):
@@ -39,35 +41,11 @@ def parse_time(value: object) -> datetime | None:
             return datetime.strptime(value, fmt).astimezone(UTC)
         except ValueError:
             continue
-    try:
-        parsed = datetime.fromisoformat(value)
-    except ValueError:
-        return None
-    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+    return parse_iso(value)
 
 
 def unix(moment: datetime) -> int:
     return int(moment.timestamp())
-
-
-def as_dict(value: object) -> dict[str, object]:
-    return value if isinstance(value, dict) else {}
-
-
-def as_list(value: object) -> list[dict[str, object]]:
-    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
-
-
-def as_str(value: object) -> str | None:
-    if isinstance(value, str):
-        return value
-    if isinstance(value, int) and not isinstance(value, bool):
-        return str(value)
-    return None
-
-
-def as_int(value: object) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
 def summary_count(node: object, key: str = "total_count") -> int | None:
@@ -144,14 +122,18 @@ class GraphClient:
         self, path: str, token: str, params: Params | None = None
     ) -> AsyncIterator[list[dict[str, object]]]:
         """Recorre `paging.next` página por página. Quien llama decide cuándo cortar."""
-        page = await self.get(path, token, params)
-        while True:
-            yield as_list(page.get("data"))
-            next_url = as_str(as_dict(page.get("paging")).get("next"))
-            if not next_url:
-                return
+
+        async def fetch(next_url: str | None) -> tuple[list[dict[str, object]], str | None]:
             # `next` ya trae el token y la firma.
-            page = self._unwrap(await self._transport.request("GET", next_url))
+            page = (
+                self._unwrap(await self._transport.request("GET", next_url))
+                if next_url
+                else await self.get(path, token, params)
+            )
+            return as_list(page.get("data")), as_str(as_dict(page.get("paging")).get("next"))
+
+        async for items in follow(fetch):
+            yield items
 
     async def collect(
         self,
@@ -199,7 +181,8 @@ class GraphClient:
         error = as_dict(body.get("error"))
         code = as_int(error.get("code"))
         subcode = as_int(error.get("error_subcode"))
-        message = as_str(error.get("message")) or response.text[:300] or f"HTTP {response.status}"
+        # El token va en la URL: el cuerpo de un error que no es de Meta no entra en el mensaje.
+        message = as_str(error.get("message")) or response.status_summary()
         if code in TOKEN_DEAD_CODES:
             message = f"Meta rechazó el token: {message}"
         raise ERRORS.error(

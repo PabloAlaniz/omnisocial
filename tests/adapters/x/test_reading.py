@@ -7,9 +7,10 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
+from omnisocial.adapters.http.payload import parse_iso
 from omnisocial.adapters.http.transport import HttpResponse
 from omnisocial.adapters.providers.x.assets import XAssetDirectory
-from omnisocial.adapters.providers.x.client import XClient, iso, parse_time
+from omnisocial.adapters.providers.x.client import XClient, iso
 from omnisocial.adapters.providers.x.comments import XCommentGateway
 from omnisocial.adapters.providers.x.config import X_ACCOUNT, XConfig
 from omnisocial.adapters.providers.x.content import XContentReader
@@ -49,10 +50,10 @@ def test_la_configuracion_valida_lo_basico() -> None:
     assert "secreto" not in repr(config())
     assert "token-app" not in repr(config())
     assert iso(datetime(2026, 11, 20, 7, tzinfo=UTC)) == "2026-11-20T07:00:00Z"
-    assert parse_time("2026-11-20T07:00:00.000Z") == datetime(2026, 11, 20, 7, tzinfo=UTC)
-    assert parse_time("2026-11-20T07:00:00") == datetime(2026, 11, 20, 7, tzinfo=UTC)
-    assert parse_time("ayer") is None
-    assert parse_time(None) is None
+    assert parse_iso("2026-11-20T07:00:00.000Z") == datetime(2026, 11, 20, 7, tzinfo=UTC)
+    assert parse_iso("2026-11-20T07:00:00") == datetime(2026, 11, 20, 7, tzinfo=UTC)
+    assert parse_iso("ayer") is None
+    assert parse_iso(None) is None
 
 
 @pytest.mark.parametrize(
@@ -107,6 +108,12 @@ async def test_el_limite_dice_cuando_vuelve_con_una_hora(transport: FakeTranspor
     with pytest.raises(RateLimited) as past:
         await client.get("users/me", "tok")
     assert past.value.retry_after == 0.0
+    transport.routes.clear()
+    # `isdigit` acepta "²", pero `int` no lo lee: una cabecera así no es una hora.
+    transport.on("GET", "users/me", problem(429, **{"x-rate-limit-reset": "²"}))
+    with pytest.raises(RateLimited) as odd:
+        await client.get("users/me", "tok")
+    assert odd.value.retry_after is None
 
 
 # ── Login y cuenta ──────────────────────────────────────────────────────────────────────────────

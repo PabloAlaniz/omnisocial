@@ -81,9 +81,11 @@ async def test_otros_errores(fake: FakeGraph, graph: GraphClient) -> None:
 
 
 async def test_errores_sin_json(fake: FakeGraph, graph: GraphClient) -> None:
-    fake.on("GET", "me", HttpResponse(502, None, "Bad gateway"))
-    with pytest.raises(ProviderError, match="Bad gateway"):
-        await graph.get("me", "tok")
+    # Una página de error de un proxy que repite la URL: el token va en la query y no entra en el mensaje.
+    fake.on("GET", "me", HttpResponse(502, None, "Bad gateway: /me?access_token=tok-secreto"))
+    with pytest.raises(ProviderError, match="HTTP 502") as raised:
+        await graph.get("me", "tok-secreto")
+    assert "tok-secreto" not in str(raised.value)
     fake.on("GET", "otra", HttpResponse(200, None, "<html>"))
     with pytest.raises(ProviderError, match="JSON"):
         await graph.get("otra", "tok")

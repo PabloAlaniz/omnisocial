@@ -11,7 +11,7 @@ from omnisocial.application.ports import Clock, MessagingGateway
 from omnisocial.application.registry import Provider, ProviderRegistry
 from omnisocial.application.results import AssetAccess, Done, InsightsRead, Refusal, Refused, refusal_for
 from omnisocial.application.use_cases.access import ResolveAssetAccess
-from omnisocial.domain.content import Comment, CommentAction, Post
+from omnisocial.domain.content import Comment, CommentAction, Post, PostInsights
 from omnisocial.domain.errors import ProviderError, TokenRejected
 from omnisocial.domain.lookup import Choice, LookupSpec
 from omnisocial.domain.messaging import (
@@ -82,6 +82,25 @@ class ListPosts(_AssetOperation):
         async def call(provider: Provider, access: AssetAccess) -> Done[Sequence[Post]]:
             content = provider.require_content()
             return Done(await content.list_posts(access.asset, access.token, window=window, limit=limit))
+
+        return await self._run(asset_id, call)
+
+
+class ReadPostInsights(_AssetOperation):
+    """El detalle de una publicación: sus números al día y sus desgloses.
+
+    Una publicación que no existe, o que es de otro activo, vuelve como `NOT_FOUND`.
+    """
+
+    capability = Capability.POST_INSIGHTS
+
+    async def execute(self, asset_id: str, *, post_id: str) -> Done[PostInsights] | Refused:
+        async def call(provider: Provider, access: AssetAccess) -> Done[PostInsights] | Refused:
+            reader = provider.require_post_insights()
+            found = await reader.read_post(access.asset, access.token, post_id=post_id)
+            if found is None:
+                return Refused(Refusal.NOT_FOUND, capability=self.capability)
+            return Done(found)
 
         return await self._run(asset_id, call)
 

@@ -248,6 +248,8 @@ async def test_los_errores_se_clasifican(transport: FakeTransport, client: Pinte
         failure(403, 29, "Not authorized"),
         failure(429, 8, "Rate limit", **{"x-ratelimit-reset": "42"}),
         failure(429, 8, "Rate limit", **{"x-ratelimit-reset": "pronto", "Retry-After": "7"}),
+        # `float` lee "inf": una espera infinita no es una espera.
+        failure(429, 8, "Rate limit", **{"x-ratelimit-reset": "inf", "Retry-After": "inf"}),
         failure(500, 0, ""),
     )
     with pytest.raises(TokenRejected):
@@ -260,5 +262,8 @@ async def test_los_errores_se_clasifican(transport: FakeTransport, client: Pinte
     with pytest.raises(RateLimited) as fallback:
         await client.get("user_account", "t")
     assert fallback.value.retry_after == 7.0
+    with pytest.raises(RateLimited) as infinite:
+        await client.get("user_account", "t")
+    assert infinite.value.retry_after is None
     with pytest.raises(ProviderError, match="HTTP 500"):
         await client.get("user_account", "t")

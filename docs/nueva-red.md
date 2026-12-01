@@ -8,6 +8,23 @@ Una red es un `Provider` con las capacidades que implementa y una descripción (
 cuáles son. Todo lo que un adaptador necesita se importa de `omnisocial.network`: los puertos, la
 descripción, el transporte y los errores.
 
+También las funciones para leer lo que responde la red sin confiar en su forma (`as_dict`, `as_list`,
+`as_str`, `as_id`, `as_int`, `as_count`, `as_number`, `parse_iso`, `from_epoch`): un dato mal formado vuelve
+vacío y nunca como excepción, un número es siempre finito y toda fecha vuelve en UTC. Una red no escribe las suyas; si necesita una lectura
+propia (milisegundos, un formato raro), la arma sobre estas.
+
+Para recorrer una lista por páginas, la red escribe cómo se pide una página y cuál es el cursor de la
+siguiente, y `follow(fetch)` hace el recorrido. Corta sin cursor, con un cursor que ya se usó (una API que
+devuelve siempre la misma marca no deja el recorrido pidiendo para siempre) o al llegar a `max_pages`
+(`MAX_PAGES` si la red no fija el suyo). Ver `adapters/providers/youtube/client.py`.
+
+!!! warning "Si el token va en la URL"
+    El mensaje de un error que la red no explicó sale de `response.summary()`, que toma el comienzo del
+    cuerpo. Si la red pide el token en la URL (en la ruta o en la query), una página de error de un proxy
+    puede repetirla, y el token terminaría en el mensaje y en los registros. Esas redes usan
+    `response.status_summary()`, que dice solo el estado. Así lo hacen Telegram, Meta, Threads y los
+    webhooks de Discord.
+
 ## 1. Crear el esqueleto
 
 ```bash

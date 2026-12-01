@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.4.0](https://github.com/PabloAlaniz/omnisocial/compare/v0.3.2...v0.4.0) (2026-11-30)
+
+
+### Features
+
+* las redes comparten cómo leen respuestas y arman sus errores ([#20](https://github.com/PabloAlaniz/omnisocial/issues/20)) ([45b297f](https://github.com/PabloAlaniz/omnisocial/commit/45b297f1dba9525dc306bedd0a99e5a6435701af))
+* **mailchimp:** red nueva, números propios y detalle de una publicación ([#25](https://github.com/PabloAlaniz/omnisocial/issues/25)) ([b6892a7](https://github.com/PabloAlaniz/omnisocial/commit/b6892a7723d756867773a1176defa42bcdf1f562))
+
+
+### Bug Fixes
+
+* el límite de uso se lee igual en todas las redes; últimas copias de [#20](https://github.com/PabloAlaniz/omnisocial/issues/20) ([#22](https://github.com/PabloAlaniz/omnisocial/issues/22)) ([0cecede](https://github.com/PabloAlaniz/omnisocial/commit/0cecede4d38f85b206018399773eda83af7c4863))
+* los secretos no aparecen en errores ni en un repr; números siempre finitos ([#23](https://github.com/PabloAlaniz/omnisocial/issues/23)) ([5949ba4](https://github.com/PabloAlaniz/omnisocial/commit/5949ba493fbd6b73409cc01fa4d72cf7a2f73e56))
+* una API que repite el cursor ya no deja el recorrido pidiendo para siempre ([#24](https://github.com/PabloAlaniz/omnisocial/issues/24)) ([8e680ee](https://github.com/PabloAlaniz/omnisocial/commit/8e680eea2e767c9c34d66b03615206e260dcaaa2))
+
+## [0.3.2](https://github.com/PabloAlaniz/omnisocial/compare/v0.3.1...v0.3.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* datos mal formados de afuera ya no terminan en excepción; CodeQL y fuzzing en CI ([#17](https://github.com/PabloAlaniz/omnisocial/issues/17)) ([2a36f93](https://github.com/PabloAlaniz/omnisocial/commit/2a36f93d365b7d62c819648dfd6e667c22ac485d))
+* una fecha imposible en Reddit, LinkedIn o Bluesky ya no termina en excepción ([#18](https://github.com/PabloAlaniz/omnisocial/issues/18)) ([46c90f8](https://github.com/PabloAlaniz/omnisocial/commit/46c90f861bbcb4c73df307ea734cba57ee5ed9cc))
+
+
+### Documentation
+
+* estructura común de las páginas de red y ADR con índice y plantilla ([#15](https://github.com/PabloAlaniz/omnisocial/issues/15)) ([4bbbccd](https://github.com/PabloAlaniz/omnisocial/commit/4bbbccd062d1a7bcbc8a158f99784c6e5fe64ae9))
+
 ## [0.3.1](https://github.com/PabloAlaniz/omnisocial/compare/v0.3.0...v0.3.1) (2026-11-26)
 
 

@@ -7,7 +7,8 @@ from dataclasses import replace
 from typing_extensions import override
 
 from omnisocial.adapters.http.oauth2 import OAuthApp, StandardOAuth
-from omnisocial.adapters.providers.reddit.client import RedditClient, as_dict, as_str
+from omnisocial.adapters.http.payload import as_dict, as_str
+from omnisocial.adapters.providers.reddit.client import RedditClient
 from omnisocial.adapters.providers.reddit.config import REDDIT
 from omnisocial.adapters.providers.reddit.spec import SPEC, oauth_spec
 from omnisocial.application.ports import Clock, IdentityReader

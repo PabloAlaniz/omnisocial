@@ -6,7 +6,9 @@ from collections.abc import AsyncIterator, Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.tiktok.client import TikTokClient, as_int, as_list, as_str, from_epoch
+from omnisocial.adapters.http.paging import follow
+from omnisocial.adapters.http.payload import as_int, as_list, from_epoch
+from omnisocial.adapters.providers.tiktok.client import TikTokClient, as_str
 from omnisocial.application.ports import ContentReader
 from omnisocial.domain.asset import Asset
 from omnisocial.domain.content import Post
@@ -72,13 +74,14 @@ class TikTokContentReader(ContentReader):
         return posts
 
     async def _pages(self, token: Token, window: TimeWindow) -> AsyncIterator[list[dict[str, object]]]:
-        cursor = int(window.until.timestamp() * 1000) if window.until else None
-        while True:
+        async def fetch(cursor: int | None) -> tuple[list[dict[str, object]], int | None]:
             body: dict[str, object] = {"max_count": self._client.config.page_size}
             if cursor is not None:
                 body["cursor"] = cursor
             data = await self._client.query("video/list", token.access_token, fields=VIDEO_FIELDS, body=body)
-            yield [item for item in as_list(data.get("videos")) if as_str(item.get("id"))]
-            cursor = as_int(data.get("cursor"))
-            if data.get("has_more") is not True or cursor is None:
-                return
+            videos = [item for item in as_list(data.get("videos")) if as_str(item.get("id"))]
+            return videos, as_int(data.get("cursor")) if data.get("has_more") is True else None
+
+        first = int(window.until.timestamp() * 1000) if window.until else None
+        async for videos in follow(fetch, first=first):
+            yield videos

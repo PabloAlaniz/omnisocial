@@ -39,7 +39,7 @@ from omnisocial.application.use_cases.webhooks import OnEvents, RoutedEvent, Web
 from omnisocial.domain.asset import Asset, DiscoveredAsset
 from omnisocial.domain.authorization import CredentialField, Purpose, ServerApp
 from omnisocial.domain.connection import Connection, ConnectionChange, ConnectionStatus
-from omnisocial.domain.content import Comment, CommentAction, Post
+from omnisocial.domain.content import Breakdown, BreakdownRow, Comment, CommentAction, Post, PostInsights
 from omnisocial.domain.errors import (
     CapabilityNotSupported,
     ErrorKind,
@@ -107,6 +107,8 @@ __all__ = [
     "Attachment",
     "AttachmentKind",
     "AuthorizationStarted",
+    "Breakdown",
+    "BreakdownRow",
     "BytesFile",
     "CanonicalMetric",
     "Capability",
@@ -172,6 +174,7 @@ __all__ = [
     "Period",
     "PermissionMissing",
     "Post",
+    "PostInsights",
     "Provider",
     "ProviderError",
     "ProviderId",

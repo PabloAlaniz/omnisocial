@@ -7,8 +7,9 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
+from omnisocial.adapters.http.payload import parse_iso
 from omnisocial.adapters.http.transport import HttpResponse
-from omnisocial.adapters.providers.mastodon.client import MastodonClient, parse_time, plain
+from omnisocial.adapters.providers.mastodon.client import MastodonClient, plain
 from omnisocial.adapters.providers.mastodon.config import (
     MASTODON,
     MASTODON_ACCOUNT,
@@ -54,8 +55,8 @@ def test_el_texto_viene_como_html() -> None:
     )
     assert plain("") is None
     assert plain(None) is None
-    assert parse_time("2026-11-20T10:00:00.000Z") == datetime(2026, 11, 20, 10, tzinfo=UTC)
-    assert parse_time("ayer") is None
+    assert parse_iso("2026-11-20T10:00:00.000Z") == datetime(2026, 11, 20, 10, tzinfo=UTC)
+    assert parse_iso("ayer") is None
 
 
 @pytest.mark.parametrize(
@@ -342,6 +343,20 @@ async def test_las_publicaciones_propias(transport: FakeTransport, client: Masto
     assert transport.calls[0].params == {"limit": 40, "exclude_replies": "true", "exclude_reblogs": "true"}
     # La página siguiente es lo anterior a la última publicación de esta.
     assert transport.calls[1].params["max_id"] == "30"
+    assert len(transport.calls) == 2
+
+
+async def test_un_servidor_que_ignora_max_id_no_deja_pidiendo_para_siempre(
+    transport: FakeTransport, client: MastodonClient
+) -> None:
+    """Si el servidor devuelve siempre la misma página, el último id se repite y el recorrido corta. La
+    página repetida pasa una vez: recién al pedirla se sabe que es la misma."""
+    path = "api/v1/accounts/109/statuses"
+    transport.on("GET", path, HttpResponse(200, [_status("40", 22), _status("30", 20)], ""))
+    posts = await MastodonContentReader(client, 40).list_posts(
+        ACCOUNT, TOKEN, window=TimeWindow(), limit=None
+    )
+    assert [post.external_id for post in posts] == ["40", "30", "40", "30"]
     assert len(transport.calls) == 2
 
 

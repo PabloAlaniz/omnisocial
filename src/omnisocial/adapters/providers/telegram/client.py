@@ -10,41 +10,15 @@ import json as jsonlib
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime
 
+from omnisocial.adapters.http.payload import as_dict, as_int, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.adapters.providers.telegram.config import TELEGRAM, TelegramConfig
 from omnisocial.adapters.providers.telegram.spec import ERRORS
 from omnisocial.domain.errors import OmnisocialError, ProviderError, TokenRejected
 
-_CLIENT_ERROR = 400
 TOKEN = re.compile(r"\d+:[A-Za-z0-9_-]{30,}")
 """La forma de un token de bot: el id del bot, dos puntos y una clave."""
-
-
-def as_dict(value: object) -> dict[str, object]:
-    return value if isinstance(value, dict) else {}
-
-
-def as_list(value: object) -> list[dict[str, object]]:
-    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
-
-
-def as_str(value: object) -> str | None:
-    return value if isinstance(value, str) and value else None
-
-
-def as_int(value: object) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
-
-
-def from_epoch(value: object) -> datetime | None:
-    seconds = as_int(value)
-    try:
-        return datetime.fromtimestamp(seconds, UTC) if seconds is not None else None
-    except (ValueError, OverflowError, OSError):
-        # Un número que no cabe en una fecha.
-        return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,7 +48,8 @@ def multipart(boundary: str, fields: Mapping[str, str], files: Sequence[Upload])
 def api_error(response: HttpResponse) -> OmnisocialError:
     body = as_dict(response.data)
     status = as_int(body.get("error_code")) or response.status
-    message = as_str(body.get("description")) or f"HTTP {response.status}"
+    # El token del bot va en la URL: el cuerpo de un error que no es de Telegram no entra en el mensaje.
+    message = as_str(body.get("description")) or response.status_summary()
     retry_after = as_int(as_dict(body.get("parameters")).get("retry_after"))
     return ERRORS.error(
         TELEGRAM,
@@ -87,7 +62,7 @@ def api_error(response: HttpResponse) -> OmnisocialError:
 def unwrap(response: HttpResponse) -> object:
     """El `result` de una respuesta. Telegram dice si salió bien en `ok`, además de en el estado."""
     body = as_dict(response.data)
-    if response.status >= _CLIENT_ERROR or body.get("ok") is not True:
+    if response.failed or body.get("ok") is not True:
         raise api_error(response)
     return body.get("result")
 

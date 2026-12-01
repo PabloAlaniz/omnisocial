@@ -11,8 +11,9 @@ from collections.abc import Mapping, Sequence
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_str
 from omnisocial.adapters.providers.discord.bot import message_url
-from omnisocial.adapters.providers.discord.client import DiscordClient, Look, as_dict, as_str, message
+from omnisocial.adapters.providers.discord.client import DiscordClient, Look, message
 from omnisocial.adapters.providers.discord.config import (
     DISCORD_WEBHOOK,
     DISCORD_WEBHOOK_CHANNEL,
@@ -27,7 +28,12 @@ from omnisocial.application.ports import (
 )
 from omnisocial.domain.asset import Asset, DiscoveredAsset
 from omnisocial.domain.authorization import CredentialField
-from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, ProviderError, TokenRejected
+from omnisocial.domain.errors import (
+    ErrorKind,
+    ProviderError,
+    TokenRejected,
+    not_published,
+)
 from omnisocial.domain.identity import Identity
 from omnisocial.domain.publishing import Draft, Outcome, PublicationStatus
 from omnisocial.domain.token import Token, TokenKind
@@ -37,8 +43,6 @@ _URL = re.compile(
     r"https://(?:(?:ptb|canary)\.)?discord(?:app)?\.com/api/(?:v\d+/)?webhooks/(\d+)/([A-Za-z0-9_-]+)/?"
 )
 _KEY = re.compile(r"\d+/[A-Za-z0-9_-]+")
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 _SAYS_WHY = frozenset({ErrorKind.MISSING_PERMISSION, ErrorKind.RATE_LIMITED, ErrorKind.INVALID_REQUEST})
 
 
@@ -130,12 +134,6 @@ class DiscordWebhookPublisher(Publisher):
     def __init__(self, client: DiscordClient) -> None:
         self._client = client
 
-    @staticmethod
-    def _not_published(error: OmnisocialError, status: int | None = None) -> OmnisocialError:
-        if isinstance(error, TokenRejected) or (isinstance(error, ProviderError) and error.kind in _SAYS_WHY):
-            return error
-        return NotPublished(DISCORD_WEBHOOK, str(error), status=status)
-
     @override
     async def publish(self, asset: Asset, token: Token, *, draft: Draft) -> Outcome:
         options = (
@@ -155,9 +153,11 @@ class DiscordWebhookPublisher(Publisher):
         if options.thread_id:
             params["thread_id"] = options.thread_id
         response = await self._client.send(_path(token), body, files, params=params)
-        if _CLIENT_ERROR <= response.status < _SERVER_ERROR:
+        if response.rejected:
             # Un 4xx es un rechazo: Discord no creó nada.
-            raise self._not_published(self._client.error(response), response.status)
+            raise not_published(
+                DISCORD_WEBHOOK, self._client.error(response), status=response.status, says_why=_SAYS_WHY
+            )
         created = as_dict(self._client.unwrap(response))
         message_id = as_str(created.get("id"))
         if message_id is None:

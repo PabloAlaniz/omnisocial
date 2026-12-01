@@ -12,8 +12,9 @@ from urllib.parse import urlencode
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_dict, as_int
 from omnisocial.adapters.http.transport import HttpResponse
-from omnisocial.adapters.providers.mastodon.client import MastodonClient, as_dict, as_int, as_str
+from omnisocial.adapters.providers.mastodon.client import MastodonClient, as_str
 from omnisocial.adapters.providers.mastodon.config import MastodonConfig
 from omnisocial.application.ports import Clock, IdentityReader, ServerAppStore, ServerOAuth
 from omnisocial.domain.authorization import Purpose, ServerApp
@@ -22,7 +23,6 @@ from omnisocial.domain.identity import Identity
 from omnisocial.domain.token import Token, TokenKind
 
 _GRANT_DEAD = "invalid_grant"
-_CLIENT_ERROR = 400
 
 
 class MastodonOAuth(ServerOAuth):
@@ -163,7 +163,7 @@ class MastodonOAuth(ServerOAuth):
         app = await self._stored(token.server)
         form = {"client_id": app.client_id, "client_secret": app.client_secret, "token": token.access_token}
         response = await self._post(token.server, "oauth/revoke", form)
-        if response.status >= _CLIENT_ERROR:
+        if response.failed:
             raise self._client.error(response)
 
 

@@ -45,6 +45,7 @@ from omnisocial.application.use_cases.operations import (
     ListMessages,
     ListPosts,
     ReadInsights,
+    ReadPostInsights,
     ReplyToComment,
     SendMessage,
     SetCommentHidden,
@@ -93,6 +94,7 @@ class Omnisocial:
     list_messages: ListMessages
     send_message: SendMessage
     read_insights: ReadInsights
+    read_post_insights: ReadPostInsights
     handle_webhook: HandleWebhook
     validate_draft: ValidateDraft
     publish: Publish
@@ -192,6 +194,7 @@ class Omnisocial:
             record_values=RecordValues(assets=assets, history=history, clock=clock),
             record_posts=RecordPosts(assets=assets, history=history, clock=clock, posts=sources.posts),
             read_history=ReadHistory(assets=assets, history=history),
+            read_post_insights=ReadPostInsights(registry=registry, access=access),
             handle_webhook=HandleWebhook(
                 registry=registry, assets=assets, store=webhook_events, tokens=tokens
             ),

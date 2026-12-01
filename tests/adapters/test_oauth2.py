@@ -80,6 +80,12 @@ def test_sin_pkce_no_manda_el_desafio() -> None:
     assert (query["client_key"], query["scope"]) == (["app"], ["a,b"])
 
 
+def test_sin_permisos_no_manda_el_parametro() -> None:
+    oauth = client(FakeTransport())
+    url = oauth.authorization_url(state="s", redirect_uri="r", scopes=(), code_challenge=None)
+    assert "scope" not in parse_qs(urlsplit(url).query)
+
+
 def test_no_se_arma_sin_la_descripcion_del_oauth() -> None:
     bare = NetworkSpec(id=RED, name="Red", capabilities=frozenset({Capability.LOGIN}))
     with pytest.raises(ValueError, match="OAuth"):
@@ -116,6 +122,11 @@ async def test_canjear_el_codigo_con_su_verificador() -> None:
 async def test_un_token_sin_vencimiento_ni_permisos() -> None:
     transport = FakeTransport()
     transport.on("POST", TOKEN_URL, {"access_token": "a1", "expires_in": True})
+    token = await client(transport).exchange_code(code="c", redirect_uri="r", code_verifier=None)
+    assert token.expires_at is None
+    transport = FakeTransport()
+    # `isdigit` acepta "²", pero `int` no lo lee: no es una duración.
+    transport.on("POST", TOKEN_URL, {"access_token": "a1", "expires_in": "²"})
     token = await client(transport).exchange_code(code="c", redirect_uri="r", code_verifier=None)
     assert (token.expires_at, token.scopes, token.refresh_token) == (None, frozenset(), None)
     assert "code_verifier" not in (transport.calls[0].form or {})

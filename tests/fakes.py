@@ -13,7 +13,7 @@ from omniwebhook import IncomingRequest, Verifier, hmac_body_scheme
 from omnisocial.application.registry import Provider
 from omnisocial.domain.asset import Asset, DiscoveredAsset
 from omnisocial.domain.authorization import Purpose
-from omnisocial.domain.content import Comment, CommentAction, Post
+from omnisocial.domain.content import Breakdown, BreakdownRow, Comment, CommentAction, Post, PostInsights
 from omnisocial.domain.errors import TokenRejected
 from omnisocial.domain.handles import Handle, Network
 from omnisocial.domain.identity import Identity
@@ -246,6 +246,18 @@ class FakeInsights:
         return [MetricSeries(name, period, (MetricPoint(NOW, 10.0),)) for name in metrics]
 
 
+@dataclass
+class FakePostInsights:
+    """Conoce una sola publicación, `post-1`."""
+
+    async def read_post(self, asset: Asset, token: Token, *, post_id: str) -> PostInsights | None:
+        if post_id != "post-1":
+            return None
+        post = Post(post_id, asset.external_id, NOW, text="hola", metrics={"enviados": 100.0})
+        links = Breakdown("links", (BreakdownRow("https://ejemplo.com", {"clics": 7.0}),))
+        return PostInsights(post, (links,))
+
+
 WEBHOOK_SECRET = "secreto-webhooks"
 
 
@@ -378,6 +390,7 @@ class FakeNetwork:
     comments: FakeComments = field(default_factory=FakeComments)
     messaging: FakeMessaging = field(default_factory=FakeMessaging)
     insights: FakeInsights = field(default_factory=FakeInsights)
+    post_insights: FakePostInsights = field(default_factory=FakePostInsights)
     webhooks: FakeWebhooks = field(default_factory=FakeWebhooks)
     profiles: FakeProfiles = field(default_factory=FakeProfiles)
     publisher: FakePublisher = field(default_factory=FakePublisher)
@@ -404,6 +417,7 @@ class FakeNetwork:
             comments=pick(Capability.COMMENTS, self.comments),  # type: ignore[arg-type]
             messaging=pick(Capability.MESSAGING, self.messaging),  # type: ignore[arg-type]
             insights=pick(Capability.INSIGHTS, self.insights),  # type: ignore[arg-type]
+            post_insights=pick(Capability.POST_INSIGHTS, self.post_insights),  # type: ignore[arg-type]
             webhooks=pick(Capability.WEBHOOKS, self.webhooks),  # type: ignore[arg-type]
             profiles=pick(Capability.PUBLIC_PROFILES, self.profiles),  # type: ignore[arg-type]
             publisher=pick(Capability.PUBLISHING, self.publisher),  # type: ignore[arg-type]

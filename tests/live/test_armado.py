@@ -42,6 +42,7 @@ MINIMAL: dict[str, dict[str, object]] = {
         "app_url": "https://ejemplo.com",
     },
     "discord_webhook": {"app_url": "https://ejemplo.com"},
+    "mailchimp": {"client_id": "app", "client_secret": "secreto"},
 }
 
 

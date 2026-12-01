@@ -9,18 +9,9 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.youtube.client import (
-    WRITE,
-    YouTubeClient,
-    api_error,
-    as_dict,
-    as_int,
-    as_list,
-    as_str,
-    error_reason,
-    parse_time,
-    unwrap,
-)
+from omnisocial.adapters.http.paging import follow
+from omnisocial.adapters.http.payload import as_count, as_dict, as_list, as_str, parse_iso
+from omnisocial.adapters.providers.youtube.client import WRITE, YouTubeClient, api_error, error_reason, unwrap
 from omnisocial.adapters.providers.youtube.config import YOUTUBE
 from omnisocial.adapters.providers.youtube.spec import COMMENTS_DISABLED
 from omnisocial.application.ports import CommentGateway
@@ -30,7 +21,6 @@ from omnisocial.domain.errors import ProviderError
 from omnisocial.domain.token import Token
 
 _FORBIDDEN = 403
-_CLIENT_ERROR = 400
 _OFFERED = frozenset({CommentAction.REPLY, CommentAction.HIDE, CommentAction.DELETE})
 
 
@@ -40,12 +30,12 @@ def _comment(node: dict[str, object], parent_id: str, replies: tuple[Comment, ..
     return Comment(
         external_id=str(node["id"]),
         object_external_id=parent_id,
-        created_at=parse_time(snippet.get("publishedAt")),
+        created_at=parse_iso(snippet.get("publishedAt")),
         # `textOriginal` solo se le muestra al autor del comentario.
         text=as_str(snippet.get("textOriginal")) or as_str(snippet.get("textDisplay")),
         author_id=as_str(as_dict(snippet.get("authorChannelId")).get("value")),
         author_name=as_str(snippet.get("authorDisplayName")),
-        like_count=as_int(snippet.get("likeCount")),
+        like_count=as_count(snippet.get("likeCount")),
         hidden=status != "published" if status else None,
         replies=replies,
         raw=node,
@@ -73,7 +63,7 @@ def _thread(thread: dict[str, object], video_id: str) -> Comment | None:
         author_id=comment.author_id,
         author_name=comment.author_name,
         like_count=comment.like_count,
-        reply_count=as_int(snippet.get("totalReplyCount")),
+        reply_count=as_count(snippet.get("totalReplyCount")),
         hidden=comment.hidden,
         replies=replies,
         raw=thread,
@@ -92,19 +82,23 @@ class YouTubeCommentGateway(CommentGateway):
             "maxResults": self._client.config.comments_page_size,
             "textFormat": "plainText",
         }
-        comments: list[Comment] = []
-        while True:
-            response = await self._client.call("GET", "commentThreads", token.access_token, params=query)
+
+        async def fetch(cursor: str | None) -> tuple[list[Comment] | None, str | None]:
+            params = {**query, "pageToken": cursor} if cursor else query
+            response = await self._client.call("GET", "commentThreads", token.access_token, params=params)
             if response.status == _FORBIDDEN and error_reason(response) == COMMENTS_DISABLED:
                 # No es un error: el video tiene los comentarios desactivados.
-                return []
+                return None, None
             page = unwrap(response)
             threads = (_thread(item, object_id) for item in as_list(page.get("items")))
-            comments.extend(thread for thread in threads if thread is not None)
-            next_token = as_str(page.get("nextPageToken"))
-            if next_token is None:
-                return comments
-            query["pageToken"] = next_token
+            return [thread for thread in threads if thread is not None], as_str(page.get("nextPageToken"))
+
+        comments: list[Comment] = []
+        async for page in follow(fetch):
+            if page is None:
+                return []
+            comments.extend(page)
+        return comments
 
     @override
     async def reply(self, asset: Asset, token: Token, *, comment_id: str, text: str) -> str:
@@ -146,5 +140,5 @@ class YouTubeCommentGateway(CommentGateway):
             params={"id": comment_id, "moderationStatus": status},
             cost=WRITE,
         )
-        if response.status >= _CLIENT_ERROR:
+        if response.failed:
             raise api_error(response)

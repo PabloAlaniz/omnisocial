@@ -6,11 +6,11 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_int
 from omnisocial.adapters.providers.meta.config import INSTAGRAM_ACCOUNT
 from omnisocial.adapters.providers.meta.graph import (
     PERMISSION_CODE,
     GraphClient,
-    as_int,
     as_str,
     parse_time,
     summary_count,

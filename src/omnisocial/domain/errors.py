@@ -114,3 +114,32 @@ class NotPublished(ProviderError):
 
 class QuotaExhausted(ProviderError):
     """Se acabó la cuota o el crédito de la app en la red. El token no tiene la culpa."""
+
+
+SAYS_WHY = frozenset(
+    {
+        ErrorKind.MISSING_PERMISSION,
+        ErrorKind.RATE_LIMITED,
+        ErrorKind.QUOTA_EXHAUSTED,
+        ErrorKind.INVALID_REQUEST,
+    }
+)
+"""Las clases de error que ya dicen por qué no salió una publicación: se dejan como vinieron."""
+
+
+def not_published(
+    provider: ProviderId,
+    error: OmnisocialError,
+    *,
+    status: int | None = None,
+    says_why: frozenset[ErrorKind] = SAYS_WHY,
+) -> OmnisocialError:
+    """El error de un pedido que la red rechazó antes de crear nada: con certeza no salió.
+
+    Un token muerto o un error que ya explica el motivo (`says_why`) siguen como vinieron, para que el caso
+    de uso los trate como siempre. Cualquier otro se vuelve `NotPublished`: sin eso, quedaría en duda si
+    salió.
+    """
+    if isinstance(error, TokenRejected) or (isinstance(error, ProviderError) and error.kind in says_why):
+        return error
+    return NotPublished(provider, str(error), status=status)

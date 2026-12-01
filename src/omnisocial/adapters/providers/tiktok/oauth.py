@@ -7,7 +7,8 @@ from dataclasses import replace
 from typing_extensions import override
 
 from omnisocial.adapters.http.oauth2 import OAuthApp, StandardOAuth
-from omnisocial.adapters.providers.tiktok.client import TikTokClient, as_dict, as_str
+from omnisocial.adapters.http.payload import as_dict
+from omnisocial.adapters.providers.tiktok.client import TikTokClient, as_str
 from omnisocial.adapters.providers.tiktok.config import TIKTOK
 from omnisocial.adapters.providers.tiktok.spec import SPEC, oauth_spec
 from omnisocial.application.ports import Clock, IdentityReader

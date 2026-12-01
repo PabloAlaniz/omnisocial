@@ -78,7 +78,7 @@ etapas; el detalle de cada decisión está en su ADR.
 | 8 | WhatsApp Business, Telegram y Discord: mensajes sin historial y bandeja unificada | [ADR 0013](adr/0013-mensajes-sin-historial-y-bandeja.md) |
 | 9 | Operar en producción: observabilidad, límites compartidos, niveles de soporte, pruebas en vivo, vigilancia de versiones, cadena de suministro | [ADR 0014](adr/0014-operar-en-produccion.md) |
 | 10 | Este sitio de documentación | — |
-| 11 | Historia de métricas: una foto por día guardada por la app | [ADR 0015](adr/0015-historia-de-metricas.md) |
+| 11 | Historia de métricas: una foto por día guardada por la app | [ADR 0016](adr/0016-historia-de-metricas.md) |
 
 Lo que cambió en cada versión está en el
 [CHANGELOG](https://github.com/PabloAlaniz/omnisocial/blob/main/CHANGELOG.md).

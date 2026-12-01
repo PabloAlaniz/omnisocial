@@ -7,6 +7,7 @@ from urllib.parse import parse_qs, parse_qsl, urlsplit
 
 import pytest
 
+from omnisocial.adapters.http.payload import parse_iso
 from omnisocial.adapters.http.transport import HttpResponse
 from omnisocial.adapters.providers.google_business.client import GoogleBusinessClient
 from omnisocial.adapters.providers.google_business.oauth import google_business_oauth
@@ -118,6 +119,12 @@ async def test_las_sedes_de_todas_las_cuentas(transport: FakeTransport, client: 
     }
     assert locations[1].params["pageToken"] == "l2"
     assert transport.calls[0].headers == {"Authorization": "Bearer ya29-acceso"}
+
+
+def test_una_fecha_sin_zona_se_lee_en_utc() -> None:
+    assert parse_iso("2026-11-20T10:00:00") == datetime(2026, 11, 20, 10, tzinfo=UTC)
+    assert parse_iso("2026-11-20T10:00:00-03:00") == datetime(2026, 11, 20, 13, tzinfo=UTC)
+    assert parse_iso("ayer") is None
 
 
 # ── Novedades ───────────────────────────────────────────────────────────────────────────────────
@@ -238,6 +245,8 @@ async def test_las_impresiones_se_suman_y_un_cero_no_viene(
                     "dailyMetricTimeSeries": [
                         series("BUSINESS_IMPRESSIONS_DESKTOP_MAPS", (22, "10"), (23, None)),
                         series("BUSINESS_IMPRESSIONS_MOBILE_SEARCH", (22, "5"), (23, "7")),
+                        # `float` lee "NaN" e "inf": no son impresiones, y un NaN arruinaría la suma.
+                        series("BUSINESS_IMPRESSIONS_DESKTOP_SEARCH", (22, "NaN"), (23, "inf")),
                         series("CALL_CLICKS", (22, "3"), (23, "raro")),
                         {"timeSeries": {"datedValues": []}},
                         series("WEBSITE_CLICKS", (22, "1")) | {"timeSeries": {"datedValues": [{"date": {}}]}},

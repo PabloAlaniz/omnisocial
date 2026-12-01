@@ -13,43 +13,28 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.headers import bearer
+from omnisocial.adapters.http.payload import as_dict, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, TransportError
-from omnisocial.adapters.providers.youtube.client import (
-    YouTubeClient,
-    api_error,
-    as_dict,
-    as_list,
-    as_str,
-    bearer,
-)
+from omnisocial.adapters.providers.youtube.client import YouTubeClient, api_error
 from omnisocial.adapters.providers.youtube.config import YOUTUBE, YouTubeOptions
 from omnisocial.application.ports import Publisher
 from omnisocial.domain.asset import Asset
-from omnisocial.domain.errors import ErrorKind, NotPublished, ProviderError, TokenRejected
+from omnisocial.domain.errors import NotPublished, ProviderError, not_published
 from omnisocial.domain.publishing import Draft, MediaFile, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
 _VIDEO_ID = "video_id"
 _TITLE_MAX = 100
 _RESUME_INCOMPLETE = 308
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 _NOT_FOUND = 404
 _RANGE = re.compile(r"bytes=0-(\d+)")
 
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
-_SAYS_WHY = frozenset(
-    {
-        ErrorKind.MISSING_PERMISSION,
-        ErrorKind.RATE_LIMITED,
-        ErrorKind.QUOTA_EXHAUSTED,
-        ErrorKind.INVALID_REQUEST,
-    }
-)
 
 # Estados de un video recién subido.
 _PROCESSED = "processed"
@@ -77,9 +62,10 @@ def _watch_url(video_id: str) -> str:
 
 @dataclass(frozen=True, slots=True)
 class _Upload:
-    session: str
+    session: str = field(repr=False)
+    """La URL de la subida: alcanza para subir a la cuenta, como el token."""
     file: MediaFile
-    token: str
+    token: str = field(repr=False)
 
 
 class YouTubePublisher(Publisher):
@@ -145,7 +131,7 @@ class YouTubePublisher(Publisher):
             )
         except TransportError as error:
             raise NotPublished(YOUTUBE, f"No se pudo abrir la subida: {error}") from error
-        if response.status >= _CLIENT_ERROR:
+        if response.failed:
             raise self._before_upload(response)
         session = response.header("location")
         if not session:
@@ -155,11 +141,7 @@ class YouTubePublisher(Publisher):
     @staticmethod
     def _before_upload(response: HttpResponse) -> Exception:
         """Un error antes de mandar el archivo: todavía no hay video, así que con certeza no salió."""
-        error = api_error(response)
-        told_why = isinstance(error, ProviderError) and error.kind in _SAYS_WHY
-        if isinstance(error, TokenRejected) or told_why:
-            return error
-        return NotPublished(YOUTUBE, str(error), status=response.status)
+        return not_published(YOUTUBE, api_error(response), status=response.status)
 
     # ── Las partes ──────────────────────────────────────────────────────────────────────────────
 
@@ -249,4 +231,4 @@ def _received(response: HttpResponse) -> int:
 
 def _fatal(response: HttpResponse) -> bool:
     """Un 4xx no se arregla reintentando: la sesión venció o YouTube rechazó el archivo."""
-    return _CLIENT_ERROR <= response.status < _SERVER_ERROR
+    return response.rejected

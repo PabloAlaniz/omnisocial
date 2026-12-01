@@ -11,15 +11,8 @@ from collections.abc import Sequence
 
 from typing_extensions import override
 
-from omnisocial.adapters.providers.linkedin.client import (
-    LinkedInClient,
-    as_dict,
-    as_int,
-    as_str,
-    encode,
-    from_millis,
-    unwrap,
-)
+from omnisocial.adapters.http.payload import as_dict, as_int, as_str
+from omnisocial.adapters.providers.linkedin.client import LinkedInClient, encode, from_millis, unwrap
 from omnisocial.adapters.providers.linkedin.config import LINKEDIN, urn
 from omnisocial.application.ports import CommentGateway
 from omnisocial.domain.asset import Asset

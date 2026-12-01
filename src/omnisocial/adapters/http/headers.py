@@ -40,3 +40,8 @@ class HeaderTransport(HttpTransport):
             retry_safe=retry_safe,
             content=content,
         )
+
+
+def bearer(token: str) -> dict[str, str]:
+    """La cabecera que lleva un token de acceso (RFC 6750)."""
+    return {"Authorization": f"Bearer {token}"}

@@ -12,16 +12,10 @@ from dataclasses import replace
 from typing_extensions import override
 
 from omnisocial.adapters.http.oauth2 import OAuthApp, StandardOAuth
+from omnisocial.adapters.http.paging import follow
+from omnisocial.adapters.http.payload import as_dict, as_int, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, TransportError
-from omnisocial.adapters.providers.discord.client import (
-    DiscordClient,
-    Look,
-    as_dict,
-    as_int,
-    as_list,
-    as_str,
-    message,
-)
+from omnisocial.adapters.providers.discord.client import DiscordClient, Look, message
 from omnisocial.adapters.providers.discord.config import (
     DISCORD,
     DISCORD_GUILD,
@@ -40,14 +34,18 @@ from omnisocial.application.ports import (
 )
 from omnisocial.domain.asset import Asset, DiscoveredAsset
 from omnisocial.domain.authorization import Purpose
-from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, ProviderError, TokenRejected
+from omnisocial.domain.errors import (
+    ErrorKind,
+    OmnisocialError,
+    ProviderError,
+    TokenRejected,
+    not_published,
+)
 from omnisocial.domain.identity import Identity
 from omnisocial.domain.lookup import Choice
 from omnisocial.domain.publishing import Draft, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 _ADMINISTRATOR = 1 << 3
 _MANAGE_GUILD = 1 << 5
 _PAGE = 200
@@ -85,28 +83,21 @@ class DiscordBot:
 
     async def get(self, path: str, params: Mapping[str, str | int] | None = None) -> object:
         response = await self.client.request("GET", path, authorization=self._authorization, params=params)
-        if response.status >= _CLIENT_ERROR:
+        if response.failed:
             raise self.failure(response)
         return response.data
 
     async def guild_ids(self) -> set[str]:
         """Los servidores donde está el bot."""
-        found: set[str] = set()
-        after: str | None = None
-        for _ in range(_MAX_PAGES):
+
+        async def fetch(after: str | None) -> tuple[list[str], str | None]:
             params: dict[str, str | int] = {"limit": _PAGE, **({"after": after} if after else {})}
-            page = [
-                g
-                for g in (
-                    as_str(item.get("id")) for item in as_list(await self.get("users/@me/guilds", params))
-                )
-                if g
-            ]
-            found.update(page)
-            if len(page) < _PAGE:
-                break
-            after = page[-1]
-        return found
+            ids = (as_str(item.get("id")) for item in as_list(await self.get("users/@me/guilds", params)))
+            page = [guild for guild in ids if guild]
+            # Una página incompleta es la última.
+            return page, page[-1] if len(page) == _PAGE else None
+
+        return {guild async for page in follow(fetch, max_pages=_MAX_PAGES) for guild in page}
 
 
 class DiscordIdentity(IdentityReader):
@@ -213,12 +204,6 @@ class DiscordLookups(LookupReader):
         ]
 
 
-def _not_published(error: OmnisocialError, status: int | None = None) -> OmnisocialError:
-    if isinstance(error, ProviderError) and error.kind in _SAYS_WHY:
-        return error
-    return NotPublished(DISCORD, str(error), status=status)
-
-
 class DiscordPublisher(Publisher):
     def __init__(self, bot: DiscordBot, ids: IdGenerator) -> None:
         self._bot = bot
@@ -235,10 +220,12 @@ class DiscordPublisher(Publisher):
         return f"channels/{channel}/messages", {**body, "nonce": nonce, "enforce_nonce": True}
 
     def _raise_for_status(self, response: HttpResponse) -> None:
-        if _CLIENT_ERROR <= response.status < _SERVER_ERROR:
+        if response.rejected:
             # Un 4xx es un rechazo: Discord no creó nada.
-            raise _not_published(self._bot.failure(response), response.status)
-        if response.status >= _SERVER_ERROR:
+            raise not_published(
+                DISCORD, self._bot.failure(response), status=response.status, says_why=_SAYS_WHY
+            )
+        if response.failed:
             raise self._bot.failure(response)
 
     @override
@@ -284,7 +271,7 @@ class DiscordPublisher(Publisher):
                 f"channels/{channel_id}/messages/{message_id}/crosspost",
                 authorization=self._bot.authorization,
             )
-            if response.status >= _CLIENT_ERROR:
+            if response.failed:
                 raise self._bot.failure(response)
         except (ProviderError, TransportError) as error:
             return replace(
@@ -304,5 +291,5 @@ class DiscordPublisher(Publisher):
         response = await self._bot.client.request(
             "DELETE", f"channels/{channel_id}/messages/{message_id}", authorization=self._bot.authorization
         )
-        if response.status >= _CLIENT_ERROR:
+        if response.failed:
             raise self._bot.failure(response)

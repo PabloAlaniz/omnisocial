@@ -13,12 +13,14 @@ import base64
 import binascii
 import json
 from collections.abc import Mapping, Sequence
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.headers import bearer
+from omnisocial.adapters.http.payload import as_dict, as_int, as_str, from_epoch
 from omnisocial.adapters.http.transport import HttpResponse
-from omnisocial.adapters.providers.bluesky.client import BlueskyClient, as_dict, as_int, as_str, bearer
+from omnisocial.adapters.providers.bluesky.client import BlueskyClient
 from omnisocial.adapters.providers.bluesky.config import BLUESKY
 from omnisocial.application.ports import CredentialLogin, IdentityReader
 from omnisocial.domain.authorization import CredentialField
@@ -47,12 +49,8 @@ def _expiry(jwt: str) -> datetime | None:
         claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
     except (IndexError, ValueError, binascii.Error):
         return None
-    exp = as_int(as_dict(claims).get("exp"))
-    try:
-        return datetime.fromtimestamp(exp, UTC) if exp is not None else None
-    except (ValueError, OverflowError, OSError):
-        # Un vencimiento que no cabe en una fecha: se trata como un token sin vencimiento conocido.
-        return None
+    # Un vencimiento que no cabe en una fecha se trata como un token sin vencimiento conocido.
+    return from_epoch(as_int(as_dict(claims).get("exp")))
 
 
 class BlueskySession(CredentialLogin):

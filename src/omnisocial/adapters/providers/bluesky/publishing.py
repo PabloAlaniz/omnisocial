@@ -12,34 +12,24 @@ from collections.abc import Mapping
 
 from typing_extensions import override
 
+from omnisocial.adapters.http.payload import as_str
 from omnisocial.adapters.http.transport import TransportError
-from omnisocial.adapters.providers.bluesky.client import BlueskyClient, as_str, iso
+from omnisocial.adapters.providers.bluesky.client import BlueskyClient, iso
 from omnisocial.adapters.providers.bluesky.comments import BlueskyCommentGateway, reference
 from omnisocial.adapters.providers.bluesky.config import BLUESKY, POST, BlueskyOptions, post_url, rkey
 from omnisocial.adapters.providers.bluesky.richtext import facets
 from omnisocial.application.ports import Publisher
 from omnisocial.domain.asset import Asset
-from omnisocial.domain.errors import ErrorKind, NotPublished, OmnisocialError, ProviderError, TokenRejected
+from omnisocial.domain.errors import (
+    NotPublished,
+    ProviderError,
+    TokenRejected,
+    not_published,
+)
 from omnisocial.domain.publishing import Draft, Media, MediaKind, Outcome, PublicationStatus
 from omnisocial.domain.token import Token
 
-_CLIENT_ERROR = 400
-_SERVER_ERROR = 500
 # Errores que ya dicen por qué no salió: el núcleo los traduce a su propia negativa.
-_SAYS_WHY = frozenset(
-    {
-        ErrorKind.MISSING_PERMISSION,
-        ErrorKind.RATE_LIMITED,
-        ErrorKind.QUOTA_EXHAUSTED,
-        ErrorKind.INVALID_REQUEST,
-    }
-)
-
-
-def _not_published(error: OmnisocialError, status: int | None = None) -> OmnisocialError:
-    if isinstance(error, TokenRejected) or (isinstance(error, ProviderError) and error.kind in _SAYS_WHY):
-        return error
-    return NotPublished(BLUESKY, str(error), status=status)
 
 
 class BlueskyPublisher(Publisher):
@@ -57,7 +47,7 @@ class BlueskyPublisher(Publisher):
         except TransportError as error:
             raise NotPublished(BLUESKY, f"La subida se cortó: {error}") from error
         except (TokenRejected, ProviderError) as error:
-            raise _not_published(error) from error
+            raise not_published(BLUESKY, error) from error
 
         first = await self._create(asset, token, self._record(parts[0], options, embeds[0], reply))
         root = previous = first
@@ -114,9 +104,9 @@ class BlueskyPublisher(Publisher):
     async def _create(self, asset: Asset, token: Token, record: dict[str, object]) -> dict[str, str]:
         body = {"repo": asset.external_id, "collection": POST, "record": record}
         response = await self._client.call("com.atproto.repo.createRecord", token, body)
-        if _CLIENT_ERROR <= response.status < _SERVER_ERROR:
+        if response.rejected:
             # Un 4xx es un rechazo: Bluesky no creó nada.
-            raise _not_published(self._client.error(response), response.status)
+            raise not_published(BLUESKY, self._client.error(response), status=response.status)
         created = self._client.unwrap(response)
         uri, cid = as_str(created.get("uri")), as_str(created.get("cid"))
         if uri is None or cid is None:

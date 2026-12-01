@@ -3,40 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Mapping
-from datetime import datetime
 
+from omnisocial.adapters.http.headers import bearer
+from omnisocial.adapters.http.paging import follow
+from omnisocial.adapters.http.payload import as_dict, as_list, as_str
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport, Params
 from omnisocial.adapters.providers.google_business.config import GOOGLE_BUSINESS, GoogleBusinessConfig
 from omnisocial.adapters.providers.google_business.spec import ERRORS
 from omnisocial.domain.errors import OmnisocialError
-
-_CLIENT_ERROR = 400
-
-
-def as_dict(value: object) -> dict[str, object]:
-    return value if isinstance(value, dict) else {}
-
-
-def as_list(value: object) -> list[dict[str, object]]:
-    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
-
-
-def as_str(value: object) -> str | None:
-    return value if isinstance(value, str) and value else None
-
-
-def as_int(value: object) -> int | None:
-    return value if isinstance(value, int) and not isinstance(value, bool) else None
-
-
-def as_time(value: object) -> datetime | None:
-    text = as_str(value)
-    if text is None:
-        return None
-    try:
-        return datetime.fromisoformat(text)
-    except ValueError:
-        return None
 
 
 def _code(error: Mapping[str, object]) -> str | None:
@@ -48,7 +22,7 @@ def _code(error: Mapping[str, object]) -> str | None:
 
 def api_error(response: HttpResponse) -> OmnisocialError:
     error = as_dict(as_dict(response.data).get("error"))
-    message = as_str(error.get("message")) or response.text[:300] or f"HTTP {response.status}"
+    message = as_str(error.get("message")) or response.summary()
     return ERRORS.error(
         GOOGLE_BUSINESS,
         message,
@@ -59,7 +33,7 @@ def api_error(response: HttpResponse) -> OmnisocialError:
 
 
 def unwrap(response: HttpResponse) -> dict[str, object]:
-    if response.status >= _CLIENT_ERROR:
+    if response.failed:
         raise api_error(response)
     return as_dict(response.data)
 
@@ -86,9 +60,7 @@ class GoogleBusinessClient:
         params: Params | None = None,
         json: Mapping[str, object] | None = None,
     ) -> HttpResponse:
-        return await self._transport.request(
-            method, url, params=params, json=json, headers={"Authorization": f"Bearer {token}"}
-        )
+        return await self._transport.request(method, url, params=params, json=json, headers=bearer(token))
 
     async def get(self, url: str, token: str, params: Params | None = None) -> dict[str, object]:
         return unwrap(await self.call("GET", url, token, params=params))
@@ -99,10 +71,10 @@ class GoogleBusinessClient:
         """Recorre una lista con `pageToken`. Devuelve cada página entera: algunas traen totales además
         de los elementos, que están en `key`."""
         query: dict[str, str | int] = dict(params or {})
-        for _ in range(self._config.max_pages):
-            page = await self.get(url, token, query)
+
+        async def fetch(cursor: str | None) -> tuple[dict[str, object], str | None]:
+            page = await self.get(url, token, {**query, "pageToken": cursor} if cursor else query)
+            return page, as_str(page.get("nextPageToken")) if as_list(page.get(key)) else None
+
+        async for page in follow(fetch, max_pages=self._config.max_pages):
             yield page
-            following = as_str(page.get("nextPageToken"))
-            if following is None or not as_list(page.get(key)):
-                return
-            query["pageToken"] = following
