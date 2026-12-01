@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.0](https://github.com/PabloAlaniz/omnisocial/compare/v0.4.0...v0.5.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* el catálogo de páginas de Meta traduce REACH a page_total_media_view_unique e IMPRESSIONS y VIEWS a page_media_view; las visitas a la página se piden por nombre (page_views_total).
+
+### Features
+
+* historia de métricas (foto diaria) y Meta con métricas vigentes ([#27](https://github.com/PabloAlaniz/omnisocial/issues/27)) ([9fde65b](https://github.com/PabloAlaniz/omnisocial/commit/9fde65b099877c8f90683bd3138e44247508ca05))
+
 ## [0.4.0](https://github.com/PabloAlaniz/omnisocial/compare/v0.3.2...v0.4.0) (2026-11-30)
 
 
