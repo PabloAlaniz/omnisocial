@@ -95,6 +95,7 @@ nav:
       - "0012. Consultas auxiliares y ritmo por red": adr/0012-consultas-auxiliares-y-ritmo.md
       - "0013. Mensajes sin historial y bandeja unificada": adr/0013-mensajes-sin-historial-y-bandeja.md
       - "0014. Operar en producción": adr/0014-operar-en-produccion.md
+      - "0015. Historia de métricas": adr/0015-historia-de-metricas.md
       - Plantilla: adr/plantilla.md
   - Contribuir:
       - Sumar una red: nueva-red.md

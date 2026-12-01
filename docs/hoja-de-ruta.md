@@ -49,6 +49,10 @@ resolverlo con una cuenta real:
 Y en el núcleo: compartir entre procesos el tope de pedidos simultáneos, y guardar los tokens que rotan
 durante las pruebas en vivo.
 
+En la [historia de métricas](metricas.md#guardar-la-historia) falta revisar, red por red, en qué zona
+cierra los días cada una y qué hora pone en un punto diario: hoy solo Meta declara la suya (la del
+Pacífico) y las demás quedan en UTC.
+
 ## Lo que queda afuera
 
 - **Programar publicaciones.** Cuándo publicar es de la app y de su cola; la librería publica cuando se lo
@@ -59,7 +63,7 @@ durante las pruebas en vivo.
 
 ## Lo hecho
 
-Al empezar había dos redes (Meta y TikTok), ocho capacidades y ninguna publicaba. Se trabajó en diez
+Al empezar había dos redes (Meta y TikTok), ocho capacidades y ninguna publicaba. Se trabajó en once
 etapas; el detalle de cada decisión está en su ADR.
 
 | Etapa | Qué trajo | Decisión |
@@ -74,6 +78,7 @@ etapas; el detalle de cada decisión está en su ADR.
 | 8 | WhatsApp Business, Telegram y Discord: mensajes sin historial y bandeja unificada | [ADR 0013](adr/0013-mensajes-sin-historial-y-bandeja.md) |
 | 9 | Operar en producción: observabilidad, límites compartidos, niveles de soporte, pruebas en vivo, vigilancia de versiones, cadena de suministro | [ADR 0014](adr/0014-operar-en-produccion.md) |
 | 10 | Este sitio de documentación | — |
+| 11 | Historia de métricas: una foto por día guardada por la app | [ADR 0015](adr/0015-historia-de-metricas.md) |
 
 Lo que cambió en cada versión está en el
 [CHANGELOG](https://github.com/PabloAlaniz/omnisocial/blob/main/CHANGELOG.md).

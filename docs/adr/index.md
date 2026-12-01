@@ -20,6 +20,7 @@ cambia. Se escribe uno nuevo y el anterior pasa a decir "Actualizada por" o "Ree
 | [0012](0012-consultas-auxiliares-y-ritmo.md) | Consultas auxiliares y ritmo por red | Aceptada, actualizada | 2026-11-24 |
 | [0013](0013-mensajes-sin-historial-y-bandeja.md) | Mensajes sin historial y bandeja unificada | Aceptada | 2026-11-24 |
 | [0014](0014-operar-en-produccion.md) | Operar en producción | Aceptada | 2026-11-24 |
+| [0015](0015-historia-de-metricas.md) | Historia de métricas | Aceptada | 2026-12-01 |
 
 ## Sumar un ADR
 
