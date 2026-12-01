@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone, tzinfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from typing_extensions import override
 
@@ -19,11 +20,27 @@ from omnisocial.adapters.providers.meta.graph import (
 )
 from omnisocial.application.ports import Clock, InsightsReader
 from omnisocial.domain.asset import Asset
+from omnisocial.domain.history import day_start, days_touched
 from omnisocial.domain.metrics import MetricCatalog, MetricPoint, MetricSeries, Period
 from omnisocial.domain.token import Token
 from omnisocial.domain.window import TimeWindow
 
 DEFAULT_SPAN = timedelta(days=28)
+
+
+def _pacific() -> tzinfo:
+    try:
+        return ZoneInfo("America/Los_Angeles")
+    except ZoneInfoNotFoundError:  # pragma: no cover - sistemas sin base de zonas horarias
+        return timezone(timedelta(hours=-8))
+
+
+PACIFIC = _pacific()
+"""Meta cierra los días en la hora del Pacífico: un punto diario llega con `end_time` a las 07:00 o a las
+08:00 UTC (según el horario de verano), que es la medianoche de Los Ángeles."""
+
+Plan = list[tuple[tuple[str, ...], str | None, tuple[TimeWindow, ...]]]
+"""Qué pedir: cada grupo de métricas, con su `metric_type` y los tramos en que se pide."""
 
 
 def _number(value: object) -> float | None:
@@ -59,34 +76,40 @@ class MetaInsightsReader(InsightsReader):
         since = window.since or until - DEFAULT_SPAN
         return TimeWindow(since, until)
 
+    @property
+    @override
+    def day_zone(self) -> tzinfo:
+        return PACIFIC
+
     @override
     async def read(
         self, asset: Asset, token: Token, *, metrics: Sequence[str], period: Period, window: TimeWindow
     ) -> Sequence[MetricSeries]:
-        resolved = self._resolve(window)
-        groups: list[tuple[tuple[str, ...], str | None]]
-        if asset.kind == INSTAGRAM_ACCOUNT:
-            totals = tuple(m for m in metrics if m in INSTAGRAM_TOTAL_VALUE_METRICS)
-            series = tuple(m for m in metrics if m not in INSTAGRAM_TOTAL_VALUE_METRICS)
-            groups = [(series, None), (totals, "total_value")]
-        else:
-            groups = [(tuple(metrics), None)]
-
         points: dict[str, list[MetricPoint]] = {name: [] for name in metrics}
-        chunks = resolved.chunks(self._graph.config.insights_max_span)
-        for names, metric_type in groups:
-            if not names:
-                continue
-            for chunk in chunks:
-                for name, chunk_points in await self._fetch(
-                    asset, token, names=names, period=period, window=chunk, metric_type=metric_type
+        for names, metric_type, pieces in self._plan(asset, metrics, period, self._resolve(window)):
+            for piece in pieces:
+                for name, piece_points in await self._fetch(
+                    asset, token, names=names, period=period, window=piece, metric_type=metric_type
                 ):
-                    points.setdefault(name, []).extend(chunk_points)
+                    points.setdefault(name, []).extend(piece_points)
         return [
             MetricSeries(name=name, period=period, points=tuple(values))
             for name, values in points.items()
             if values
         ]
+
+    def _plan(self, asset: Asset, metrics: Sequence[str], period: Period, window: TimeWindow) -> Plan:
+        """Las métricas de Instagram que solo existen como total se piden aparte. Con período diario, un
+        día por llamada: Meta devuelve un solo total para todo lo que se le pida."""
+        chunks = window.chunks(self._graph.config.insights_max_span)
+        if asset.kind != INSTAGRAM_ACCOUNT:
+            return [(tuple(metrics), None, chunks)] if metrics else []
+        totals = tuple(m for m in metrics if m in INSTAGRAM_TOTAL_VALUE_METRICS)
+        series = tuple(m for m in metrics if m not in INSTAGRAM_TOTAL_VALUE_METRICS)
+        plan: Plan = [(series, None, chunks)] if series else []
+        if totals:
+            plan.append((totals, "total_value", _days(window) if period is Period.DAY else chunks))
+        return plan
 
     async def _fetch(
         self,
@@ -116,6 +139,14 @@ class MetaInsightsReader(InsightsReader):
             if name:
                 out.append((name, _points(item, until)))
         return out
+
+
+def _days(window: TimeWindow) -> tuple[TimeWindow, ...]:
+    """Cada día del Pacífico que toca la ventana, entero."""
+    return tuple(
+        TimeWindow(day_start(day, PACIFIC), day_start(day + timedelta(days=1), PACIFIC))
+        for day in days_touched(window, PACIFIC)
+    )
 
 
 def _points(item: Mapping[str, object], until: datetime) -> list[MetricPoint]:

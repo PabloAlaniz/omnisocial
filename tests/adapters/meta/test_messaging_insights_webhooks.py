@@ -164,7 +164,7 @@ async def test_instagram_separa_series_y_totales(fake: FakeGraph, reader: MetaIn
     )
     window = TimeWindow(NOW - timedelta(days=7), NOW)
     series = await reader.read(
-        INSTAGRAM, TOKEN, metrics=["reach", "views", "likes"], period=Period.DAY, window=window
+        INSTAGRAM, TOKEN, metrics=["reach", "views", "likes"], period=Period.DAYS_28, window=window
     )
     assert [(s.name, s.points) for s in series] == [
         ("reach", (MetricPoint(datetime(2026, 11, 22, 8, tzinfo=UTC), 10.0),)),
@@ -174,6 +174,57 @@ async def test_instagram_separa_series_y_totales(fake: FakeGraph, reader: MetaIn
     assert fake.calls[1].params["metric_type"] == "total_value"
     assert fake.calls[1].params["metric"] == "views,likes"
     assert reader.api_version == "v24.0"
+
+
+async def test_instagram_pide_los_totales_diarios_de_a_un_dia(
+    fake: FakeGraph, reader: MetaInsightsReader
+) -> None:
+    fake.on(
+        "GET",
+        "ig1/insights",
+        {"data": [{"name": "views", "total_value": {"value": 100}}, {"name": "likes", "total_value": {}}]},
+        {
+            "data": [
+                {"name": "views", "total_value": {"value": 120}},
+                {"name": "likes", "total_value": {"value": 4}},
+            ]
+        },
+    )
+    # Del 20 a las 00:00 al 22 a las 00:00 del Pacífico: dos días enteros.
+    window = TimeWindow(datetime(2026, 11, 20, 8, tzinfo=UTC), datetime(2026, 11, 22, 8, tzinfo=UTC))
+    series = await reader.read(INSTAGRAM, TOKEN, metrics=["views", "likes"], period=Period.DAY, window=window)
+    end_20, end_21 = datetime(2026, 11, 21, 8, tzinfo=UTC), datetime(2026, 11, 22, 8, tzinfo=UTC)
+    assert [(s.name, s.points) for s in series] == [
+        ("views", (MetricPoint(end_20, 100.0), MetricPoint(end_21, 120.0))),
+        ("likes", (MetricPoint(end_21, 4.0),)),
+    ]
+    assert [(c.params["since"], c.params["until"]) for c in fake.calls] == [
+        (int(window.since.timestamp()), int(end_20.timestamp())),  # type: ignore[union-attr]
+        (int(end_20.timestamp()), int(end_21.timestamp())),
+    ]
+    assert all(c.params["metric"] == "views,likes" for c in fake.calls)
+    assert all(c.params["metric_type"] == "total_value" for c in fake.calls)
+
+
+async def test_un_dia_que_empieza_a_mitad_se_pide_entero(fake: FakeGraph, reader: MetaInsightsReader) -> None:
+    fake.on("GET", "ig1/insights", {"data": []})
+    # NOW es el 23 a las 12:00 UTC, las 04:00 del Pacífico: se pide el 23 completo.
+    await reader.read(
+        INSTAGRAM,
+        TOKEN,
+        metrics=["views"],
+        period=Period.DAY,
+        window=TimeWindow(NOW, NOW + timedelta(hours=1)),
+    )
+    [call] = fake.calls
+    assert call.params["since"] == int(datetime(2026, 11, 23, 8, tzinfo=UTC).timestamp())
+    assert call.params["until"] == int(datetime(2026, 11, 24, 8, tzinfo=UTC).timestamp())
+
+
+async def test_meta_cierra_los_dias_en_el_pacifico(fake: FakeGraph, reader: MetaInsightsReader) -> None:
+    assert datetime(2026, 11, 23, 8, tzinfo=UTC).astimezone(reader.day_zone).hour == 0
+    assert await reader.read(PAGE, TOKEN, metrics=[], period=Period.DAY, window=TimeWindow()) == []
+    assert fake.calls == []
 
 
 # ── Webhooks ────────────────────────────────────────────────────────────────────────────────────

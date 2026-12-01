@@ -227,6 +227,14 @@ Las entradas se recorren en orden: la primera que aplica gana.
   del período (`metric_type=total_value`); la librería las pide aparte (`INSTAGRAM_TOTAL_VALUE_METRICS`).
 - **`follower_count` de Instagram son seguidores nuevos por día**, no el total. Por eso no se traduce a
   `CanonicalMetric.FOLLOWERS`.
+- **Totales diarios de Instagram: una llamada por día.** Meta devuelve un solo total para la ventana que
+  se le pida, así que con `Period.DAY` la librería pide cada día por separado (todas las métricas de
+  `INSTAGRAM_TOTAL_VALUE_METRICS` juntas en cada llamada) y devuelve un punto por día, con `end_time` al
+  final del día. Treinta días son treinta llamadas: conviene pedir solo los días que faltan (ver
+  [Guardar la historia](metricas.md#guardar-la-historia)). Un día que la ventana toca a medias se pide
+  entero. Con otro período sigue siendo un total por tramo.
+- **Los días cierran en la hora del Pacífico.** Un punto diario llega con `end_time` a las 07:00 o a las
+  08:00 UTC, que es la medianoche de Los Ángeles (`InsightsRead.day_zone`). Ese punto es del día anterior.
 - **No más de ~93 días por llamada.** La librería parte la ventana en tramos de 90
   (`MetaConfig.insights_max_span`).
 
