@@ -12,12 +12,16 @@ from omnisocial.domain.metrics import CanonicalMetric, CatalogEntry, MetricCatal
 
 DEFAULT_CATALOG = MetricCatalog(
     (
-        # Páginas de Facebook.
+        # Páginas de Facebook. Meta dio de baja `page_impressions` (15 de noviembre de 2025) y
+        # `page_impressions_unique` (junio de 2026, en todas las versiones): el alcance y las impresiones
+        # salen de las vistas de contenido. No se comparan uno a uno con los números viejos.
+        # VIEWS e IMPRESSIONS son la misma métrica; va primero VIEWS, que es como la llama Meta, y con ese
+        # nombre común vuelve la serie. Las visitas a la página (`page_views_total`) se piden por su nombre.
         CatalogEntry(FACEBOOK_PAGE, CanonicalMetric.FOLLOWERS, "page_follows"),
-        CatalogEntry(FACEBOOK_PAGE, CanonicalMetric.REACH, "page_impressions_unique"),
-        CatalogEntry(FACEBOOK_PAGE, CanonicalMetric.IMPRESSIONS, "page_impressions"),
+        CatalogEntry(FACEBOOK_PAGE, CanonicalMetric.REACH, "page_total_media_view_unique"),
+        CatalogEntry(FACEBOOK_PAGE, CanonicalMetric.VIEWS, "page_media_view"),
+        CatalogEntry(FACEBOOK_PAGE, CanonicalMetric.IMPRESSIONS, "page_media_view"),
         CatalogEntry(FACEBOOK_PAGE, CanonicalMetric.ENGAGEMENTS, "page_post_engagements"),
-        CatalogEntry(FACEBOOK_PAGE, CanonicalMetric.VIEWS, "page_views_total"),
         # Cuentas de Instagram. `follower_count` son seguidores nuevos por día, no el total, así que no
         # se traduce a FOLLOWERS: se pide por su nombre propio.
         CatalogEntry(INSTAGRAM_ACCOUNT, CanonicalMetric.REACH, "reach"),

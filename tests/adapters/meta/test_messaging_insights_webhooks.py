@@ -8,6 +8,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from omniwebhook import IncomingRequest, Verified
 
+from omnisocial.adapters.providers.meta.catalog import DEFAULT_CATALOG
 from omnisocial.adapters.providers.meta.config import FACEBOOK_PAGE, INSTAGRAM_ACCOUNT, META
 from omnisocial.adapters.providers.meta.graph import GraphClient
 from omnisocial.adapters.providers.meta.insights import MetaInsightsReader
@@ -16,7 +17,7 @@ from omnisocial.adapters.providers.meta.webhooks import MetaWebhookParser, verif
 from omnisocial.domain.asset import Asset
 from omnisocial.domain.errors import ProviderError
 from omnisocial.domain.messaging import OutboundMessage
-from omnisocial.domain.metrics import MetricPoint, Period
+from omnisocial.domain.metrics import CanonicalMetric, MetricPoint, Period
 from omnisocial.domain.token import Token, TokenKind
 from omnisocial.domain.webhooks import EventAction, EventKind
 from omnisocial.domain.window import TimeWindow
@@ -219,6 +220,17 @@ async def test_un_dia_que_empieza_a_mitad_se_pide_entero(fake: FakeGraph, reader
     [call] = fake.calls
     assert call.params["since"] == int(datetime(2026, 11, 23, 8, tzinfo=UTC).timestamp())
     assert call.params["until"] == int(datetime(2026, 11, 24, 8, tzinfo=UTC).timestamp())
+
+
+def test_el_catalogo_de_paginas_usa_las_metricas_vigentes() -> None:
+    def native(metric: CanonicalMetric) -> str | None:
+        return DEFAULT_CATALOG.native_for(FACEBOOK_PAGE, metric, "v26.0")
+
+    assert native(CanonicalMetric.REACH) == "page_total_media_view_unique"
+    assert native(CanonicalMetric.IMPRESSIONS) == native(CanonicalMetric.VIEWS) == "page_media_view"
+    assert DEFAULT_CATALOG.canonical_for(FACEBOOK_PAGE, "page_media_view", "v26.0") is CanonicalMetric.VIEWS
+    retired = {"page_impressions", "page_impressions_unique", "page_views_total"}
+    assert not retired & {entry.native for entry in DEFAULT_CATALOG.entries}
 
 
 async def test_meta_cierra_los_dias_en_el_pacifico(fake: FakeGraph, reader: MetaInsightsReader) -> None:

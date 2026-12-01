@@ -211,9 +211,10 @@ from omnisocial import CanonicalMetric, CatalogEntry, MetricCatalog
 from omnisocial.httpx import HttpxTransport, RetryingTransport
 from omnisocial.meta import DEFAULT_CATALOG, FACEBOOK_PAGE, MetaConfig, meta_provider
 
+# Que VIEWS sean las visitas a la página y no las vistas de su contenido.
 catalog = MetricCatalog(
     (
-        CatalogEntry(FACEBOOK_PAGE, CanonicalMetric.VIEWS, "page_media_view", since="v24.0"),
+        CatalogEntry(FACEBOOK_PAGE, CanonicalMetric.VIEWS, "page_views_total"),
         *DEFAULT_CATALOG.entries,
     )
 )
@@ -222,6 +223,12 @@ meta = meta_provider(MetaConfig(api_version="v26.0"), RetryingTransport(HttpxTra
 
 Las entradas se recorren en orden: la primera que aplica gana.
 
+- **Páginas: alcance, impresiones y vistas salen de las vistas de contenido.** Meta dio de baja
+  `page_impressions` (15 de noviembre de 2025) y `page_impressions_unique` (junio de 2026, en todas las
+  versiones). Por eso `REACH` de una página es `page_total_media_view_unique` y `IMPRESSIONS` y `VIEWS`
+  son `page_media_view` (la serie vuelve como `VIEWS`, el nombre que usa Meta). Los números nuevos **no se
+  comparan uno a uno** con las impresiones y el alcance de antes: cuentan otra cosa. Las visitas a la
+  página, que antes eran `VIEWS`, se piden por su nombre: `page_views_total`.
 - **Métricas que cambian de nombre.** `impressions` de Instagram se reemplazó por `views` desde la v22; el
   catálogo lo tiene en cuenta por versión. Varias métricas de cuenta de Instagram solo existen como total
   del período (`metric_type=total_value`); la librería las pide aparte (`INSTAGRAM_TOTAL_VALUE_METRICS`).
