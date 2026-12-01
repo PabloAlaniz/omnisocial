@@ -148,7 +148,8 @@ async def test_la_app_se_identifica_por_cabecera_y_el_token_de_renovacion_rota(
     assert call.headers == {"Authorization": "Basic YXBwOnNlY3JldG8="}
     assert call.form == {"grant_type": "refresh_token", "refresh_token": "r1"}
     await oauth.revoke(fresh)
-    assert transport.calls[1].form == {"token": "a2"}
+    # Se revoca el de renovación (RFC 7009), y con él los de acceso.
+    assert transport.calls[1].form == {"token": "r2", "token_type_hint": "refresh_token"}
 
 
 async def test_un_token_de_renovacion_ya_usado_es_terminal(transport: FakeTransport, client: XClient) -> None:

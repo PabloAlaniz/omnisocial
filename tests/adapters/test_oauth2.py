@@ -170,7 +170,34 @@ async def test_revocar_solo_si_la_red_lo_ofrece() -> None:
     assert transport.calls == []
     transport.on("POST", REVOKE_URL, {})
     await client(transport, revoke_url=REVOKE_URL).revoke(Token(TokenKind.USER, "a1"))
-    assert transport.calls[0].form == {"client_id": "app", "client_secret": "secreto", "token": "a1"}
+    assert transport.calls[0].form == {
+        "client_id": "app",
+        "client_secret": "secreto",
+        "token": "a1",
+        "token_type_hint": "access_token",
+    }
+
+
+@pytest.mark.parametrize(
+    ("revoke_refresh", "form"),
+    [
+        # RFC 7009: revocar el de renovación corta también los de acceso; al revés no está asegurado.
+        (True, {"token": "r1", "token_type_hint": "refresh_token"}),
+        # Una red que solo acepta el de acceso.
+        (False, {"token": "a1", "token_type_hint": "access_token"}),
+    ],
+)
+async def test_revocar_manda_el_token_de_renovacion_si_lo_hay(
+    revoke_refresh: bool,
+    form: dict[str, str],
+) -> None:
+    transport = FakeTransport()
+    transport.on("POST", REVOKE_URL, {})
+    oauth = client(
+        transport, revoke_url=REVOKE_URL, revoke_with_credentials=False, revoke_refresh=revoke_refresh
+    )
+    await oauth.revoke(Token(TokenKind.USER, "a1", refresh_token="r1"))
+    assert [call.form for call in transport.calls] == [form]
 
 
 @pytest.mark.parametrize(
@@ -215,4 +242,4 @@ async def test_la_app_se_puede_identificar_por_cabecera() -> None:
     }
     await oauth.revoke(Token(TokenKind.USER, "a1"))
     assert transport.calls[1].headers == {"Authorization": "Basic YXBwOnNlY3JldG8="}
-    assert transport.calls[1].form == {"token": "a1"}
+    assert transport.calls[1].form == {"token": "a1", "token_type_hint": "access_token"}

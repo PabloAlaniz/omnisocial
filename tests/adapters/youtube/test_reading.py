@@ -181,7 +181,7 @@ async def test_revocar_va_sin_las_credenciales_y_sin_cuerpo_de_respuesta(
 ) -> None:
     transport.on("POST", REVOKE_URL, HttpResponse(200, None, ""))
     await youtube_oauth(client, FakeClock()).revoke(TOKEN)
-    assert transport.calls[0].form == {"token": "ya29.acceso"}
+    assert transport.calls[0].form == {"token": "ya29.acceso", "token_type_hint": "access_token"}
 
 
 async def test_la_identidad_y_el_activo_son_el_canal(transport: FakeTransport, client: YouTubeClient) -> None:

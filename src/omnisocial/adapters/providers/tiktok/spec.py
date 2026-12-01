@@ -63,6 +63,8 @@ def oauth_spec(*, authorize_url: str = AUTHORIZE_URL, api_base: str = API_BASE) 
         pkce=False,
         client_id_param="client_key",
         refresh_rotates=True,
+        # `/oauth/revoke/` recibe el token de acceso y corta todo el permiso.
+        revoke_refresh=False,
     )
 
 

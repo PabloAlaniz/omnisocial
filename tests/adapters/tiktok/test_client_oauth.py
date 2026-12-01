@@ -151,7 +151,12 @@ async def test_identidad_y_revocacion(fake: FakeTikTok, client: TikTokClient, cl
     identity = await oauth.identity(Token(TokenKind.USER, "act"))
     assert (identity.external_id, identity.name, identity.avatar_url) == ("oid-1", "Marca", "a")
     await oauth.revoke(Token(TokenKind.USER, "act"))
-    assert fake.calls[1].form == {"client_key": "clave", "client_secret": "secreto", "token": "act"}
+    assert fake.calls[1].form == {
+        "client_key": "clave",
+        "client_secret": "secreto",
+        "token": "act",
+        "token_type_hint": "access_token",
+    }
     fake.routes.clear()
     fake.on("GET", "user/info/", ok({"user": {}}))
     with pytest.raises(ProviderError, match="open_id"):
