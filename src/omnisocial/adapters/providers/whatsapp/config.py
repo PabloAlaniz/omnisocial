@@ -16,6 +16,10 @@ CONNECT_SCOPES: tuple[str, ...] = ("whatsapp_business_management", "whatsapp_bus
 BUSINESS_SCOPES: tuple[str, ...] = (*CONNECT_SCOPES, "business_management")
 """Además, listar las cuentas de WhatsApp de un portfolio (`business_id`)."""
 
+API_VERSION = "v26.0"
+"""La versión de la Graph API contra la que está escrito y probado el adaptador. Es la misma de Meta: una
+prueba de arquitectura lo comprueba, porque las dos van al mismo servidor."""
+
 GRAPH_BASE = "https://graph.facebook.com"
 DIALOG_BASE = "https://www.facebook.com"
 
@@ -24,7 +28,7 @@ DIALOG_BASE = "https://www.facebook.com"
 class WhatsAppConfig:
     app_id: str
     app_secret: str = field(repr=False)
-    api_version: str = "v26.0"
+    api_version: str = API_VERSION
     config_id: str | None = None
     """La configuración de "Facebook Login for Business" con que se autoriza: define qué se pide y qué
     cuentas puede elegir la persona."""
@@ -45,4 +49,16 @@ class WhatsAppConfig:
 
     @property
     def authorize_url(self) -> str:
-        return f"{self.dialog_base}/{self.api_version}/dialog/oauth"
+        return authorize_url(self.dialog_base, self.api_version)
+
+    @property
+    def token_url(self) -> str:
+        return token_url(self.graph_base, self.api_version)
+
+
+def authorize_url(dialog_base: str = DIALOG_BASE, api_version: str = API_VERSION) -> str:
+    return f"{dialog_base}/{api_version}/dialog/oauth"
+
+
+def token_url(graph_base: str = GRAPH_BASE, api_version: str = API_VERSION) -> str:
+    return f"{graph_base}/{api_version}/oauth/access_token"

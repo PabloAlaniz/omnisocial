@@ -9,6 +9,10 @@ from omnisocial.domain.publishing import PublishOptions
 
 BLUESKY = ProviderId("bluesky")
 
+API_VERSION = "lexicons de app.bsky y com.atproto"
+"""Bluesky no numera versiones: cambia los lexicons sin romper los anteriores.
+Ver `docs/versiones-de-api.md`."""
+
 BLUESKY_ACCOUNT = "bluesky_account"
 
 DEFAULT_SERVER = "bsky.social"

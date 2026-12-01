@@ -34,7 +34,7 @@ class WhatsAppIdentity(IdentityReader):
 
 def whatsapp_oauth(client: WhatsAppClient, clock: Clock) -> StandardOAuth:
     config = client.config
-    oauth = oauth_spec(config.authorize_url, f"{config.api_base}/oauth/access_token")
+    oauth = oauth_spec(config.authorize_url, config.token_url)
     if config.config_id:
         oauth = replace(oauth, authorize_params={"config_id": config.config_id})
     app = OAuthApp(

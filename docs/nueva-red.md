@@ -93,13 +93,15 @@ Si la red no conecta con el diálogo de siempre, ver
 ```python
 SPEC = NetworkSpec(
     ...,
-    api=ApiPin("v5", reviewed=date(2026, 11, 24), changelog="https://red.ejemplo.com/changelog"),
+    api=ApiPin(API_VERSION, reviewed=date(2026, 11, 24), changelog="https://red.ejemplo.com/changelog"),
 )
 ```
 
 Una red nueva es `experimental` (el valor por defecto) hasta que alguien la use con cuentas reales.
 `reviewed` es la última vez que se comparó el adaptador con la documentación de esa versión: una tarea
-avisa cuando pasan seis meses. Ver [niveles de soporte](niveles-de-soporte.md).
+avisa cuando pasan seis meses. La versión se escribe una sola vez, en `API_VERSION` de `config.py`, y de
+ahí salen las URLs y el `ApiPin`: una prueba de arquitectura falla si aparece escrita en otro lado. Ver
+[Versiones de las APIs](versiones-de-api.md). Ver [niveles de soporte](niveles-de-soporte.md).
 
 ## 3. Sumarle capacidades
 

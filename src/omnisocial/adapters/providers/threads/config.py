@@ -11,6 +11,10 @@ THREADS = ProviderId("threads")
 
 THREADS_ACCOUNT = "threads_account"
 
+API_VERSION = "v1.0"
+"""La versión de la API contra la que está escrito y probado el adaptador. De acá salen las URLs y el
+`ApiPin` de `spec.py`: subirla es cambiar esta línea (ver `docs/versiones-de-api.md`)."""
+
 LOGIN_SCOPES: tuple[str, ...] = ("threads_basic",)
 
 CONNECT_SCOPES: tuple[str, ...] = ("threads_basic", "threads_read_replies", "threads_manage_insights")
@@ -29,7 +33,7 @@ class ThreadsConfig:
 
     client_id: str
     client_secret: str = field(repr=False)
-    api_version: str = "v1.0"
+    api_version: str = API_VERSION
     login_scopes: tuple[str, ...] = LOGIN_SCOPES
     connect_scopes: tuple[str, ...] = CONNECT_SCOPES
     authorize_url: str = "https://threads.com/oauth/authorize"

@@ -62,7 +62,6 @@ linkedin = linkedin_provider(
     LinkedInConfig(
         client_id=os.environ["LINKEDIN_CLIENT_ID"],
         client_secret=os.environ["LINKEDIN_CLIENT_SECRET"],
-        api_version="202611",
         connect_scopes=CONNECT_SCOPES + PUBLISH_SCOPES,  # + ORGANIZATION_SCOPES con la API de páginas
     ),
     RetryingTransport(HttpxTransport()),
@@ -71,10 +70,12 @@ linkedin = linkedin_provider(
 
 ### La versión de la API
 
-`api_version` es obligatoria y tiene la forma `AAAAMM`. LinkedIn saca una versión por mes y **retira cada
-una al año**: con una versión retirada todas las llamadas fallan con un 426 (`NONEXISTENT_VERSION`). No es
-un problema del token y la conexión no se invalida, pero nada anda hasta actualizarla. Conviene revisarla
-un par de veces al año.
+La versión va con la forma `AAAAMM` y está fijada en la librería (`SPEC.api.version`, hoy `202611`):
+`LinkedInConfig` la usa si no se pide otra (`api_version="202609"`). LinkedIn saca una versión por mes y
+**retira cada una al año**: con una versión retirada todas las llamadas fallan con un 426
+(`NONEXISTENT_VERSION`). No es un problema del token y la conexión no se invalida, pero nada anda hasta
+actualizar la librería o pedir una versión vigente. Cómo se sube la de la librería:
+[Versiones de las APIs](versiones-de-api.md).
 
 ## Permisos
 
@@ -170,7 +171,7 @@ result = await social.publish.execute(asset_id, draft, idempotency_key="equipo-n
 | Otro 403 | Nunca es el token: `ProviderError`, y la conexión sigue sana |
 | 429, `TOO_MANY_REQUESTS` | `Refused(RATE_LIMITED)` |
 | 400, 422, `FIELD_LENGTH_TOO_LONG`, `UNPROCESSABLE_ENTITY` | `ProviderError`; al publicar, `Refused(CONTENT_REJECTED)` |
-| 426, `NONEXISTENT_VERSION` | La versión de la API está retirada: hay que actualizar `api_version` ([ver arriba](#la-version-de-la-api)) |
+| 426, `NONEXISTENT_VERSION` | La versión de la API está retirada: hay que actualizar la librería o pedir otra `api_version` ([ver arriba](#la-version-de-la-api)) |
 
 ## Lo que conviene saber
 

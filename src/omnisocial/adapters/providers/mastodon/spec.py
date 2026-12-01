@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date
 
 from omnisocial.adapters.providers.mastodon.config import (
+    API_VERSION,
     MASTODON,
     MASTODON_ACCOUNT,
     PIXELFED,
@@ -71,6 +72,8 @@ _COMMON = frozenset(
     }
 )
 
+API = ApiPin(API_VERSION, reviewed=date(2026, 11, 24), changelog="https://docs.joinmastodon.org/")
+
 SPEC = NetworkSpec(
     id=MASTODON,
     name="Mastodon",
@@ -78,7 +81,7 @@ SPEC = NetworkSpec(
     assets={MASTODON_ACCOUNT: ACCOUNT_CAPABILITIES},
     errors=ERRORS,
     docs="docs/mastodon.md",
-    api=ApiPin("v1 y v2", reviewed=date(2026, 11, 24), changelog="https://docs.joinmastodon.org/"),
+    api=API,
     publishing={MASTODON_ACCOUNT: MASTODON_LIMITS},
 )
 
@@ -89,7 +92,7 @@ PIXELFED_SPEC = NetworkSpec(
     assets={PIXELFED_ACCOUNT: ACCOUNT_CAPABILITIES},
     errors=ERRORS,
     docs="docs/mastodon.md",
-    api=ApiPin("v1 y v2", reviewed=date(2026, 11, 24), changelog="https://docs.joinmastodon.org/"),
+    api=API,
     publishing={PIXELFED_ACCOUNT: PIXELFED_LIMITS},
 )
 

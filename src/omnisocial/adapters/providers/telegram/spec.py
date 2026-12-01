@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from omnisocial.adapters.providers.telegram.config import TELEGRAM, TELEGRAM_BOT, TelegramOptions
+from omnisocial.adapters.providers.telegram.config import API_VERSION, TELEGRAM, TELEGRAM_BOT, TelegramOptions
 from omnisocial.domain.errors import ErrorKind
 from omnisocial.domain.messaging import MessagingLimits, ReplyWindow
 from omnisocial.domain.provider import Capability
@@ -73,7 +73,7 @@ SPEC = NetworkSpec(
     errors=ERRORS,
     docs="docs/telegram.md",
     api=ApiPin(
-        "Bot API 10.5", reviewed=date(2026, 11, 24), changelog="https://core.telegram.org/bots/api-changelog"
+        API_VERSION, reviewed=date(2026, 11, 24), changelog="https://core.telegram.org/bots/api-changelog"
     ),
     publishing={TELEGRAM_BOT: BOT_LIMITS},
     pace=PACE,

@@ -5,9 +5,11 @@ from __future__ import annotations
 from datetime import date
 
 from omnisocial.adapters.providers.google_business.config import (
+    API_VERSION,
     AUTHORIZE_URL,
     GOOGLE_BUSINESS,
     GOOGLE_BUSINESS_LOCATION,
+    POSTS_VERSION,
     REVOKE_URL,
     TOKEN_URL,
     GoogleBusinessOptions,
@@ -84,7 +86,7 @@ SPEC = NetworkSpec(
     oauth=oauth_spec(),
     docs="docs/google-business.md",
     api=ApiPin(
-        "v4 (novedades y reseñas), v1 (el resto)",
+        f"{POSTS_VERSION} (novedades y reseñas), {API_VERSION} (el resto)",
         reviewed=date(2026, 11, 24),
         changelog="https://developers.google.com/my-business/content/sunset-dates",
     ),

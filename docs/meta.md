@@ -52,7 +52,6 @@ from omnisocial.meta import MetaConfig, meta_provider
 
 meta = meta_provider(
     MetaConfig(
-        api_version="v26.0",
         app_id=os.environ["META_APP_ID"],
         app_secret=os.environ["META_APP_SECRET"],
         webhook_verify_token=os.environ["META_WEBHOOK_VERIFY_TOKEN"],
@@ -61,10 +60,12 @@ meta = meta_provider(
 )
 ```
 
-La versión de la Graph API se fija a propósito: Meta saca una cada pocos meses, retira cada una a los dos
-años y entre versiones cambian métricas y campos. La última es la
-[v26.0, de julio de 2026](https://developers.facebook.com/docs/graph-api/changelog/versions/)
-(verificado 2026-11). Conviene subirla a conciencia, revisando el changelog.
+La versión de la Graph API está fijada en la librería (`SPEC.api.version`, hoy la
+[v26.0, de julio de 2026](https://developers.facebook.com/docs/graph-api/changelog/versions/)) y es la
+que usa `MetaConfig` si no se pide otra. Meta saca una cada pocos meses, retira cada una a los dos años y
+entre versiones cambian métricas y campos: el catálogo y los adaptadores están probados contra la de la
+librería. Se puede pedir otra (`MetaConfig(api_version="v25.0")`), a sabiendas. Cómo se sube la de la
+librería: [Versiones de las APIs](versiones-de-api.md).
 
 ## Conectar
 
@@ -84,7 +85,7 @@ from omnisocial import Token, TokenKind
 from omnisocial.httpx import HttpxTransport, RetryingTransport
 from omnisocial.meta import MetaConfig, meta_provider
 
-meta = meta_provider(MetaConfig(api_version="v26.0"), RetryingTransport(HttpxTransport()))
+meta = meta_provider(MetaConfig(), RetryingTransport(HttpxTransport()))
 
 # Con `social` armado con ese proveedor:
 result = await social.register_system_connection.execute(
@@ -130,7 +131,7 @@ revisión:
 ```python
 from omnisocial.meta import CONNECT_SCOPES, PUBLISH_SCOPES, MetaConfig
 
-config = MetaConfig(api_version="v26.0", connect_scopes=CONNECT_SCOPES + PUBLISH_SCOPES)
+config = MetaConfig(connect_scopes=CONNECT_SCOPES + PUBLISH_SCOPES)
 ```
 
 Quien ya estaba conectado tiene que volver a autorizar para darlos, y después `social.sync_assets` le
@@ -204,7 +205,7 @@ agente humano) no están soportadas. Ver [Comentarios, mensajes y bandeja](comen
 
 `DEFAULT_CATALOG` traduce las [métricas comunes](metricas.md) a los nombres de Meta. Meta da de baja
 métricas seguido, así que **antes de depender de una entrada conviene confirmarla contra la referencia de
-la versión fijada en `api_version`**. Se puede pasar un catálogo propio:
+la versión que se usa**. Se puede pasar un catálogo propio:
 
 ```python
 from omnisocial import CanonicalMetric, CatalogEntry, MetricCatalog
@@ -218,7 +219,7 @@ catalog = MetricCatalog(
         *DEFAULT_CATALOG.entries,
     )
 )
-meta = meta_provider(MetaConfig(api_version="v26.0"), RetryingTransport(HttpxTransport()), catalog=catalog)
+meta = meta_provider(MetaConfig(), RetryingTransport(HttpxTransport()), catalog=catalog)
 ```
 
 Las entradas se recorren en orden: la primera que aplica gana.
@@ -256,9 +257,7 @@ import os
 from omnisocial.meta import DeletionReceipt, DeletionRequest, MetaConfig, MetaDeletionRequests
 from omnisocial.starlette import meta_data_deletion_routes
 
-config = MetaConfig(
-    api_version="v26.0", app_id=os.environ["META_APP_ID"], app_secret=os.environ["META_APP_SECRET"]
-)
+config = MetaConfig(app_id=os.environ["META_APP_ID"], app_secret=os.environ["META_APP_SECRET"])
 
 
 async def borrar(request: DeletionRequest) -> DeletionReceipt:
@@ -296,7 +295,6 @@ import os
 from omnisocial.meta import MetaConfig
 
 config = MetaConfig(
-    api_version="v26.0",
     app_id=os.environ["META_APP_ID"],
     app_secret=os.environ["META_APP_SECRET"],
     previous_app_secrets=(os.environ["META_APP_SECRET_ANTERIOR"],),

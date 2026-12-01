@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 from omnisocial.adapters.providers.reddit.config import (
+    API_VERSION,
     AUTHORIZE_URL,
     REDDIT,
     REDDIT_ACCOUNT,
@@ -14,7 +17,7 @@ from omnisocial.domain.errors import ErrorKind
 from omnisocial.domain.lookup import LookupSpec
 from omnisocial.domain.provider import Capability
 from omnisocial.domain.publishing import PublishLimits
-from omnisocial.domain.spec import ErrorTable, NetworkSpec, OAuthSpec, Pace
+from omnisocial.domain.spec import ApiPin, ErrorTable, NetworkSpec, OAuthSpec, Pace
 
 ACCOUNT_CAPABILITIES = frozenset({Capability.CONTENT, Capability.COMMENTS, Capability.PUBLISHING})
 
@@ -89,6 +92,7 @@ SPEC = NetworkSpec(
     errors=ERRORS,
     oauth=oauth_spec(),
     docs="docs/reddit.md",
+    api=ApiPin(API_VERSION, reviewed=date(2026, 11, 24), changelog="https://www.reddit.com/r/redditdev/"),
     publishing={REDDIT_ACCOUNT: ACCOUNT_LIMITS},
     lookups={REDDIT_ACCOUNT: (COMMUNITIES, FLAIRS)},
     pace=PACE,

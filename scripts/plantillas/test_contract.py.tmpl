@@ -6,10 +6,11 @@ from typing_extensions import override
 
 from omnisocial import ErrorKind, NetworkSpec, Provider
 from omnisocial.$id import SPEC, ${clase}Config, ${id}_provider
+from omnisocial.adapters.providers.$id.config import API_BASE
 from omnisocial.network import HttpResponse
 from omnisocial.testing import FakeTransport, NetworkHarness, ProviderContract
 
-BASE = "https://api.$id.ejemplo/"
+BASE = f"{API_BASE}/"
 
 # PENDIENTE: cómo dice la red cada clase de error, con respuestas copiadas de la API real.
 _CODES = {

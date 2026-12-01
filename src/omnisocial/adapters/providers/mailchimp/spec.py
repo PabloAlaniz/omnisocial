@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date
 
 from omnisocial.adapters.providers.mailchimp.config import (
+    API_VERSION,
     AUTHORIZE_URL,
     MAILCHIMP,
     MAILCHIMP_AUDIENCE,
@@ -54,7 +55,7 @@ SPEC = NetworkSpec(
     oauth=oauth_spec(),
     docs="docs/mailchimp.md",
     api=ApiPin(
-        "3.0",
+        API_VERSION,
         reviewed=date(2026, 11, 30),
         changelog="https://mailchimp.com/developer/release-notes/",
     ),

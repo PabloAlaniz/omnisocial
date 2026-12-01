@@ -98,10 +98,12 @@ nav:
       - "0014. Operar en producción": adr/0014-operar-en-produccion.md
       - "0015. Números y detalle de una publicación": adr/0015-numeros-y-detalle-de-una-publicacion.md
       - "0016. Historia de métricas": adr/0016-historia-de-metricas.md
+      - "0017. La versión de cada API, en un solo lugar": adr/0017-version-de-api-en-un-solo-lugar.md
       - Plantilla: adr/plantilla.md
   - Contribuir:
       - Sumar una red: nueva-red.md
       - Capacidades de una red: nueva-red-capacidades.md
       - Pruebas en vivo: pruebas-en-vivo.md
       - Cómo se publica una versión: versiones.md
+      - Versiones de las APIs: versiones-de-api.md
       - Hoja de ruta: hoja-de-ruta.md

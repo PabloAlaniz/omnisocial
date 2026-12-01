@@ -57,7 +57,8 @@ whatsapp = whatsapp_provider(
 )
 ```
 
-La versión de la Graph API es `v26.0` por defecto (`api_version`).
+La versión de la Graph API es la misma que la de Meta (`SPEC.api.version`, hoy `v26.0`) y se puede pedir otra
+con `api_version`. Ver [Versiones de las APIs](versiones-de-api.md).
 
 ## Conectar
 

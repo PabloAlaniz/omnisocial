@@ -8,9 +8,13 @@ from omnisocial.network import ProviderId
 
 $const = ProviderId("$id")
 
-# PENDIENTE: las URLs reales de la red.
+# PENDIENTE: la versión y las URLs reales de la red. La versión se escribe solo acá: de ella salen las URLs
+# y el `ApiPin` de `spec.py` (ver docs/versiones-de-api.md).
+API_VERSION = "v1"
+"""La versión de la API contra la que está escrito y probado el adaptador."""
+
 AUTHORIZE_URL = "https://$id.ejemplo/oauth/authorize"
-API_BASE = "https://api.$id.ejemplo"
+API_BASE = f"https://api.$id.ejemplo/{API_VERSION}"
 
 LOGIN_SCOPES: tuple[str, ...] = ("perfil",)
 """PENDIENTE: lo mínimo para saber quién es la persona."""

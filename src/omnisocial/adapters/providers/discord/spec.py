@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import date
 
 from omnisocial.adapters.providers.discord.config import (
+    API_BASE,
+    API_VERSION,
     AUTHORIZE_URL,
     DISCORD,
     DISCORD_GUILD,
@@ -92,17 +94,19 @@ def oauth_spec(*, authorize_url: str = AUTHORIZE_URL, api_base: str, permissions
     )
 
 
+API = ApiPin(
+    API_VERSION, reviewed=date(2026, 11, 24), changelog="https://discord.com/developers/docs/change-log"
+)
+
 SPEC = NetworkSpec(
     id=DISCORD,
     name="Discord",
     capabilities=frozenset({Capability.LOGIN, Capability.ASSETS, Capability.PUBLISHING}),
     assets={DISCORD_GUILD: GUILD_CAPABILITIES},
     errors=ERRORS,
-    oauth=oauth_spec(api_base="https://discord.com/api/v10", permissions=0),
+    oauth=oauth_spec(api_base=API_BASE, permissions=0),
     docs="docs/discord.md",
-    api=ApiPin(
-        "v10", reviewed=date(2026, 11, 24), changelog="https://discord.com/developers/docs/change-log"
-    ),
+    api=API,
     publishing={DISCORD_GUILD: GUILD_LIMITS},
     lookups={DISCORD_GUILD: (CHANNELS,)},
     pace=PACE,
@@ -115,9 +119,7 @@ WEBHOOK_SPEC = NetworkSpec(
     assets={DISCORD_WEBHOOK_CHANNEL: WEBHOOK_CAPABILITIES},
     errors=WEBHOOK_ERRORS,
     docs="docs/discord.md",
-    api=ApiPin(
-        "v10", reviewed=date(2026, 11, 24), changelog="https://discord.com/developers/docs/change-log"
-    ),
+    api=API,
     publishing={DISCORD_WEBHOOK_CHANNEL: WEBHOOK_LIMITS},
     pace=PACE,
 )

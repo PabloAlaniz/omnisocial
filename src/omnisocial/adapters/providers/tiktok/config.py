@@ -23,8 +23,12 @@ PUBLISH_SCOPES: tuple[str, ...] = ("video.publish",)
 """Para publicar. No va en `CONNECT_SCOPES`: necesita su propia revisión de la app. Se suma con
 `connect_scopes=CONNECT_SCOPES + PUBLISH_SCOPES`."""
 
-AUTHORIZE_URL = "https://www.tiktok.com/v2/auth/authorize/"
-API_BASE = "https://open.tiktokapis.com/v2"
+API_VERSION = "v2"
+"""La versión de la API contra la que está escrito y probado el adaptador. De acá salen las URLs y el
+`ApiPin` de `spec.py`: subirla es cambiar esta línea (ver `docs/versiones-de-api.md`)."""
+
+AUTHORIZE_URL = f"https://www.tiktok.com/{API_VERSION}/auth/authorize/"
+API_BASE = f"https://open.tiktokapis.com/{API_VERSION}"
 
 
 @dataclass(frozen=True, slots=True)

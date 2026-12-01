@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 from string import Template
 
@@ -52,6 +53,8 @@ def scaffold(network_id: str, name: str, root: Path = ROOT) -> list[Path]:
         "nombre": name,
         "clase": re.sub(r"\W", "", name),
         "const": network_id.upper(),
+        # La versión se revisa al crear la red: un script de mantenimiento sí mira el calendario.
+        "hoy": datetime.now(UTC).date().isoformat(),  # noqa: TID251  # la fecha de revisión
     }
     if not values["clase"].isidentifier():
         raise SystemExit(f"'{name}' no sirve de nombre: de ahí salen los nombres de las clases.")

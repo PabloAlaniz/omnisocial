@@ -22,7 +22,7 @@ from omnisocial.adapters.http.payload import as_dict, as_int, as_list
 from omnisocial.adapters.http.transport import HttpResponse, HttpTransport
 from omnisocial.adapters.providers.meta.catalog import DEFAULT_CATALOG
 from omnisocial.adapters.providers.meta.comments import MetaCommentGateway
-from omnisocial.adapters.providers.meta.config import INSTAGRAM, INSTAGRAM_ACCOUNT, MetaConfig
+from omnisocial.adapters.providers.meta.config import API_VERSION, INSTAGRAM, INSTAGRAM_ACCOUNT, MetaConfig
 from omnisocial.adapters.providers.meta.content import MetaContentReader
 from omnisocial.adapters.providers.meta.graph import GraphClient, as_str
 from omnisocial.adapters.providers.meta.insights import MetaInsightsReader
@@ -61,8 +61,8 @@ class InstagramConfig:
 
     client_id: str
     client_secret: str = field(repr=False)
-    api_version: str
-    """Por ejemplo `v24.0`. Se fija a propósito, igual que en Meta."""
+    api_version: str = API_VERSION
+    """La misma que Meta: Instagram numera sus versiones igual que la Graph API."""
     login_scopes: tuple[str, ...] = LOGIN_SCOPES
     connect_scopes: tuple[str, ...] = CONNECT_SCOPES
     authorize_url: str = "https://www.instagram.com/oauth/authorize"

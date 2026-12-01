@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date
 
 from omnisocial.adapters.providers.youtube.config import (
+    API_VERSION,
     AUTHORIZE_URL,
     REVOKE_URL,
     TOKEN_URL,
@@ -99,7 +100,7 @@ SPEC = NetworkSpec(
     oauth=oauth_spec(),
     docs="docs/youtube.md",
     api=ApiPin(
-        "v3",
+        API_VERSION,
         reviewed=date(2026, 11, 24),
         changelog="https://developers.google.com/youtube/v3/revision_history",
     ),

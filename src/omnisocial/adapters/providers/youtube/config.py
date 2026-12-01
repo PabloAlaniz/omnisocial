@@ -29,8 +29,12 @@ PUBLISH_SCOPES: tuple[str, ...] = (f"{_SCOPE}/youtube.upload",)
 AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"  # noqa: S105  # es una URL
 REVOKE_URL = "https://oauth2.googleapis.com/revoke"
-API_BASE = "https://www.googleapis.com/youtube/v3"
-UPLOAD_BASE = "https://www.googleapis.com/upload/youtube/v3"
+API_VERSION = "v3"
+"""La versión de la API contra la que está escrito y probado el adaptador. De acá salen las URLs y el
+`ApiPin` de `spec.py`: subirla es cambiar esta línea (ver `docs/versiones-de-api.md`)."""
+
+API_BASE = f"https://www.googleapis.com/youtube/{API_VERSION}"
+UPLOAD_BASE = f"https://www.googleapis.com/upload/youtube/{API_VERSION}"
 
 CHUNK_UNIT = 256 * 1024
 """Las partes de una subida tienen que ser múltiplos de 256 KB, salvo la última."""

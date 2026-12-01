@@ -6,6 +6,7 @@ from datetime import date
 
 from omnisocial.adapters.providers.pinterest.config import (
     API_BASE,
+    API_VERSION,
     AUTHORIZE_URL,
     PINTEREST,
     PINTEREST_ACCOUNT,
@@ -81,7 +82,7 @@ SPEC = NetworkSpec(
     oauth=oauth_spec(),
     docs="docs/pinterest.md",
     api=ApiPin(
-        "v5", reviewed=date(2026, 11, 24), changelog="https://developers.pinterest.com/docs/changelog/"
+        API_VERSION, reviewed=date(2026, 11, 24), changelog="https://developers.pinterest.com/docs/changelog/"
     ),
     publishing={PINTEREST_ACCOUNT: ACCOUNT_LIMITS},
     lookups={PINTEREST_ACCOUNT: (BOARDS, BOARD_SECTIONS)},

@@ -51,7 +51,7 @@ jobs:
       - run: uv run ruff check .
       - run: uv run mypy
       - run: uv run lint-imports
-      - run: uv run pytest --no-cov tests/adapters/ejemplo tests/test_public_api.py tests/architecture/test_peso.py
+      - run: uv run pytest --no-cov tests/adapters/ejemplo tests/test_public_api.py tests/architecture/test_peso.py tests/architecture/test_versiones_de_api.py
 
   sitio:
     name: sitio de documentación
