@@ -11,6 +11,7 @@ from omnisocial.adapters.stores.memory import (
     InMemoryAssetRepository,
     InMemoryAuthorizationStateStore,
     InMemoryConnectionRepository,
+    InMemoryMetricHistory,
     InMemoryPublicationRepository,
     InMemoryQuotaLedger,
     InMemoryRateLimitStore,
@@ -31,6 +32,7 @@ from omnisocial.application.results import (
     Refused,
     ValidToken,
 )
+from omnisocial.application.use_cases.history import RecordedInsights
 from omnisocial.application.use_cases.inbox import Inbox
 from omnisocial.application.use_cases.refreshing import RefreshReport
 from omnisocial.application.use_cases.webhooks import OnEvents, RoutedEvent, WebhookReceived
@@ -51,6 +53,7 @@ from omnisocial.domain.errors import (
     UnknownProvider,
 )
 from omnisocial.domain.handles import Handle, HandleKind, Network, parse_handle
+from omnisocial.domain.history import DailySeries, DailyValue, HistoryKey, day_of
 from omnisocial.domain.identity import Identity
 from omnisocial.domain.inbox import InboxItem, InboxKind
 from omnisocial.domain.inbox import from_event as inbox_item_from_event
@@ -120,6 +123,8 @@ __all__ = [
     "ConnectionStatus",
     "Conversation",
     "CredentialField",
+    "DailySeries",
+    "DailyValue",
     "DeliveryStatus",
     "DiscoveredAsset",
     "Done",
@@ -131,10 +136,12 @@ __all__ = [
     "EventKind",
     "Handle",
     "HandleKind",
+    "HistoryKey",
     "Identity",
     "InMemoryAssetRepository",
     "InMemoryAuthorizationStateStore",
     "InMemoryConnectionRepository",
+    "InMemoryMetricHistory",
     "InMemoryPublicationRepository",
     "InMemoryQuotaLedger",
     "InMemoryRateLimitStore",
@@ -182,6 +189,7 @@ __all__ = [
     "QuotaExhausted",
     "RateLimited",
     "Recipient",
+    "RecordedInsights",
     "RefreshReport",
     "Refusal",
     "Refused",
@@ -199,6 +207,7 @@ __all__ = [
     "UnknownProvider",
     "ValidToken",
     "WebhookReceived",
+    "day_of",
     "inbox_item_from_event",
     "normalize_server",
     "parse_handle",

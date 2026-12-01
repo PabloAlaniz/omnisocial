@@ -65,3 +65,62 @@ Qué números y qué desgloses trae cada red está en su página (por ejemplo, [
 
 Cada red limita cuánto tiempo devuelve por llamada. En Meta, una ventana más larga se parte sola
 (`MetaConfig.insights_max_span`); en las demás, ver la página de la red.
+
+## Guardar la historia
+
+Las redes guardan poco hacia atrás: Meta devuelve los seguidores de los últimos 30 días, y una métrica
+que se da de baja se lleva su historia. La librería guarda **una foto por día** de las métricas de un
+activo y la deja leer después, aunque la red ya no la tenga o la conexión haya vencido.
+
+**El reloj lo pone quien llama.** La librería no programa nada: lo habitual es un cron diario que guarda
+lo que falta desde el último día guardado.
+
+```python
+from datetime import date, timedelta
+
+from omnisocial import CanonicalMetric, DailyValue, Done, RecordedInsights, Refused, TimeWindow
+
+ayer = date.today() - timedelta(days=1)  # en la app; el núcleo no mira el reloj
+ultimo = await social.read_history.last_day(asset_id)
+desde = ultimo.value + timedelta(days=1) if isinstance(ultimo, Done) and ultimo.value else ayer
+
+result = await social.record_insights.execute(
+    asset_id,
+    metrics=[CanonicalMetric.REACH, "page_follows"],
+    since=desde,
+    until=ayer,
+)
+match result:
+    case Done(RecordedInsights(values=values, days=days, unresolved=unresolved, empty=empty)):
+        ...  # `empty`: métricas pedidas que no trajeron puntos en esos días
+    case Refused(reason=reason):
+        ...
+
+# Lo que la app consiguió por otro lado, como los contadores de un perfil.
+await social.record_values.execute(asset_id, [DailyValue(ayer, "followers_count", 1520)])
+
+# Los contadores de cada publicación (likes, comments, shares, views), como valores de ese día.
+await social.record_posts.execute(asset_id, day=ayer, window=TimeWindow(), limit=50)
+
+series = await social.read_history.execute(
+    asset_id, metrics=["page_follows"], since=ayer - timedelta(days=365), until=ayer
+)
+```
+
+- **Un valor por métrica y por día.** Guardar el mismo día otra vez pisa el valor: repetir una corrida no
+  duplica nada.
+- **Los días son los de la red.** Cada red cierra los días en su zona horaria (Meta, en la del Pacífico;
+  la mayoría, en UTC) y `record_insights` pide los días enteros en esa zona. Un punto que termina a las
+  00:00 del día siguiente es de ese día (`day_of`).
+- **Se guarda con el nombre propio de la red.** `CanonicalMetric.REACH` de una página de Meta se guarda
+  como `page_total_media_view_unique`, y se lee con ese nombre. Si el catálogo cambia, la serie nueva es
+  otra.
+- **Los objetos del activo van aparte.** `subject` vacío es el activo; las publicaciones se guardan con
+  su id en la red. `read_history.execute(..., subject=None)` trae todo.
+- **La historia es de la identidad del activo en la red**, no del id del activo: si la conexión se borra
+  y se vuelve a crear, sigue ahí; y si dos conexiones administran el mismo activo, la comparten.
+- **Dónde se guarda.** Por defecto, en memoria (se pierde al reiniciar). Para guardarla de verdad, se pasa
+  `history=PostgresMetricHistory(pool)` a `Omnisocial.build`; la tabla la crea `create_schema`. Para
+  borrar la historia de un activo, `forget` del almacén.
+
+Por qué se decidió así: [ADR 0016](adr/0016-historia-de-metricas.md).

@@ -6,7 +6,7 @@ import hashlib
 import hmac
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, tzinfo
 
 from omniwebhook import IncomingRequest, Verifier, hmac_body_scheme
 
@@ -142,11 +142,15 @@ class FakeAssets:
 @dataclass
 class FakeContent:
     calls: list[tuple[str, str]] = field(default_factory=list)
+    found: list[Post] | None = None
+    """Lo que devuelve `list_posts`. Si falta, una publicación sin contadores."""
 
     async def list_posts(
         self, asset: Asset, token: Token, *, window: TimeWindow, limit: int | None
     ) -> Sequence[Post]:
         self.calls.append((asset.external_id, token.access_token))
+        if self.found is not None:
+            return list(self.found)
         return [Post("post-1", asset.external_id, NOW, text="hola")]
 
 
@@ -227,11 +231,18 @@ class FakeInsights:
         )
     )
     requested: list[tuple[str, ...]] = field(default_factory=list)
+    windows: list[TimeWindow] = field(default_factory=list)
+    day_zone: tzinfo = UTC
+    found: Sequence[MetricSeries] | None = None
+    """Lo que devuelve `read`. Si falta, un punto con 10 por cada métrica pedida."""
 
     async def read(
         self, asset: Asset, token: Token, *, metrics: Sequence[str], period: Period, window: TimeWindow
     ) -> Sequence[MetricSeries]:
         self.requested.append(tuple(metrics))
+        self.windows.append(window)
+        if self.found is not None:
+            return list(self.found)
         return [MetricSeries(name, period, (MetricPoint(NOW, 10.0),)) for name in metrics]
 
 

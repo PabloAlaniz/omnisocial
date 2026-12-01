@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import replace
-from datetime import datetime
+from datetime import date, datetime
 
 from typing_extensions import override
 
@@ -14,6 +14,7 @@ from omnisocial.application.ports import (
     AuthorizationStateStore,
     Clock,
     ConnectionRepository,
+    MetricHistory,
     PublicationRepository,
     QuotaLedger,
     RateLimitStore,
@@ -22,6 +23,7 @@ from omnisocial.application.ports import (
 from omnisocial.domain.asset import Asset
 from omnisocial.domain.authorization import AuthorizationRequest, ServerApp
 from omnisocial.domain.connection import Connection
+from omnisocial.domain.history import DailySeries, DailyValue, HistoryKey, as_series
 from omnisocial.domain.provider import ProviderId
 from omnisocial.domain.publishing import Publication
 
@@ -214,3 +216,44 @@ class InMemoryServerAppStore(ServerAppStore):
     @override
     async def replace(self, app: ServerApp) -> None:
         self._apps[app.provider, app.server] = app
+
+
+class InMemoryMetricHistory(MetricHistory):
+    """La historia de las métricas en un proceso. Para guardarla de verdad hace falta una base."""
+
+    def __init__(self) -> None:
+        self._values: dict[HistoryKey, dict[tuple[str, str, date], tuple[float, datetime]]] = {}
+
+    @override
+    async def record(self, key: HistoryKey, values: Sequence[DailyValue], *, recorded_at: datetime) -> None:
+        stored = self._values.setdefault(key, {})
+        for v in values:
+            stored[v.subject, v.metric, v.day] = (v.value, recorded_at)
+
+    @override
+    async def last_day(self, key: HistoryKey, *, subject: str = "") -> date | None:
+        days = [day for (s, _, day) in self._values.get(key, {}) if s == subject]
+        return max(days, default=None)
+
+    @override
+    async def read(
+        self,
+        key: HistoryKey,
+        *,
+        metrics: Sequence[str],
+        since: date,
+        until: date,
+        subject: str | None = "",
+    ) -> Sequence[DailySeries]:
+        wanted = set(metrics)
+        return as_series(
+            DailyValue(day, metric, value, s)
+            for (s, metric, day), (value, _) in self._values.get(key, {}).items()
+            if (subject is None or s == subject)
+            and (not wanted or metric in wanted)
+            and since <= day <= until
+        )
+
+    @override
+    async def forget(self, key: HistoryKey) -> int:
+        return len(self._values.pop(key, {}))

@@ -38,6 +38,7 @@ from omnisocial.postgres import (
     PostgresAssetRepository,
     PostgresAuthorizationStateStore,
     PostgresConnectionRepository,
+    PostgresMetricHistory,
     PostgresPublicationRepository,
     create_schema,
 )
@@ -67,6 +68,7 @@ async def build_social() -> Omnisocial:
         states=PostgresAuthorizationStateStore(pool, cipher, SystemClock()),
         webhook_events=AsyncPostgresIdempotencyStore(AsyncPsycopgClient(pool.connection)),
         publications=PostgresPublicationRepository(pool),
+        history=PostgresMetricHistory(pool),
         redirect_uri_for=lambda provider: f"https://api.ejemplo.com/oauth/{provider}/callback",
         return_urls=ReturnUrlPolicy.of("https://app.ejemplo.com"),
     )
@@ -79,6 +81,7 @@ async def build_social() -> Omnisocial:
 | `states` | El `state` de cada autorización en curso: sirve una sola vez y vence. |
 | `webhook_events` | Las reservas de [omniwebhook](https://pypi.org/project/omniwebhook/), para no procesar dos veces un aviso. |
 | `publications` | Las publicaciones en curso y las claves de idempotencia. Opcional: si falta, quedan en memoria. |
+| `history` | La historia de las métricas, una foto por día ([Guardar la historia](metricas.md#guardar-la-historia)). Opcional: si falta, queda en memoria. |
 | `redirect_uri_for` | La URL del callback de OAuth de cada red. Tiene que coincidir con la cargada en la app de la red. |
 | `return_urls` | A qué orígenes se puede volver después de autorizar. Cualquier otro se rechaza. |
 | `on_connection_change` | Opcional. Se llama cuando una conexión deja de servir o vuelve a servir ([Conexiones](conexiones.md)). |
@@ -141,7 +144,7 @@ stores = dict(
 )
 ```
 
-También existen `InMemoryServerAppStore`, `InMemoryQuotaLedger` e `InMemoryRateLimitStore`.
+También existen `InMemoryServerAppStore`, `InMemoryQuotaLedger`, `InMemoryRateLimitStore` e `InMemoryMetricHistory`.
 
 ## Las rutas web
 

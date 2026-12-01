@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from omniwebhook.postgres import postgres_store_schema
@@ -22,6 +22,7 @@ from omnisocial.application.ports import (
     AuthorizationStateStore,
     Clock,
     ConnectionRepository,
+    MetricHistory,
     PublicationRepository,
     QuotaLedger,
     RateLimitStore,
@@ -31,6 +32,7 @@ from omnisocial.application.ports import (
 from omnisocial.domain.asset import Asset
 from omnisocial.domain.authorization import AuthorizationRequest, Purpose, ServerApp
 from omnisocial.domain.connection import Connection, ConnectionStatus
+from omnisocial.domain.history import DailySeries, DailyValue, HistoryKey, as_series
 from omnisocial.domain.identity import Identity
 from omnisocial.domain.provider import Capability, ProviderId
 from omnisocial.domain.publishing import Publication, PublicationStatus
@@ -120,6 +122,18 @@ CREATE TABLE IF NOT EXISTS omnisocial_quota (
     period text NOT NULL,
     used   integer NOT NULL,
     PRIMARY KEY (key, period)
+);
+
+CREATE TABLE IF NOT EXISTS omnisocial_metric_history (
+    provider    text NOT NULL,
+    kind        text NOT NULL,
+    external_id text NOT NULL,
+    subject     text NOT NULL,
+    metric      text NOT NULL,
+    day         date NOT NULL,
+    value       double precision NOT NULL,
+    recorded_at timestamptz NOT NULL,
+    PRIMARY KEY (provider, kind, external_id, subject, metric, day)
 );
 """
 
@@ -654,3 +668,84 @@ class PostgresServerAppStore(ServerAppStore):
                 "client_secret = EXCLUDED.client_secret",
                 self._values(app),
             )
+
+
+def _key(key: HistoryKey) -> dict[str, object]:
+    return {"provider": key.provider, "kind": key.kind, "external_id": key.external_id}
+
+
+class PostgresMetricHistory(MetricHistory):
+    """La historia de las métricas. Son números: no hay nada cifrado."""
+
+    def __init__(self, pool: AsyncConnectionPool[Any]) -> None:
+        self._pool = pool
+
+    @override
+    async def record(self, key: HistoryKey, values: Sequence[DailyValue], *, recorded_at: datetime) -> None:
+        if not values:
+            return
+        rows = [
+            {
+                **_key(key),
+                "subject": v.subject,
+                "metric": v.metric,
+                "day": v.day,
+                "value": v.value,
+                "recorded_at": recorded_at,
+            }
+            for v in values
+        ]
+        async with self._pool.connection() as conn, conn.cursor() as cur:
+            await cur.executemany(
+                "INSERT INTO omnisocial_metric_history "
+                "(provider, kind, external_id, subject, metric, day, value, recorded_at) VALUES "
+                "(%(provider)s, %(kind)s, %(external_id)s, %(subject)s, %(metric)s, %(day)s, %(value)s, "
+                "%(recorded_at)s) "
+                "ON CONFLICT (provider, kind, external_id, subject, metric, day) DO UPDATE SET "
+                "value = EXCLUDED.value, recorded_at = EXCLUDED.recorded_at",
+                rows,
+            )
+
+    @override
+    async def last_day(self, key: HistoryKey, *, subject: str = "") -> date | None:
+        async with self._pool.connection() as conn:
+            cur = await conn.execute(
+                "SELECT max(day) FROM omnisocial_metric_history "
+                "WHERE provider = %(provider)s AND kind = %(kind)s AND external_id = %(external_id)s "
+                "AND subject = %(subject)s",
+                {**_key(key), "subject": subject},
+            )
+            row = await cur.fetchone()
+        return row[0] if row else None
+
+    @override
+    async def read(
+        self,
+        key: HistoryKey,
+        *,
+        metrics: Sequence[str],
+        since: date,
+        until: date,
+        subject: str | None = "",
+    ) -> Sequence[DailySeries]:
+        async with self._pool.connection() as conn, conn.cursor(row_factory=dict_row) as cur:
+            await cur.execute(
+                "SELECT subject, metric, day, value FROM omnisocial_metric_history "
+                "WHERE provider = %(provider)s AND kind = %(kind)s AND external_id = %(external_id)s "
+                "AND day BETWEEN %(since)s AND %(until)s "
+                "AND (%(subject)s::text IS NULL OR subject = %(subject)s) "
+                "AND (cardinality(%(metrics)s::text[]) = 0 OR metric = ANY(%(metrics)s))",
+                {**_key(key), "since": since, "until": until, "subject": subject, "metrics": list(metrics)},
+            )
+            rows = await cur.fetchall()
+        return as_series(DailyValue(r["day"], r["metric"], r["value"], r["subject"]) for r in rows)
+
+    @override
+    async def forget(self, key: HistoryKey) -> int:
+        async with self._pool.connection() as conn:
+            cur = await conn.execute(
+                "DELETE FROM omnisocial_metric_history "
+                "WHERE provider = %(provider)s AND kind = %(kind)s AND external_id = %(external_id)s",
+                _key(key),
+            )
+            return int(cur.rowcount)

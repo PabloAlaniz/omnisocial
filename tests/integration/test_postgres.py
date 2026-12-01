@@ -12,25 +12,31 @@ from omnisocial.adapters.stores.postgres import (
     PostgresAssetRepository,
     PostgresAuthorizationStateStore,
     PostgresConnectionRepository,
+    PostgresMetricHistory,
     PostgresPublicationRepository,
     PostgresQuotaLedger,
     PostgresRateLimitStore,
     PostgresServerAppStore,
+    create_schema,
 )
+from omnisocial.domain.history import DailyValue
 from omnisocial.domain.redirect import ReturnUrlPolicy
 from omnisocial.entrypoints.hub import Omnisocial
 from tests.adapters.stores.contract import (
+    D1,
+    PAGE,
     asset,
     asset_contract,
     connection,
     connection_contract,
+    history_contract,
     publication_contract,
     quota_contract,
     request,
     server_app_contract,
     state_contract,
 )
-from tests.fakes import FakeClock, FakeNetwork, incoming, sign
+from tests.fakes import NOW, FakeClock, FakeNetwork, incoming, sign
 
 pytestmark = pytest.mark.integration
 
@@ -68,6 +74,17 @@ async def test_el_servidor_del_token_se_guarda_con_el(pool: Pool, cipher: AesGcm
     stored = await connections.get("c9")
     assert stored is not None
     assert stored.token.server == "mastodon.social"
+
+
+async def test_historia_de_metricas(pool: Pool) -> None:
+    await history_contract(PostgresMetricHistory(pool))
+
+
+async def test_crear_las_tablas_dos_veces_no_borra_la_historia(pool: Pool) -> None:
+    history = PostgresMetricHistory(pool)
+    await history.record(PAGE, [DailyValue(D1, "seguidores", 3)], recorded_at=NOW)
+    await create_schema(pool)
+    assert await history.last_day(PAGE) == D1
 
 
 async def test_cuota(pool: Pool) -> None:

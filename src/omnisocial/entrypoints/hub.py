@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from omniwebhook import AsyncIdempotencyStore
 
-from omnisocial.adapters.stores.memory import InMemoryPublicationRepository
+from omnisocial.adapters.stores.memory import InMemoryMetricHistory, InMemoryPublicationRepository
 from omnisocial.adapters.system import SystemClock, SystemSecrets, UuidGenerator, monotonic
 from omnisocial.application.observing import Observer, observed
 from omnisocial.application.ports import (
@@ -17,6 +17,7 @@ from omnisocial.application.ports import (
     ConnectionObserver,
     ConnectionRepository,
     IdGenerator,
+    MetricHistory,
     PublicationRepository,
     SecretGenerator,
 )
@@ -33,6 +34,7 @@ from omnisocial.application.use_cases.authorization import (
     RegisterSystemConnection,
     StartAuthorization,
 )
+from omnisocial.application.use_cases.history import ReadHistory, RecordInsights, RecordPosts, RecordValues
 from omnisocial.application.use_cases.inbox import InboxSources, ReadInbox
 from omnisocial.application.use_cases.operations import (
     DeleteComment,
@@ -100,6 +102,10 @@ class Omnisocial:
     delete_post: DeletePost
     refresh_expiring: RefreshExpiring
     read_inbox: ReadInbox
+    record_insights: RecordInsights
+    record_values: RecordValues
+    record_posts: RecordPosts
+    read_history: ReadHistory
 
     @classmethod
     def build(
@@ -116,11 +122,15 @@ class Omnisocial:
         ids: IdGenerator | None = None,
         secrets: SecretGenerator | None = None,
         publications: PublicationRepository | None = None,
+        history: MetricHistory | None = None,
         on_connection_change: ConnectionObserver | None = None,
         observer: Observer | None = None,
     ) -> Omnisocial:
         """`publications` guarda las publicaciones en curso y las claves de idempotencia. Si falta, quedan en
         memoria: alcanza para probar, pero no sobreviven a un reinicio ni se comparten entre procesos.
+
+        `history` guarda la historia de las métricas (una foto por día). Si falta, queda en memoria, con la
+        misma advertencia.
 
         `on_connection_change` se llama cuando una conexión deja de servir (venció, la red rechazó el
         token, se desconectó) o vuelve a servir (alguien reconectó), con el cambio ya guardado."""
@@ -136,6 +146,8 @@ class Omnisocial:
         store = ConnectionStore(connections=connections, assets=assets, clock=clock, ids=ids, watch=watch)
         tokens = GetValidToken(registry=registry, connections=connections, clock=clock, watch=watch)
         access = ResolveAssetAccess(assets=assets, tokens=tokens, clock=clock)
+        history = history or InMemoryMetricHistory()
+        read_insights = ReadInsights(registry=registry, access=access)
         sources = InboxSources(
             posts=ListPosts(registry=registry, access=access),
             comments=ListComments(registry=registry, access=access),
@@ -175,7 +187,13 @@ class Omnisocial:
             list_conversations=sources.conversations,
             list_messages=sources.messages,
             send_message=SendMessage(registry=registry, access=access, clock=clock),
-            read_insights=ReadInsights(registry=registry, access=access),
+            read_insights=read_insights,
+            record_insights=RecordInsights(
+                assets=assets, history=history, clock=clock, registry=registry, insights=read_insights
+            ),
+            record_values=RecordValues(assets=assets, history=history, clock=clock),
+            record_posts=RecordPosts(assets=assets, history=history, clock=clock, posts=sources.posts),
+            read_history=ReadHistory(assets=assets, history=history),
             read_post_insights=ReadPostInsights(registry=registry, access=access),
             handle_webhook=HandleWebhook(
                 registry=registry, assets=assets, store=webhook_events, tokens=tokens

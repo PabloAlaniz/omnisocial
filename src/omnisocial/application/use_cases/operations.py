@@ -348,7 +348,7 @@ class ReadInsights(_AssetOperation):
                 metrics, catalog=reader.catalog, asset_kind=access.asset.kind, version=reader.api_version
             )
             if not selection.native:
-                return InsightsRead(series=(), unresolved=selection.unresolved)
+                return InsightsRead(series=(), unresolved=selection.unresolved, day_zone=reader.day_zone)
             series = await reader.read(
                 access.asset, access.token, metrics=selection.native, period=period, window=window
             )
@@ -362,6 +362,6 @@ class ReadInsights(_AssetOperation):
                 )
                 for s in series
             ]
-            return InsightsRead(series=labelled, unresolved=selection.unresolved)
+            return InsightsRead(series=labelled, unresolved=selection.unresolved, day_zone=reader.day_zone)
 
         return await self._run(asset_id, call)

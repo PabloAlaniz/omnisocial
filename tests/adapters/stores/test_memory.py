@@ -4,6 +4,7 @@ from omnisocial.adapters.stores.memory import (
     InMemoryAssetRepository,
     InMemoryAuthorizationStateStore,
     InMemoryConnectionRepository,
+    InMemoryMetricHistory,
     InMemoryPublicationRepository,
     InMemoryQuotaLedger,
     InMemoryServerAppStore,
@@ -13,6 +14,7 @@ from tests.adapters.stores.contract import (
     asset_contract,
     connection,
     connection_contract,
+    history_contract,
     publication_contract,
     quota_contract,
     request,
@@ -40,6 +42,10 @@ async def test_publicaciones() -> None:
 
 async def test_apps_por_servidor() -> None:
     await server_app_contract(InMemoryServerAppStore())
+
+
+async def test_historia_de_metricas() -> None:
+    await history_contract(InMemoryMetricHistory())
 
 
 async def test_cuota() -> None:

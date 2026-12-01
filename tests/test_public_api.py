@@ -30,3 +30,16 @@ def test_cada_red_tiene_su_modulo_publico_con_la_descripcion_y_la_fabrica(networ
 def test_el_paquete_exporta_lo_que_declara() -> None:
     for name in omnisocial.__all__:
         assert hasattr(omnisocial, name), name
+
+
+def test_la_historia_de_metricas_es_publica() -> None:
+    for name in (
+        "DailySeries",
+        "DailyValue",
+        "HistoryKey",
+        "InMemoryMetricHistory",
+        "RecordedInsights",
+        "day_of",
+    ):
+        assert name in omnisocial.__all__, name
+    assert "PostgresMetricHistory" in importlib.import_module("omnisocial.postgres").__all__
