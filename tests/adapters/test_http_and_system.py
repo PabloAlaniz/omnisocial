@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import httpx
 import pytest
@@ -119,6 +119,37 @@ def test_la_cabecera_de_un_token() -> None:
 def test_los_segundos_de_una_cabecera(value: str | None, seconds: float | None) -> None:
     response = HttpResponse(429, headers={} if value is None else {"Retry-After": value})
     assert response.retry_after() == seconds
+
+
+RESPONDED = "Mon, 23 Nov 2026 12:00:00 GMT"
+"""La cabecera `Date` de una respuesta dada en `NOW`."""
+
+
+@pytest.mark.parametrize(
+    ("headers", "now", "seconds"),
+    [
+        # RFC 9110: `Retry-After` también puede ser una fecha. Se cuenta desde la `Date` de la respuesta.
+        ({"Retry-After": "Mon, 23 Nov 2026 12:02:00 GMT", "Date": RESPONDED}, None, 120.0),
+        # El reloj de la red manda sobre el nuestro, aunque ande corrido.
+        (
+            {"Retry-After": "Mon, 23 Nov 2026 12:02:00 GMT", "Date": RESPONDED},
+            NOW + timedelta(hours=1),
+            120.0,
+        ),
+        # Sin `Date`, desde la hora que pasa quien llama.
+        ({"Retry-After": "Mon, 23 Nov 2026 12:00:30 GMT"}, NOW, 30.0),
+        # Sin `Date` ni hora propia no se sabe cuánto falta.
+        ({"Retry-After": "Mon, 23 Nov 2026 12:00:30 GMT"}, None, None),
+        # Una fecha que ya pasó: se puede volver a probar ya.
+        ({"Retry-After": "Mon, 23 Nov 2026 11:00:00 GMT", "Date": RESPONDED}, None, 0.0),
+        # Una `Date` ilegible no sirve de referencia.
+        ({"Retry-After": "Mon, 23 Nov 2026 12:00:30 GMT", "Date": "hoy"}, NOW, 30.0),
+        # Los segundos no necesitan referencia.
+        ({"Retry-After": "7"}, None, 7.0),
+    ],
+)
+def test_retry_after_como_fecha(headers: dict[str, str], now: datetime | None, seconds: float | None) -> None:
+    assert HttpResponse(503, headers=headers).retry_after(now=now) == seconds
 
 
 @pytest.mark.parametrize(

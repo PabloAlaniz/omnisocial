@@ -68,6 +68,15 @@ async def test_respeta_retry_after() -> None:
     assert sleeps.waited == [3.0]
 
 
+async def test_respeta_un_retry_after_con_fecha() -> None:
+    unavailable = HttpResponse(
+        503, headers={"Retry-After": "Mon, 23 Nov 2026 12:00:05 GMT", "Date": "Mon, 23 Nov 2026 12:00:00 GMT"}
+    )
+    script, sleeps = Script([unavailable, OK]), Sleeps()
+    assert await retrying(script, sleeps).request("GET", "https://api/x") is OK
+    assert sleeps.waited == [5.0]
+
+
 async def test_un_retry_after_excesivo_no_se_espera() -> None:
     limited = HttpResponse(429, headers={"Retry-After": "1800"})
     script, sleeps = Script([limited, OK]), Sleeps()

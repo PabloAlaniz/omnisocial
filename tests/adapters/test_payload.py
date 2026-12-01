@@ -15,6 +15,7 @@ from omnisocial.adapters.http.payload import (
     as_number,
     as_str,
     from_epoch,
+    http_date,
     parse_iso,
 )
 
@@ -102,3 +103,23 @@ def test_segundos_desde_1970(value: object, expected: datetime | None) -> None:
 )
 def test_numeros_finitos(value: object, number: float | None) -> None:
     assert as_number(value) == number
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        # Las tres formas que el RFC 9110 obliga a leer: IMF-fixdate, RFC 850 y la de `asctime`.
+        "Sun, 06 Nov 1994 08:49:37 GMT",
+        "Sunday, 06-Nov-94 08:49:37 GMT",
+        "Sun Nov  6 08:49:37 1994",
+        # Con otra zona, se lleva a UTC.
+        "Sun, 06 Nov 1994 05:49:37 -0300",
+    ],
+)
+def test_fechas_http_en_utc(value: str) -> None:
+    assert http_date(value) == datetime(1994, 11, 6, 8, 49, 37, tzinfo=UTC)
+
+
+@pytest.mark.parametrize("value", ["120", "mañana", "", None, 784111777])
+def test_lo_que_no_es_una_fecha_http(value: object) -> None:
+    assert http_date(value) is None

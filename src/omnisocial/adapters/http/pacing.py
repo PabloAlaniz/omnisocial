@@ -27,23 +27,27 @@ Sleep = Callable[[float], Awaitable[None]]
 Now = Callable[[], float]
 
 _TOO_MANY_REQUESTS = 429
-_WAIT_HEADERS = ("retry-after", "x-ratelimit-reset-after", "x-ratelimit-reset")
+_RESET_HEADERS = ("x-ratelimit-reset-after", "x-ratelimit-reset")
 _MAX_RELATIVE = 86_400.0
 """Un valor más grande que un día no son segundos a esperar: es una fecha."""
 DEFAULT_MAX_WAIT = 30.0
 
 
 def asked_to_wait(response: HttpResponse) -> float | None:
-    """Los segundos que la red pidió esperar, si lo dijo en una cabecera."""
-    for name in _WAIT_HEADERS:
-        value = response.header(name)
-        try:
-            seconds = float(value) if value is not None else None
-        except ValueError:
-            continue
-        if seconds is not None and 0 <= seconds <= _MAX_RELATIVE:
-            return seconds
-    return None
+    """Los segundos que la red pidió esperar, si lo dijo en una cabecera.
+
+    Primero `Retry-After`, que puede traer una fecha (RFC 9110); después las cabeceras propias de cada red,
+    que acá solo cuentan si son segundos.
+    """
+    asked = (response.retry_after(), *(_number(response.header(name)) for name in _RESET_HEADERS))
+    return next((seconds for seconds in asked if seconds is not None and 0 <= seconds <= _MAX_RELATIVE), None)
+
+
+def _number(value: str | None) -> float | None:
+    try:
+        return float(value) if value is not None else None
+    except ValueError:
+        return None
 
 
 class _LocalTurns(RateLimitStore):

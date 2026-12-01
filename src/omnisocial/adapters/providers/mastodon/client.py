@@ -81,12 +81,13 @@ class MastodonClient:
 
     def _retry_after(self, response: HttpResponse) -> float | None:
         """El límite dice cuándo vuelve con una fecha (`X-RateLimit-Reset`), no con una espera."""
+        now = self._clock.now()
         if (
             response.status == _TOO_MANY_REQUESTS
-            and (reset := response.seconds_until("x-ratelimit-reset", self._clock.now())) is not None
+            and (reset := response.seconds_until("x-ratelimit-reset", now)) is not None
         ):
             return reset
-        return response.retry_after()
+        return response.retry_after(now=now)
 
     def unwrap(self, response: HttpResponse) -> dict[str, object]:
         if response.failed:

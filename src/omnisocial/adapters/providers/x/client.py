@@ -66,12 +66,13 @@ class XClient:
 
     def _retry_after(self, response: HttpResponse) -> float | None:
         """X dice cuándo vuelve el límite con una hora (`x-rate-limit-reset`), no con una espera."""
+        now = self._clock.now()
         if (
             response.status == _TOO_MANY_REQUESTS
-            and (reset := response.seconds_until("x-rate-limit-reset", self._clock.now())) is not None
+            and (reset := response.seconds_until("x-rate-limit-reset", now)) is not None
         ):
             return reset
-        return response.retry_after()
+        return response.retry_after(now=now)
 
     def unwrap(self, response: HttpResponse) -> dict[str, object]:
         if response.failed:

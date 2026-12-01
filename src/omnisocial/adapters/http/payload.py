@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 
 
 def as_dict(value: object) -> dict[str, object]:
@@ -64,6 +65,22 @@ def parse_iso(value: object) -> datetime | None:
         return None
     try:
         moment = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    return moment.astimezone(UTC) if moment.tzinfo is not None else moment.replace(tzinfo=UTC)
+
+
+def http_date(value: object) -> datetime | None:
+    """Una fecha HTTP (RFC 9110 §5.6.7), en UTC: `Sun, 06 Nov 1994 08:49:37 GMT`.
+
+    También acepta las dos formas viejas que el RFC obliga a leer (RFC 850 y la de `asctime`). Una fecha
+    HTTP siempre está en GMT: las que llegan sin zona se toman como UTC.
+    """
+    text = as_str(value)
+    if text is None:
+        return None
+    try:
+        moment = parsedate_to_datetime(text)
     except ValueError:
         return None
     return moment.astimezone(UTC) if moment.tzinfo is not None else moment.replace(tzinfo=UTC)
