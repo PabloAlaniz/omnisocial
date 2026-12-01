@@ -11,7 +11,7 @@ from omnisocial.adapters.stores.memory import (
     InMemoryConnectionRepository,
 )
 from omnisocial.application.observing import Observer
-from omnisocial.application.ports import ConnectionObserver, PublicationRepository
+from omnisocial.application.ports import ConnectionObserver, MetricHistory, PublicationRepository
 from omnisocial.domain.redirect import ReturnUrlPolicy
 from omnisocial.entrypoints.hub import Omnisocial
 from tests.fakes import FakeNetwork, FakeSecrets, SequentialIds
@@ -29,6 +29,7 @@ def build_world(
     network: FakeNetwork | None = None,
     *,
     publications: PublicationRepository | None = None,
+    history: MetricHistory | None = None,
     on_connection_change: ConnectionObserver | None = None,
     observer: Observer | None = None,
     **provider_kwargs: object,
@@ -48,6 +49,7 @@ def build_world(
         ids=SequentialIds(),
         secrets=FakeSecrets(),
         publications=publications,
+        history=history,
         on_connection_change=on_connection_change,
         observer=observer,
     )

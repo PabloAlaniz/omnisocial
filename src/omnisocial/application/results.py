@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from datetime import UTC, tzinfo
 from enum import StrEnum
 from typing import Generic, TypeVar
 
@@ -159,3 +160,5 @@ class Done(Generic[T]):
 class InsightsRead:
     series: Sequence[MetricSeries]
     unresolved: Sequence[CanonicalMetric] = ()
+    day_zone: tzinfo = UTC
+    """En qué zona cierran los días de esa red: un punto diario termina a la medianoche de esa zona."""

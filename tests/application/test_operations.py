@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import timedelta, timezone
 
 import pytest
 
@@ -136,6 +136,20 @@ async def test_si_nada_se_traduce_no_se_llama_a_la_red(world: World) -> None:
     )
     assert result == InsightsRead(series=(), unresolved=(CanonicalMetric.VIEWS,))
     assert world.network.insights.requested == []
+
+
+async def test_la_lectura_dice_en_que_zona_cierra_los_dias_la_red() -> None:
+    pacific = timezone(timedelta(hours=-8))
+    network = FakeNetwork()
+    network.insights.day_zone = pacific
+    world = build_world(network)
+    page = await _page_id(world)
+    for metrics in (["propia"], [CanonicalMetric.VIEWS]):
+        result = await world.social.read_insights.execute(
+            page, metrics=metrics, period=Period.DAY, window=TimeWindow()
+        )
+        assert isinstance(result, InsightsRead)
+        assert result.day_zone is pacific
 
 
 async def test_una_red_sin_la_capacidad_se_niega() -> None:
