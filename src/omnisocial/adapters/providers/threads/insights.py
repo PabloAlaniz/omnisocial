@@ -27,8 +27,6 @@ from omnisocial.domain.metrics import (
 from omnisocial.domain.token import Token
 from omnisocial.domain.window import TimeWindow
 
-API_VERSION = "v1.0"
-
 FOLLOWERS = "followers_count"
 WINDOWED = ("views", "likes", "replies", "reposts", "quotes")
 
@@ -54,7 +52,7 @@ class ThreadsInsightsReader(InsightsReader):
     @property
     @override
     def api_version(self) -> str:
-        return API_VERSION
+        return self._client.config.api_version
 
     @override
     async def read(

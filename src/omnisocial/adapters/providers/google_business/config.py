@@ -22,11 +22,15 @@ AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"  # noqa: S105  # es una URL
 REVOKE_URL = "https://oauth2.googleapis.com/revoke"
 USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo"
-ACCOUNTS_BASE = "https://mybusinessaccountmanagement.googleapis.com/v1"
-INFORMATION_BASE = "https://mybusinessbusinessinformation.googleapis.com/v1"
-POSTS_BASE = "https://mybusiness.googleapis.com/v4"
-"""Las novedades y las reseñas siguen en la versión 4."""
-PERFORMANCE_BASE = "https://businessprofileperformance.googleapis.com/v1"
+API_VERSION = "v1"
+"""La versión de las APIs de Business Profile contra la que está escrito y probado el adaptador."""
+POSTS_VERSION = "v4"
+"""Las novedades y las reseñas siguen en la API vieja, que va por la versión 4."""
+
+ACCOUNTS_BASE = f"https://mybusinessaccountmanagement.googleapis.com/{API_VERSION}"
+INFORMATION_BASE = f"https://mybusinessbusinessinformation.googleapis.com/{API_VERSION}"
+POSTS_BASE = f"https://mybusiness.googleapis.com/{POSTS_VERSION}"
+PERFORMANCE_BASE = f"https://businessprofileperformance.googleapis.com/{API_VERSION}"
 
 ACTIONS = frozenset({"BOOK", "ORDER", "SHOP", "LEARN_MORE", "SIGN_UP", "CALL"})
 TOPICS = frozenset({"STANDARD", "EVENT", "OFFER"})

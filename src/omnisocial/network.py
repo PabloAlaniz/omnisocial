@@ -77,12 +77,13 @@ from omnisocial.domain.publishing import (
     PublishOptions,
     TextCount,
 )
-from omnisocial.domain.spec import ErrorTable, NetworkSpec, OAuthSpec, Pace
+from omnisocial.domain.spec import ApiPin, ErrorTable, NetworkSpec, OAuthSpec, Pace
 from omnisocial.domain.token import Token, TokenKind
 
 __all__ = [
     "ENTRY_POINT_GROUP",
     "MAX_PAGES",
+    "ApiPin",
     "Asset",
     "AssetDirectory",
     "Attachment",

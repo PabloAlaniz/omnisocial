@@ -27,7 +27,11 @@ PUBLISH_PERMISSIONS = VIEW_CHANNEL | SEND_MESSAGES | EMBED_LINKS | ATTACH_FILES
 """Lo que el bot necesita para publicar: ver el canal, escribir, mostrar links y adjuntar archivos."""
 
 AUTHORIZE_URL = "https://discord.com/oauth2/authorize"
-API_BASE = "https://discord.com/api/v10"
+API_VERSION = "v10"
+"""La versión de la API contra la que está escrito y probado el adaptador. De acá salen las URLs y el
+`ApiPin` de `spec.py`: subirla es cambiar esta línea (ver `docs/versiones-de-api.md`)."""
+
+API_BASE = f"https://discord.com/api/{API_VERSION}"
 SITE = "https://discord.com"
 
 MAX_THREAD_NAME = 100

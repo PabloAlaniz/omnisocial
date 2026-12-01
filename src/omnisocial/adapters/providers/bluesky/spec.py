@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from omnisocial.adapters.providers.bluesky.config import BLUESKY, BLUESKY_ACCOUNT, BlueskyOptions
+from omnisocial.adapters.providers.bluesky.config import API_VERSION, BLUESKY, BLUESKY_ACCOUNT, BlueskyOptions
 from omnisocial.domain.errors import ErrorKind
 from omnisocial.domain.provider import Capability
 from omnisocial.domain.publishing import PublishLimits
@@ -65,7 +65,7 @@ SPEC = NetworkSpec(
     errors=ERRORS,
     docs="docs/bluesky.md",
     api=ApiPin(
-        "lexicons de app.bsky y com.atproto",
+        API_VERSION,
         reviewed=date(2026, 11, 24),
         changelog="https://docs.bsky.app/blog",
     ),

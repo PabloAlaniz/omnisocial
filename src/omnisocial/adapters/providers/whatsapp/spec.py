@@ -4,7 +4,13 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from omnisocial.adapters.providers.whatsapp.config import WHATSAPP, WHATSAPP_NUMBER
+from omnisocial.adapters.providers.whatsapp.config import (
+    API_VERSION,
+    WHATSAPP,
+    WHATSAPP_NUMBER,
+    authorize_url,
+    token_url,
+)
 from omnisocial.domain.errors import ErrorKind
 from omnisocial.domain.lookup import LookupSpec
 from omnisocial.domain.messaging import MessagingLimits, ReplyWindow
@@ -68,12 +74,10 @@ SPEC = NetworkSpec(
     capabilities=frozenset({Capability.LOGIN, Capability.ASSETS, Capability.MESSAGING, Capability.WEBHOOKS}),
     assets={WHATSAPP_NUMBER: NUMBER_CAPABILITIES},
     errors=ERRORS,
-    oauth=oauth_spec(
-        "https://www.facebook.com/v26.0/dialog/oauth", "https://graph.facebook.com/v26.0/oauth/access_token"
-    ),
+    oauth=oauth_spec(authorize_url(), token_url()),
     docs="docs/whatsapp.md",
     api=ApiPin(
-        "v26.0",
+        API_VERSION,
         reviewed=date(2026, 11, 24),
         changelog="https://developers.facebook.com/docs/graph-api/changelog",
     ),

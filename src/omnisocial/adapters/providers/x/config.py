@@ -24,8 +24,12 @@ PUBLISH_SCOPES: tuple[str, ...] = ("tweet.write", "media.write")
 MODERATE_SCOPES: tuple[str, ...] = ("tweet.moderate.write", "like.write")
 """Ocultar respuestas y dar like."""
 
+API_VERSION = "2"
+"""La versión de la API contra la que está escrito y probado el adaptador. De acá salen las URLs y el
+`ApiPin` de `spec.py`: subirla es cambiar esta línea (ver `docs/versiones-de-api.md`)."""
+
 AUTHORIZE_URL = "https://x.com/i/oauth2/authorize"
-API_BASE = "https://api.x.com/2"
+API_BASE = f"https://api.x.com/{API_VERSION}"
 
 MEDIA_SEGMENT_BYTES = 3 * 1024 * 1024
 """Cada parte de un medio va en JSON, en Base64: 3 MB de archivo son 4 MB de pedido, el tope."""

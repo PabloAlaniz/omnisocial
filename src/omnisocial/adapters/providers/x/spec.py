@@ -4,7 +4,14 @@ from __future__ import annotations
 
 from datetime import date
 
-from omnisocial.adapters.providers.x.config import API_BASE, AUTHORIZE_URL, X_ACCOUNT, X, XOptions
+from omnisocial.adapters.providers.x.config import (
+    API_BASE,
+    API_VERSION,
+    AUTHORIZE_URL,
+    X_ACCOUNT,
+    X,
+    XOptions,
+)
 from omnisocial.domain.errors import ErrorKind
 from omnisocial.domain.provider import Capability
 from omnisocial.domain.publishing import PublishLimits, TextCount
@@ -84,6 +91,6 @@ SPEC = NetworkSpec(
     errors=ERRORS,
     oauth=oauth_spec(),
     docs="docs/x.md",
-    api=ApiPin("v2", reviewed=date(2026, 11, 24), changelog="https://docs.x.com/changelog"),
+    api=ApiPin(f"v{API_VERSION}", reviewed=date(2026, 11, 24), changelog="https://docs.x.com/changelog"),
     publishing={X_ACCOUNT: ACCOUNT_LIMITS},
 )

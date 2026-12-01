@@ -110,11 +110,9 @@ uv run python scripts/versiones.py
 ```
 
 Cada red declara en su descripción la versión contra la que está escrita y cuándo se la comparó por
-última vez con la documentación (`ApiPin`). Una tarea semanal abre un issue cuando una versión está por
-retirarse (120 días antes) o cuando pasaron seis meses sin que nadie la mire.
-
-En Meta, Instagram y LinkedIn la versión la elige quien configura: esas redes retiran versiones seguido
-y conviene fijarla y subirla a conciencia.
+última vez con la documentación (`ApiPin`), y su configuración usa esa versión si no se pide otra. Una
+tarea semanal abre un issue cuando una versión está por retirarse (120 días antes) o cuando pasaron seis
+meses sin que nadie la mire. Cómo se sube: [Versiones de las APIs](versiones-de-api.md).
 
 ## Qué tan probada está cada red
 

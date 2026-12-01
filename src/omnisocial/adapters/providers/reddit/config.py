@@ -21,6 +21,10 @@ PUBLISH_SCOPES: tuple[str, ...] = ("submit", "edit", "flair")
 MODERATE_SCOPES: tuple[str, ...] = ("modposts",)
 """Quitar y aprobar comentarios, en las comunidades que la cuenta modera."""
 
+API_VERSION = "sin número"
+"""Reddit no versiona su API: los cambios se anuncian en r/redditdev. Los `api/v1` de los caminos son parte
+del nombre del endpoint. Ver `docs/versiones-de-api.md`."""
+
 AUTHORIZE_URL = "https://www.reddit.com/api/v1/authorize"
 TOKEN_URL = "https://www.reddit.com/api/v1/access_token"  # noqa: S105  # es una URL
 REVOKE_URL = "https://www.reddit.com/api/v1/revoke_token"

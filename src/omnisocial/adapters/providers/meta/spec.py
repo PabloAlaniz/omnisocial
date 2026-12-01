@@ -2,11 +2,19 @@
 
 from __future__ import annotations
 
-from omnisocial.adapters.providers.meta.config import FACEBOOK_PAGE, INSTAGRAM, INSTAGRAM_ACCOUNT, META
+from datetime import date
+
+from omnisocial.adapters.providers.meta.config import (
+    API_VERSION,
+    FACEBOOK_PAGE,
+    INSTAGRAM,
+    INSTAGRAM_ACCOUNT,
+    META,
+)
 from omnisocial.domain.errors import ErrorKind
 from omnisocial.domain.provider import Capability
 from omnisocial.domain.publishing import PublishLimits
-from omnisocial.domain.spec import ErrorTable, NetworkSpec
+from omnisocial.domain.spec import ApiPin, ErrorTable, NetworkSpec
 
 PAGE_CAPABILITIES = frozenset(
     {
@@ -74,6 +82,14 @@ def _codes() -> dict[str, ErrorKind]:
 
 ERRORS = ErrorTable(codes=_codes())
 
+API = ApiPin(
+    API_VERSION,
+    reviewed=date(2026, 12, 1),
+    changelog="https://developers.facebook.com/docs/graph-api/changelog/versions/",
+)
+"""Meta retira cada versión unos dos años después de sacar la siguiente: la fecha aparece en el changelog
+recién cuando sale la que la reemplaza."""
+
 # Instagram con login propio: la misma cuenta profesional, sin pasar por una página de Facebook. No tiene
 # mensajes ni webhooks integrados todavía, y la API no deja ver perfiles ajenos con este login.
 INSTAGRAM_LOGIN_CAPABILITIES = frozenset(
@@ -86,6 +102,7 @@ INSTAGRAM_SPEC = NetworkSpec(
     assets={INSTAGRAM_ACCOUNT: INSTAGRAM_LOGIN_CAPABILITIES},
     errors=ERRORS,
     docs="docs/instagram.md",
+    api=API,
     publishing={INSTAGRAM_ACCOUNT: INSTAGRAM_LIMITS},
 )
 
@@ -100,5 +117,6 @@ SPEC = NetworkSpec(
     assets={FACEBOOK_PAGE: PAGE_CAPABILITIES, INSTAGRAM_ACCOUNT: INSTAGRAM_CAPABILITIES},
     errors=ERRORS,
     docs="docs/meta.md",
+    api=API,
     publishing={FACEBOOK_PAGE: PAGE_LIMITS, INSTAGRAM_ACCOUNT: INSTAGRAM_LIMITS},
 )

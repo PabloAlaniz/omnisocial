@@ -16,7 +16,10 @@ TOKEN_URL = "https://login.mailchimp.com/oauth2/token"  # noqa: S105  # es una U
 METADATA_URL = "https://login.mailchimp.com/oauth2/metadata"
 """Dice en qué centro de datos está la cuenta de un token de OAuth."""
 
-API_BASE = "https://{dc}.api.mailchimp.com/3.0"
+API_VERSION = "3.0"
+"""La versión de la API contra la que está escrito y probado el adaptador. De acá salen las URLs y el
+`ApiPin` de `spec.py`: subirla es cambiar esta línea (ver `docs/versiones-de-api.md`)."""
+API_BASE = f"https://{{dc}}.api.mailchimp.com/{API_VERSION}"
 """Cada cuenta vive en un centro de datos (`us21`), que va en el nombre del servidor."""
 
 LOGIN_SCOPES: tuple[str, ...] = ()

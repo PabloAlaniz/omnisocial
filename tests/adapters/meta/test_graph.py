@@ -36,7 +36,7 @@ def test_la_configuracion_valida_lo_basico() -> None:
         MetaConfig(app_id="a", app_secret="", api_version="v24.0")
     with pytest.raises(ValueError, match="los dos o ninguno"):
         MetaConfig(app_secret="s", api_version="v24.0")
-    with pytest.raises(ValueError, match=r"v24\.0"):
+    with pytest.raises(ValueError, match=r"la forma 'v\d+\.0'"):
         MetaConfig(app_id="a", app_secret="s", api_version="24")
     assert "secreto" not in repr(config())
     assert config().app_access_token == "app|secreto"

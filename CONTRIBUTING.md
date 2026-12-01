@@ -44,6 +44,9 @@ Si la red necesita una biblioteca pesada o tiene su propio ritmo de versiones, p
 aparte y registrarse por entry point. El contrato y el transporte falso viajan en `omnisocial.testing` para
 eso.
 
+La versión de la API de cada red se escribe una sola vez, en `API_VERSION` de su `config.py`. Cómo se
+sube: [Versiones de las APIs](docs/versiones-de-api.md).
+
 ## Corregir un error en una red
 
 Lo más útil es la respuesta de la API que lo provoca. Sumala como caso de prueba (sin tokens ni datos

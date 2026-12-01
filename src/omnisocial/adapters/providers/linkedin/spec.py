@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 from omnisocial.adapters.providers.linkedin.config import (
+    API_VERSION,
     AUTHORIZE_URL,
     LINKEDIN,
     LINKEDIN_MEMBER,
@@ -13,7 +16,7 @@ from omnisocial.adapters.providers.linkedin.config import (
 from omnisocial.domain.errors import ErrorKind
 from omnisocial.domain.provider import Capability
 from omnisocial.domain.publishing import PublishLimits
-from omnisocial.domain.spec import ErrorTable, NetworkSpec, OAuthSpec
+from omnisocial.domain.spec import ApiPin, ErrorTable, NetworkSpec, OAuthSpec
 
 # Leer las publicaciones de un perfil pide un permiso restringido (`r_member_social`): un perfil solo publica.
 MEMBER_CAPABILITIES = frozenset({Capability.PUBLISHING})
@@ -80,5 +83,10 @@ SPEC = NetworkSpec(
     errors=ERRORS,
     oauth=oauth_spec(),
     docs="docs/linkedin.md",
+    api=ApiPin(
+        API_VERSION,
+        reviewed=date(2026, 11, 24),
+        changelog="https://learn.microsoft.com/linkedin/marketing/versioning",
+    ),
     publishing={LINKEDIN_MEMBER: MEMBER_LIMITS, LINKEDIN_ORGANIZATION: ORGANIZATION_LIMITS},
 )

@@ -17,9 +17,13 @@ CONNECT_SCOPES: tuple[str, ...] = ("user_accounts:read", "boards:read", "pins:re
 PUBLISH_SCOPES: tuple[str, ...] = ("boards:write", "pins:write")
 """Crear y borrar pines. Pinterest pide los cuatro permisos de tableros y pines para escribir."""
 
+API_VERSION = "v5"
+"""La versión de la API contra la que está escrito y probado el adaptador. De acá salen las URLs y el
+`ApiPin` de `spec.py`: subirla es cambiar esta línea (ver `docs/versiones-de-api.md`)."""
+
 AUTHORIZE_URL = "https://www.pinterest.com/oauth/"
-API_BASE = "https://api.pinterest.com/v5"
-SANDBOX_BASE = "https://api-sandbox.pinterest.com/v5"
+API_BASE = f"https://api.pinterest.com/{API_VERSION}"
+SANDBOX_BASE = f"https://api-sandbox.pinterest.com/{API_VERSION}"
 """Donde se prueba sin tocar la cuenta. Usa su propio token."""
 
 

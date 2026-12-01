@@ -13,6 +13,11 @@ INSTAGRAM = ProviderId("instagram")
 """Instagram con login propio, sin página de Facebook. Es otra red para la librería: otra app, otros
 tokens y otro servidor. Ver `instagram_login.py`."""
 
+API_VERSION = "v26.0"
+"""La versión de la Graph API contra la que están escritos y probados los adaptadores de Meta y de Instagram.
+Es la que se usa si la configuración no pide otra. Subirla es una decisión, con su revisión: ver
+`docs/versiones-de-api.md`."""
+
 FACEBOOK_PAGE = "facebook_page"
 INSTAGRAM_ACCOUNT = "instagram_account"
 
@@ -52,8 +57,9 @@ class MetaConfig:
     sistema, por ejemplo), sin OAuth, sin webhooks y sin `appsecret_proof`.
     """
 
-    api_version: str
-    """Por ejemplo `v24.0`. Se fija a propósito: Meta cambia métricas y campos entre versiones."""
+    api_version: str = API_VERSION
+    """La que trae la librería (`API_VERSION`), salvo que se pida otra a propósito, como `v25.0`. Meta
+    cambia métricas y campos entre versiones: con otra, el catálogo y los adaptadores no están probados."""
     app_id: str | None = None
     app_secret: str | None = field(default=None, repr=False)
     graph_url: str = "https://graph.facebook.com"
@@ -76,7 +82,7 @@ class MetaConfig:
         if bool(self.app_id) != bool(self.app_secret):
             raise ValueError("app_id y app_secret de Meta van juntos: los dos o ninguno.")
         if not self.api_version.startswith("v"):
-            raise ValueError("La versión de la Graph API va con la forma 'v24.0'.")
+            raise ValueError(f"La versión de la Graph API va con la forma '{API_VERSION}'.")
 
     @property
     def base(self) -> str:

@@ -14,6 +14,11 @@ from omnisocial.domain.publishing import PublishOptions
 MASTODON = ProviderId("mastodon")
 PIXELFED = ProviderId("pixelfed")
 
+API_VERSION = "v1 y v2"
+"""Las versiones de la API de Mastodon contra las que está escrito el adaptador. Mastodon versiona cada
+endpoint por separado (`api/v1/statuses`, `api/v2/media`): la versión va en cada camino, no en una URL base.
+Ver `docs/versiones-de-api.md`."""
+
 MASTODON_ACCOUNT = "mastodon_account"
 PIXELFED_ACCOUNT = "pixelfed_account"
 

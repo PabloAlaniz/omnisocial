@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from omnisocial.adapters.providers.$id.config import API_BASE, AUTHORIZE_URL, $const
-from omnisocial.network import Capability, ErrorKind, ErrorTable, NetworkSpec, OAuthSpec
+from datetime import date
+
+from omnisocial.adapters.providers.$id.config import API_BASE, API_VERSION, AUTHORIZE_URL, $const
+from omnisocial.network import ApiPin, Capability, ErrorKind, ErrorTable, NetworkSpec, OAuthSpec
 
 # PENDIENTE: los códigos reales de la red. Solo es TOKEN_DEAD lo que la red documenta como "este token ya
 # no sirve": un 401 o un 403 cualquiera no alcanza, porque invalida una conexión sana.
@@ -29,4 +31,8 @@ SPEC = NetworkSpec(
     errors=ERRORS,
     oauth=oauth_spec(),
     docs="docs/$id.md",
+    # PENDIENTE: dónde anuncia la red sus versiones y sus retiros (`changelog`), y la fecha de retiro
+    # (`sunset`) si ya la anunció. `reviewed` es la última vez que se comparó el adaptador con la
+    # documentación de esa versión.
+    api=ApiPin(API_VERSION, reviewed=date.fromisoformat("$hoy")),
 )

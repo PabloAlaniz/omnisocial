@@ -51,7 +51,6 @@ instagram = instagram_provider(
     InstagramConfig(
         client_id=os.environ["INSTAGRAM_APP_ID"],
         client_secret=os.environ["INSTAGRAM_APP_SECRET"],
-        api_version="v26.0",
         connect_scopes=CONNECT_SCOPES + PUBLISH_SCOPES,
     ),
     RetryingTransport(HttpxTransport()),

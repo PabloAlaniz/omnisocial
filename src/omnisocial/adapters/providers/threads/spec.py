@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from omnisocial.adapters.providers.threads.config import THREADS, THREADS_ACCOUNT, ThreadsOptions
+from omnisocial.adapters.providers.threads.config import API_VERSION, THREADS, THREADS_ACCOUNT, ThreadsOptions
 from omnisocial.domain.errors import ErrorKind
 from omnisocial.domain.provider import Capability
 from omnisocial.domain.publishing import PublishLimits, TextCount
@@ -63,7 +63,7 @@ SPEC = NetworkSpec(
     errors=ERRORS,
     docs="docs/threads.md",
     api=ApiPin(
-        "v1.0",
+        API_VERSION,
         reviewed=date(2026, 11, 24),
         changelog="https://developers.facebook.com/docs/threads/changelog",
     ),

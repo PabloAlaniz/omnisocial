@@ -12,6 +12,10 @@ TELEGRAM = ProviderId("telegram")
 TELEGRAM_BOT = "telegram_bot"
 """Un bot. Publica en los canales y grupos donde lo sumaron, y conversa con quien le escribió."""
 
+API_VERSION = "Bot API 10.5"
+"""La versión de la Bot API contra la que está escrito y probado el adaptador. No va en las URLs: Telegram
+suma métodos y campos sin cambiarlas. Ver `docs/versiones-de-api.md`."""
+
 API_BASE = "https://api.telegram.org"
 
 

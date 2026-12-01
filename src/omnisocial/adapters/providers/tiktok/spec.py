@@ -6,6 +6,7 @@ from datetime import date
 
 from omnisocial.adapters.providers.tiktok.config import (
     API_BASE,
+    API_VERSION,
     AUTHORIZE_URL,
     TIKTOK,
     TIKTOK_ACCOUNT,
@@ -83,6 +84,8 @@ SPEC = NetworkSpec(
     errors=ERRORS,
     oauth=oauth_spec(),
     docs="docs/tiktok.md",
-    api=ApiPin("v2", reviewed=date(2026, 11, 24), changelog="https://developers.tiktok.com/doc/changelog"),
+    api=ApiPin(
+        API_VERSION, reviewed=date(2026, 11, 24), changelog="https://developers.tiktok.com/doc/changelog"
+    ),
     publishing={TIKTOK_ACCOUNT: ACCOUNT_LIMITS},
 )
