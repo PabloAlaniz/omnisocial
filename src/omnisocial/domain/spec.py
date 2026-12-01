@@ -95,6 +95,10 @@ class OAuthSpec:
     secreto en el cuerpo."""
     revoke_with_credentials: bool = True
     """Si la revocación lleva las credenciales de la app, además del token."""
+    revoke_refresh: bool = True
+    """Si la revocación manda el token de renovación cuando lo hay (RFC 7009). Revocarlo corta también los
+    de acceso del mismo permiso; revocar solo el de acceso puede dejarlo vivo. Una red que solo acepta el de
+    acceso lo apaga."""
     refresh_rotates: bool = False
     """Cada renovación devuelve un token de renovación nuevo y el anterior deja de servir."""
 

@@ -115,8 +115,22 @@ class StandardOAuth(OAuthClient):
 
     @override
     async def revoke(self, token: Token) -> None:
-        if self._spec.revoke_url is not None:
-            await self._post(self._spec.revoke_url, {"token": token.access_token}, revoking=True)
+        """Revoca el permiso en la red (RFC 7009), con un solo pedido.
+
+        Va el token de renovación si lo hay: el RFC pide que revocarlo corte también los de acceso del mismo
+        permiso, y el de acceso dura poco. Al revés no: revocar solo el de acceso puede dejar vivo el de
+        renovación, que sigue sacando tokens nuevos. No se revocan los dos porque algunas redes (Google)
+        responden con un error al revocar un token que ya no vale.
+        """
+        if self._spec.revoke_url is None:
+            return
+        refresh = token.refresh_token if self._spec.revoke_refresh else None
+        form = (
+            {"token": refresh, "token_type_hint": "refresh_token"}
+            if refresh is not None
+            else {"token": token.access_token, "token_type_hint": "access_token"}
+        )
+        await self._post(self._spec.revoke_url, form, revoking=True)
 
     def _token(self, body: Mapping[str, object], *, previous: Token | None = None) -> Token:
         access = as_str(body.get("access_token"))

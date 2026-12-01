@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Protocol
 
-from omnisocial.adapters.http.payload import from_epoch, parse_iso
+from omnisocial.adapters.http.payload import from_epoch, http_date, parse_iso
 from omnisocial.domain.errors import OmnisocialError
 
 Params = Mapping[str, str | int]
@@ -76,9 +76,21 @@ class HttpResponse:
         moment = from_epoch(int(value)) if value is not None and value.isdecimal() else parse_iso(value)
         return max(0.0, (moment - now).total_seconds()) if moment is not None else None
 
-    def retry_after(self) -> float | None:
-        """Los segundos de la cabecera `Retry-After`, si la red la mandó como número."""
-        return self.header_seconds("retry-after")
+    def retry_after(self, *, now: datetime | None = None) -> float | None:
+        """Los segundos de la cabecera `Retry-After` (RFC 9110 §10.2.3): un número de segundos o una fecha.
+
+        Una fecha se cuenta desde la cabecera `Date` de la misma respuesta, que es el reloj de la red: así
+        no importa si el nuestro anda corrido. Si la red no la mandó, desde `now`; sin ninguna de las dos no
+        se sabe cuánto falta. Una fecha pasada da cero.
+        """
+        seconds = self.header_seconds("retry-after")
+        if seconds is not None:
+            return seconds
+        moment = http_date(self.header("retry-after"))
+        reference = http_date(self.header("date")) or now
+        if moment is None or reference is None:
+            return None
+        return max(0.0, (moment - reference).total_seconds())
 
 
 class HttpTransport(Protocol):

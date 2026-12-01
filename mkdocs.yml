@@ -98,6 +98,7 @@ nav:
       - "0014. Operar en producción": adr/0014-operar-en-produccion.md
       - "0015. Números y detalle de una publicación": adr/0015-numeros-y-detalle-de-una-publicacion.md
       - "0016. Historia de métricas": adr/0016-historia-de-metricas.md
+      - "0017. Estándares que seguimos": adr/0017-estandares-que-seguimos.md
       - Plantilla: adr/plantilla.md
   - Contribuir:
       - Sumar una red: nueva-red.md

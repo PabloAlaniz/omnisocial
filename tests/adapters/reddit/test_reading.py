@@ -130,7 +130,11 @@ async def test_el_login_pide_un_token_que_se_renueva_y_todo_lleva_el_user_agent(
     assert exchange.headers is not None
     assert exchange.headers["Authorization"].startswith("Basic ")
     assert revoke.headers is not None
-    assert (revoke.form, revoke.headers["Authorization"][:6]) == ({"token": "a2"}, "Basic ")
+    # Se revoca el de renovación (RFC 7009): Reddit corta con él todos los de acceso.
+    assert (revoke.form, revoke.headers["Authorization"][:6]) == (
+        {"token": "r1", "token_type_hint": "refresh_token"},
+        "Basic ",
+    )
     assert me_call.headers is not None
     assert (me_call.headers["Authorization"], me_call.params) == ("bearer a1", {"raw_json": 1})
     with pytest.raises(ProviderError, match="nombre de la cuenta"):

@@ -138,6 +138,11 @@ async def test_una_espera_no_acorta_otra_mayor() -> None:
         # Una fecha no son segundos a esperar.
         ({"x-ratelimit-reset": "1795000000"}, None),
         ({"Retry-After": "Wed, 21 Oct 2026 07:28:00 GMT", "x-ratelimit-reset": "30"}, 30.0),
+        # Una fecha en `Retry-After` se cuenta desde la `Date` de la respuesta (RFC 9110).
+        ({"Retry-After": "Wed, 21 Oct 2026 07:28:00 GMT", "Date": "Wed, 21 Oct 2026 07:27:00 GMT"}, 60.0),
+        # Una fecha a más de un día no es una espera razonable.
+        ({"Retry-After": "Fri, 23 Oct 2026 07:28:00 GMT", "Date": "Wed, 21 Oct 2026 07:27:00 GMT"}, None),
+        ({"Retry-After": "-3", "x-ratelimit-reset": "30"}, 0.0),
         ({}, None),
     ],
 )

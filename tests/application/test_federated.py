@@ -186,6 +186,28 @@ async def test_la_persona_elige_el_servidor_y_el_token_lo_recuerda(world: World)
     assert world.fedi.revoked == ["fedi-abc@mastodon.social"]
 
 
+async def test_una_respuesta_de_otro_servidor_no_se_canjea(world: World) -> None:
+    """RFC 9207: un servidor malicioso desvía a la persona a otro y espera recibir el código."""
+    started = await world.social.start_authorization.execute(
+        "fedi", purpose=Purpose.CONNECT, owner="c", server="malicioso.social"
+    )
+    assert isinstance(started, AuthorizationStarted)
+    refused = await world.social.complete_authorization.execute(
+        state=started.state, code="abc", iss="https://mastodon.social"
+    )
+    assert refused == Refused(Refusal.ISSUER_MISMATCH, detail="https://mastodon.social")
+    assert world.fedi.seen == [("authorize", "malicioso.social")]
+    # El mismo servidor que el pedido: se canjea.
+    again = await world.social.start_authorization.execute(
+        "fedi", purpose=Purpose.CONNECT, owner="c", server="mastodon.social"
+    )
+    assert isinstance(again, AuthorizationStarted)
+    connected = await world.social.complete_authorization.execute(
+        state=again.state, code="abc", iss="https://mastodon.social/"
+    )
+    assert isinstance(connected, Connected)
+
+
 async def test_login_en_una_red_federada(world: World) -> None:
     started = await world.social.start_authorization.execute(
         "fedi", purpose=Purpose.LOGIN, server="mastodon.social"

@@ -44,8 +44,10 @@ La persona autoriza en la red, y la red vuelve al callback (`redirect_uri_for`).
   `provider_denied` si la persona canceló.
 
 Sin Starlette, el callback se completa a mano con
-`social.complete_authorization.execute(state=..., code=..., error=...)`, que devuelve `Connected` o
-`Refused`.
+`social.complete_authorization.execute(state=..., code=..., error=..., iss=...)`, que devuelve `Connected`
+o `Refused`. `iss` es el parámetro del mismo nombre del callback, si vino
+([RFC 9207](https://www.rfc-editor.org/rfc/rfc9207)): en una red federada, una respuesta de otro servidor que
+el elegido se rechaza con `ISSUER_MISMATCH`.
 
 Volver a conectar una cuenta que ya estaba conectada conserva el id de la conexión y los de sus activos.
 
@@ -148,4 +150,6 @@ await social.disconnect.execute(connection_id)
 ```
 
 Revoca el token en la red cuando la red lo permite (`revoke_remote=False` para no hacerlo) y marca la
-conexión como desconectada.
+conexión como desconectada. Con el OAuth estándar se revoca el token de renovación, si lo hay
+([RFC 7009](https://www.rfc-editor.org/rfc/rfc7009)): así se corta el permiso entero y no solo el token de
+acceso del momento.

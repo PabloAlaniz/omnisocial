@@ -1,4 +1,7 @@
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+
+import pytest
 
 from omnisocial.domain.authorization import AuthorizationRequest, Purpose, pkce_challenge
 from omnisocial.domain.provider import ProviderId
@@ -32,3 +35,24 @@ def test_el_pedido_vence_y_calcula_su_challenge() -> None:
     assert not request.is_expired(NOW)
     assert request.is_expired(NOW + timedelta(minutes=10))
     assert "'v'" not in repr(request)
+
+
+@pytest.mark.parametrize(
+    ("iss", "accepted"),
+    [
+        (None, True),
+        ("https://mastodon.social", True),
+        ("https://Mastodon.Social/", True),
+        # El ataque de mezcla: la persona autorizó en otro servidor.
+        ("https://hachyderm.io", False),
+        ("http://mastodon.social", False),
+        ("mastodon.social", False),
+    ],
+)
+def test_en_una_red_federada_la_respuesta_viene_del_servidor_elegido(iss: str | None, accepted: bool) -> None:
+    request = replace(_request(None), server="mastodon.social")
+    assert request.accepts_issuer(iss) is accepted
+
+
+def test_en_una_red_fija_no_hay_servidor_con_quien_comparar() -> None:
+    assert _request(None).accepts_issuer("https://otro.ejemplo")

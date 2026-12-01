@@ -250,9 +250,10 @@ class CompleteAuthorization:
         self._store = store
 
     async def execute(
-        self, *, state: str, code: str | None, error: str | None = None
+        self, *, state: str, code: str | None, error: str | None = None, iss: str | None = None
     ) -> LoggedIn | Connected | Refused:
-        checked = self._check(await self._states.take(state), code=code, error=error)
+        """`iss` es el parámetro del mismo nombre que algunas redes agregan al callback (RFC 9207)."""
+        checked = self._check(await self._states.take(state), code=code, error=error, iss=iss)
         if isinstance(checked, Refused):
             return checked
         request, valid_code = checked
@@ -286,13 +287,15 @@ class CompleteAuthorization:
         )
 
     def _check(
-        self, request: AuthorizationRequest | None, *, code: str | None, error: str | None
+        self, request: AuthorizationRequest | None, *, code: str | None, error: str | None, iss: str | None
     ) -> tuple[AuthorizationRequest, str] | Refused:
-        """El pedido existe, no venció y la persona autorizó."""
+        """El pedido existe, no venció, la respuesta vino del servidor del pedido y la persona autorizó."""
         if request is None:
             return Refused(Refusal.UNKNOWN_STATE)
         if request.is_expired(self._clock.now()):
             return Refused(Refusal.EXPIRED_STATE, return_url=request.return_url)
+        if not request.accepts_issuer(iss):
+            return Refused(Refusal.ISSUER_MISMATCH, detail=iss, return_url=request.return_url)
         if error is not None or not code:
             return Refused(Refusal.PROVIDER_DENIED, detail=error, return_url=request.return_url)
         return request, code
