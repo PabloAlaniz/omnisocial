@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/PabloAlaniz/omnisocial/compare/v0.5.0...v0.6.0) (2026-12-01)
+
+
+### Features
+
+* seguir los RFC 9110, 7009 y 9207 en reintentos, revocación y callback ([#30](https://github.com/PabloAlaniz/omnisocial/issues/30)) ([7ab1fa1](https://github.com/PabloAlaniz/omnisocial/commit/7ab1fa19beaeb7006286bd97483c24db139cdf87))
+
 ## [0.5.0](https://github.com/PabloAlaniz/omnisocial/compare/v0.4.0...v0.5.0) (2026-12-01)
 
 
