@@ -22,6 +22,7 @@ cambia. Se escribe uno nuevo y el anterior pasa a decir "Actualizada por" o "Ree
 | [0014](0014-operar-en-produccion.md) | Operar en producción | Aceptada | 2026-11-24 |
 | [0015](0015-numeros-y-detalle-de-una-publicacion.md) | Números y detalle de una publicación | Aceptada | 2026-11-30 |
 | [0016](0016-historia-de-metricas.md) | Historia de métricas | Aceptada | 2026-12-01 |
+| [0017](0017-estandares-que-seguimos.md) | Estándares que seguimos | Aceptada | 2026-12-01 |
 
 ## Sumar un ADR
 
