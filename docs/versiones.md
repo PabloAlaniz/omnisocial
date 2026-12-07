@@ -24,7 +24,7 @@ La versión se escribe en un solo lugar (`.release-please-manifest.json`) y la h
   con todos sus extras, con las versiones exactas con que se probó. Va adjunta a la versión en GitHub.
 
 Además, [`scorecard.yml`](https://github.com/PabloAlaniz/omnisocial/blob/main/.github/workflows/scorecard.yml) publica cada semana la puntuación de
-prácticas de seguridad del repositorio, y Dependabot propone las actualizaciones de dependencias y de
+prácticas de seguridad del repositorio, y Renovate propone las actualizaciones de dependencias y de
 acciones. Las acciones van fijadas por commit.
 
 En cada pull request corren además dos revisiones de seguridad:
