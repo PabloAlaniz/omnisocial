@@ -34,6 +34,8 @@ class Post:
     metrics: Mapping[str, float] = field(default_factory=dict)
     """Los demás contadores que la red informa de la publicación, con su nombre en la red (`emails_sent`,
     `unique_opens`). Lo que no figura, la red no lo informó."""
+    kind: str | None = None
+    """Qué clase de publicación es, cuando la red las distingue: en X, `post`, `reply` o `quote`."""
     raw: Mapping[str, object] = field(default_factory=dict, repr=False)
 
 
