@@ -47,6 +47,8 @@ class XConfig:
     post_fields_param: str = "tweet.fields"
     """El nombre del parámetro con los campos de un post. La documentación de X usa `tweet.fields` en las
     guías y `post.fields` en la especificación: si la API deja de aceptar uno, se cambia acá."""
+    include_replies: bool = False
+    """Si los posts de la cuenta traen también sus respuestas a otros. Cada post leído se cobra."""
     max_post_length: int = 280
     """Con X Premium la cuenta puede publicar textos más largos."""
     media_segment_bytes: int = MEDIA_SEGMENT_BYTES

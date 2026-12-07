@@ -212,7 +212,9 @@ async def test_los_posts_propios_sin_reposts_ni_respuestas(transport: FakeTransp
     assert transport.calls[0].params == {
         "max_results": 100,
         "exclude": "retweets,replies",
-        "tweet.fields": "created_at,public_metrics,conversation_id,attachments",
+        "tweet.fields": "created_at,public_metrics,conversation_id,attachments,referenced_tweets",
+        "expansions": "attachments.media_keys",
+        "media.fields": "type,url,preview_image_url",
         "start_time": "2026-11-15T00:00:00Z",
         "end_time": "2026-11-21T00:00:00Z",
     }
@@ -231,6 +233,55 @@ async def test_los_posts_propios_sin_reposts_ni_respuestas(transport: FakeTransp
     ) == (10, 2, 4, 900)
     # Los reposts vienen con un nombre o con el otro.
     assert (second_post.share_count, second_post.media_type, first_post.media_type) == (1, "media", "text")
+    # Sin `includes` no se sabe qué medio es ni hay imagen; un post que no cita ni responde es un post.
+    assert (second_post.media_url, first_post.kind, first_post.metrics) == (None, "post", {})
+
+
+async def test_respuestas_citas_medios_y_contadores_propios(transport: FakeTransport) -> None:
+    client = XClient(config(include_replies=True), transport, FakeClock())
+    page = {
+        "data": [
+            {
+                **_post("9", quote_count=3, bookmark_count=5),
+                "attachments": {"media_keys": ["m-foto", "m-otra"]},
+                "referenced_tweets": [{"type": "quoted", "id": "1"}],
+            },
+            {
+                **_post("8"),
+                "attachments": {"media_keys": ["m-video"]},
+                "referenced_tweets": [{"type": "quoted", "id": "1"}, {"type": "replied_to", "id": "2"}],
+            },
+            {**_post("7"), "attachments": {"media_keys": ["m-perdido"]}},
+        ],
+        "includes": {
+            "media": [
+                {"media_key": "m-foto", "type": "photo", "url": "https://pbs.twimg.com/foto.jpg"},
+                {"media_key": "m-video", "type": "video", "preview_image_url": "https://pbs.twimg.com/v.jpg"},
+                {"type": "photo", "url": "https://pbs.twimg.com/sin-clave.jpg"},
+            ]
+        },
+    }
+    transport.on("GET", "users/2244994945/tweets", page)
+    quote, reply, orphan = await XContentReader(client).list_posts(
+        ACCOUNT, TOKEN, window=TimeWindow(), limit=None
+    )
+    # Con respuestas: solo quedan afuera los reposts, que no son de la cuenta.
+    assert transport.calls[0].params["exclude"] == "retweets"
+    assert (quote.kind, quote.media_type, quote.media_url) == (
+        "quote",
+        "photo",
+        "https://pbs.twimg.com/foto.jpg",
+    )
+    # Citas y guardados no tienen lugar propio: van con su nombre en X.
+    assert quote.metrics == {"quote_count": 3.0, "bookmark_count": 5.0}
+    # Una respuesta que además cita es una respuesta. Un video no tiene `url`: va su vista previa.
+    assert (reply.kind, reply.media_type, reply.media_url) == (
+        "reply",
+        "video",
+        "https://pbs.twimg.com/v.jpg",
+    )
+    # Un medio que X no devolvió en `includes`: se sabe que hay, no cuál.
+    assert (orphan.kind, orphan.media_type, orphan.media_url) == ("post", "media", None)
 
 
 async def test_el_tope_y_el_nombre_del_parametro_de_campos(transport: FakeTransport) -> None:

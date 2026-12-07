@@ -9,7 +9,7 @@ por uso.
 |-------------------|--------------------------------------------------------------------------------|
 | `login`           | OAuth 2.0 con PKCE: autorizar, canjear el código, renovar, revocar.            |
 | `assets`          | La cuenta de quien autorizó es el único activo (`x_account`).                  |
-| `content`         | Los posts propios, sin reposts ni respuestas, con sus contadores.              |
+| `content`         | Los posts propios, sin reposts, con sus contadores, su clase y su imagen.      |
 | `publishing`      | Un post o un hilo, con hasta 4 fotos o un video por parte. Borrar.             |
 | `comments`        | Leer las respuestas a un post, responder, ocultar y dar like.                  |
 | `insights`        | Contadores de la cuenta: seguidores, seguidos, posts y listas.                 |
@@ -103,6 +103,10 @@ result = await social.publish.execute(asset_id, draft, idempotency_key="local-nu
 
 - **Las respuestas se buscan en la conversación del post**, y la búsqueda de X solo llega a los últimos 7
   días. Las de la propia cuenta (las partes de un hilo) no se devuelven como comentarios.
+- **Los posts propios vienen sin reposts**, que no son de la cuenta. Las respuestas a otros tampoco
+  vienen, salvo con `XConfig(include_replies=True)`. Cada post dice qué es en `kind` (`post`, `reply`,
+  `quote`), trae el tipo (`photo`, `video`, `animated_gif`) y la imagen de su primer medio, y las citas y
+  los guardados en `metrics` (`quote_count`, `bookmark_count`).
 - **Los contadores de la cuenta no tienen historia**: `read_insights` devuelve una foto del momento.
 - **Los nombres de algunos campos están cambiando.** La documentación de X dice `tweet.fields` en las guías
   y `post.fields` en la especificación, y lo mismo con `retweet_count` / `repost_count` y `tweet_count` /
