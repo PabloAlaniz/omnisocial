@@ -1,10 +1,10 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.15'",
     "python_full_version >= '3.12' and python_full_version < '3.15' and sys_platform == 'linux'",
-    "(python_full_version >= '3.11.5' and python_full_version < '3.15' and sys_platform != 'linux') or (python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux')",
+    "(python_full_version >= '3.11.5' and python_full_version < '3.12') or (python_full_version >= '3.12' and python_full_version < '3.15' and sys_platform != 'linux')",
     "python_full_version < '3.11.5'",
 ]
 
@@ -1253,7 +1253,7 @@ fuzz = [
 requires-dist = [
     { name = "cryptography", marker = "extra == 'crypto'", specifier = ">=43" },
     { name = "httpx", marker = "extra == 'httpx'", specifier = ">=0.27" },
-    { name = "omniwebhook", specifier = ">=0.4,<0.5" },
+    { name = "omniwebhook", specifier = ">=0.5.0,<0.6" },
     { name = "opentelemetry-api", marker = "extra == 'otel'", specifier = ">=1.27" },
     { name = "psycopg", extras = ["pool"], marker = "extra == 'postgres'", specifier = ">=3.2" },
     { name = "starlette", marker = "extra == 'starlette'", specifier = ">=0.37" },
@@ -1280,11 +1280,11 @@ fuzz = [{ name = "atheris", marker = "python_full_version >= '3.12' and sys_plat
 
 [[package]]
 name = "omniwebhook"
-version = "0.4.0"
+version = "0.5.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d9/40/64ab5ad489258750ef36140dadf89203045395c42d7ac6e68d3ae960c56a/omniwebhook-0.4.0.tar.gz", hash = "sha256:94725183a2bb5416246fb96251c84f54426d20e16904ca67b3207355486ad934", size = 167461, upload-time = "2026-11-23T16:53:46.124Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/37/25/7eb37b95a88006f2e7e11b1e94b3420d03138ec2bd22473774c5412e4a43/omniwebhook-0.5.0.tar.gz", hash = "sha256:038ed960b65b29b6f0f40ae2eaa70022be2ce751c210adc689ee5b0e5df5e71c", size = 268367, upload-time = "2026-11-25T04:29:55.822Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/35/92/c81b9bcb25b4836f758c4e462d0bf81f0e215c78047473a5e35e1dde6e55/omniwebhook-0.4.0-py3-none-any.whl", hash = "sha256:0ef5700dee411ae60f93130e1b1e287612349565b888069d6f17b86c4eb9b257", size = 64253, upload-time = "2026-11-23T16:53:44.805Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/ae/1b8894e6c697974b3ccf136e8faa561932692b8fdb0585222ce762dc1d11/omniwebhook-0.5.0-py3-none-any.whl", hash = "sha256:790e66db0b5ca3bbc9f29eb9bc52cb7e0dd21f401639bc36f7f3264c39693ad1", size = 113459, upload-time = "2026-11-25T04:29:54.65Z" },
 ]
 
 [[package]]
@@ -1492,8 +1492,8 @@ resolution-markers = [
     "python_full_version < '3.11.5'",
 ]
 dependencies = [
-    { name = "markdown", marker = "python_full_version < '3.11.5'" },
-    { name = "pyyaml", marker = "python_full_version < '3.11.5'" },
+    { name = "markdown" },
+    { name = "pyyaml" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/f3/fe/ac50ee24a80a1b344e643f6fb626063cc7041b978cd1dd9a7f9963ae1cd1/pymdown_extensions-12.3.tar.gz", hash = "sha256:a7f2a4e0bc60c6e6babfa7922cfb3b01cd640eb00fb208f3c582e12bae00ea67", size = 870532, upload-time = "2026-10-14T22:40:43.252Z" }
 wheels = [
@@ -1507,11 +1507,11 @@ source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.15'",
     "python_full_version >= '3.12' and python_full_version < '3.15' and sys_platform == 'linux'",
-    "(python_full_version >= '3.11.5' and python_full_version < '3.15' and sys_platform != 'linux') or (python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'linux')",
+    "(python_full_version >= '3.11.5' and python_full_version < '3.12') or (python_full_version >= '3.12' and python_full_version < '3.15' and sys_platform != 'linux')",
 ]
 dependencies = [
-    { name = "markdown", marker = "python_full_version >= '3.11.5'" },
-    { name = "pyyaml", marker = "python_full_version >= '3.11.5'" },
+    { name = "markdown" },
+    { name = "pyyaml" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/fc/68/6da10ec6620ea74b621437f2d20df2e96f1c44dc3976c7136de4ebd0cc68/pymdown_extensions-13.1.2.tar.gz", hash = "sha256:724701395585d027fb18a6ad3377636570bac4f2917ed809f06cbc811d7e60bb", size = 902399, upload-time = "2026-11-20T18:44:39.775Z" }
 wheels = [
