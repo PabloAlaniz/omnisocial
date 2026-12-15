@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/PabloAlaniz/omnisocial/compare/v0.6.0...v0.7.0) (2026-12-15)
+
+
+### Features
+
+* **meta:** los avisos traen el hilo, los adjuntos, los ecos y el estado de entrega ([#39](https://github.com/PabloAlaniz/omnisocial/issues/39)) ([3a07040](https://github.com/PabloAlaniz/omnisocial/commit/3a07040c0ed1d5cf62b4f882842886a3a376c745))
+
 ## [0.6.0](https://github.com/PabloAlaniz/omnisocial/compare/v0.5.0...v0.6.0) (2026-12-07)
 
 
