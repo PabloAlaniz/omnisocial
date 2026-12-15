@@ -38,6 +38,9 @@ class InboxItem:
     text: str | None = None
     author_id: str | None = None
     author_name: str | None = None
+    post_external_id: str | None = None
+    """La publicación donde está un comentario o una mención. En el primer comentario de un hilo coincide
+    con `thread_external_id`; en una respuesta, no."""
     from_asset: bool = False
     """Lo escribió la marca. Sirve para saber si lo último de un hilo ya es una respuesta."""
     rating: int | None = None
@@ -45,8 +48,13 @@ class InboxItem:
     raw: Mapping[str, object] = field(default_factory=dict, repr=False)
 
 
-def from_comment(provider: ProviderId, asset_external_id: str, comment: Comment) -> Iterator[InboxItem]:
-    """El comentario y, aplanadas, sus respuestas. Con estrellas es una reseña."""
+def from_comment(
+    provider: ProviderId, asset_external_id: str, comment: Comment, *, post_external_id: str | None = None
+) -> Iterator[InboxItem]:
+    """El comentario y, aplanadas, sus respuestas. Con estrellas es una reseña.
+
+    `post_external_id` es la publicación que se leyó, si se leyó una: queda en cada item del hilo.
+    """
     yield InboxItem(
         kind=InboxKind.REVIEW if comment.rating is not None else InboxKind.COMMENT,
         provider=provider,
@@ -57,11 +65,12 @@ def from_comment(provider: ProviderId, asset_external_id: str, comment: Comment)
         text=comment.text,
         author_id=comment.author_id,
         author_name=comment.author_name,
+        post_external_id=post_external_id,
         rating=comment.rating,
         raw=comment.raw,
     )
     for reply in comment.replies:
-        yield from from_comment(provider, asset_external_id, reply)
+        yield from from_comment(provider, asset_external_id, reply, post_external_id=post_external_id)
 
 
 def from_message(provider: ProviderId, asset_external_id: str, message: Message) -> InboxItem:
@@ -103,6 +112,8 @@ def from_event(event: SocialEvent) -> InboxItem | None:
         text=event.text,
         author_id=event.actor_id,
         author_name=event.actor_name,
+        post_external_id=event.post_external_id,
+        from_asset=event.from_asset,
         attachments=event.attachments,
         raw=event.raw,
     )

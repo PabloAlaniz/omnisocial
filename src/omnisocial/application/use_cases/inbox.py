@@ -110,7 +110,8 @@ class ReadInbox:
 
     async def _comments(self, asset: Asset, posts: int) -> list[InboxItem] | Refused:
         spec = self._registry.get(asset.provider).spec
-        if spec is not None and asset.kind in spec.asset_comments:
+        of_asset = spec is not None and asset.kind in spec.asset_comments
+        if of_asset:
             # Reseñas: son del activo, no de una publicación.
             targets = [asset.external_id]
         else:
@@ -125,8 +126,9 @@ class ReadInbox:
             refused = self._check(comments)  # type: ignore[arg-type]
             if refused is not None or isinstance(comments, Refused):
                 return _unless_unsupported(refused)
+            post = None if of_asset else target
             for comment in comments.value:
-                items.extend(from_comment(asset.provider, asset.external_id, comment))
+                items.extend(from_comment(asset.provider, asset.external_id, comment, post_external_id=post))
         return items
 
     async def _messages(self, asset: Asset, conversations: int) -> list[InboxItem] | Refused:

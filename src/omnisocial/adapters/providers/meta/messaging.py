@@ -13,7 +13,15 @@ from omnisocial.adapters.providers.meta.graph import GraphClient, as_str, parse_
 from omnisocial.application.ports import MessagingGateway
 from omnisocial.domain.asset import Asset
 from omnisocial.domain.errors import ProviderError
-from omnisocial.domain.messaging import Conversation, Message, MessagingLimits, OutboundMessage, ReplyWindow
+from omnisocial.domain.messaging import (
+    Attachment,
+    AttachmentKind,
+    Conversation,
+    Message,
+    MessagingLimits,
+    OutboundMessage,
+    ReplyWindow,
+)
 from omnisocial.domain.token import Token
 
 STANDARD_REPLY_WINDOW = ReplyWindow(timedelta(hours=24))
@@ -22,10 +30,11 @@ STANDARD_REPLY_WINDOW = ReplyWindow(timedelta(hours=24))
 
 MESSENGER_LIMITS = MessagingLimits(max_text=2000)
 INSTAGRAM_LIMITS = MessagingLimits(max_text=1000)
-"""Solo texto: los adjuntos y las plantillas de Messenger no se usan."""
+"""Al enviar, solo texto: los adjuntos y las plantillas de Messenger no se usan. Al leer, los adjuntos
+sí vienen."""
 
 
-def _page_id(asset: Asset) -> str:
+def page_id(asset: Asset) -> str:
     """Los mensajes de Instagram también se leen y se mandan por la página conectada."""
     if asset.kind == INSTAGRAM_ACCOUNT:
         if not asset.parent_external_id:
@@ -36,6 +45,33 @@ def _page_id(asset: Asset) -> str:
 
 def _platform(asset: Asset) -> str:
     return "instagram" if asset.kind == INSTAGRAM_ACCOUNT else "messenger"
+
+
+_MIME_KINDS = {"image": AttachmentKind.IMAGE, "video": AttachmentKind.VIDEO, "audio": AttachmentKind.AUDIO}
+
+
+def _attachment(item: dict[str, object]) -> Attachment:
+    """Un adjunto como lo devuelve la conversación: la URL está en `image_data`, `video_data` o `file_url`."""
+    image = as_str(as_dict(item.get("image_data")).get("url"))
+    video = as_str(as_dict(item.get("video_data")).get("url"))
+    mime_type = as_str(item.get("mime_type"))
+    if image:
+        kind = AttachmentKind.IMAGE
+    elif video:
+        kind = AttachmentKind.VIDEO
+    else:
+        kind = _MIME_KINDS.get((mime_type or "").partition("/")[0], AttachmentKind.FILE)
+    return Attachment(
+        kind=kind,
+        url=image or video or as_str(item.get("file_url")),
+        media_id=as_str(item.get("id")),
+        mime_type=mime_type,
+        name=as_str(item.get("name")),
+    )
+
+
+def _attachments(message: dict[str, object]) -> tuple[Attachment, ...]:
+    return tuple(_attachment(item) for item in as_list(as_dict(message.get("attachments")).get("data")))
 
 
 class MetaMessagingGateway(MessagingGateway):
@@ -49,7 +85,7 @@ class MetaMessagingGateway(MessagingGateway):
         self, asset: Asset, token: Token, *, limit: int | None
     ) -> Sequence[Conversation]:
         items = await self._graph.collect(
-            f"{_page_id(asset)}/conversations",
+            f"{page_id(asset)}/conversations",
             token.access_token,
             {"platform": _platform(asset), "fields": "id,updated_time,participants", "limit": 25},
             limit=limit,
@@ -79,10 +115,10 @@ class MetaMessagingGateway(MessagingGateway):
         items = await self._graph.collect(
             f"{conversation_id}/messages",
             token.access_token,
-            {"fields": "id,message,from,created_time", "limit": 50},
+            {"fields": "id,message,from,created_time,attachments", "limit": 50},
             limit=limit,
         )
-        own_ids = {asset.external_id, _page_id(asset)}
+        own_ids = {asset.external_id, page_id(asset)}
         messages = []
         for item in items:
             external_id = as_str(item.get("id"))
@@ -97,12 +133,12 @@ class MetaMessagingGateway(MessagingGateway):
                     sender_id=sender,
                     text=as_str(item.get("message")),
                     from_asset=sender in own_ids,
+                    attachments=_attachments(item),
                     raw=item,
                 )
             )
         return messages
 
-    @override
     @override
     def limits_for(self, asset: Asset) -> MessagingLimits:
         return INSTAGRAM_LIMITS if asset.kind == INSTAGRAM_ACCOUNT else MESSENGER_LIMITS
@@ -110,7 +146,7 @@ class MetaMessagingGateway(MessagingGateway):
     @override
     async def send(self, asset: Asset, token: Token, *, recipient_id: str, message: OutboundMessage) -> str:
         body = await self._graph.post(
-            f"{_page_id(asset)}/messages",
+            f"{page_id(asset)}/messages",
             token.access_token,
             json={
                 "recipient": {"id": recipient_id},

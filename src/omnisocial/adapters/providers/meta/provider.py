@@ -15,7 +15,7 @@ from omnisocial.adapters.providers.meta.oauth import MetaIdentity, MetaOAuth
 from omnisocial.adapters.providers.meta.profiles import MetaProfileLookup
 from omnisocial.adapters.providers.meta.publishing import MetaPublisher
 from omnisocial.adapters.providers.meta.spec import SPEC
-from omnisocial.adapters.providers.meta.webhooks import MetaWebhookParser
+from omnisocial.adapters.providers.meta.webhooks import MetaWebhookParser, MetaWebhooks
 from omnisocial.adapters.system import SystemClock
 from omnisocial.application.ports import Clock
 from omnisocial.application.registry import Provider
@@ -46,3 +46,8 @@ def meta_provider(
         publisher=MetaPublisher(graph),
         spec=SPEC,
     )
+
+
+def meta_webhooks(config: MetaConfig, transport: HttpTransport) -> MetaWebhooks:
+    """Para suscribir cada página a la app: hay que hacerlo una vez por página para que lleguen sus avisos."""
+    return MetaWebhooks(GraphClient(config, transport))

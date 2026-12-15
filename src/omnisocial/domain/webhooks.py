@@ -40,7 +40,12 @@ class SocialEvent:
     text: str | None = None
     actor_name: str | None = None
     conversation_external_id: str | None = None
-    """En un mensaje, la conversación. Es lo que hay que guardar para responder."""
+    """En un mensaje, la conversación: es lo que hay que guardar para responder. En un comentario, a qué
+    responde: otro comentario o, si es el primero del hilo, la publicación."""
+    post_external_id: str | None = None
+    """En un comentario o una mención, la publicación donde está, cuando la red la informa."""
+    from_asset: bool = False
+    """Lo escribió la marca desde otro lado (la app de la red, otra herramienta) y la red lo avisa igual."""
     attachments: tuple[Attachment, ...] = ()
     status: DeliveryStatus | None = None
     """En un aviso sobre un mensaje enviado, hasta dónde llegó."""

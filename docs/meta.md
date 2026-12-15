@@ -277,8 +277,20 @@ llamada de eliminación de datos*. Una firma inválida responde 400 sin llamar a
 
 1. En el panel de la app, *Webhooks*, suscribir la URL `https://api.ejemplo.com/webhooks/meta` con el
    mismo `webhook_verify_token` de `MetaConfig`. El `GET` de verificación lo responde `webhook_routes`.
-2. Suscribir cada página a la app (`POST /{page}/subscribed_apps` con su token y los campos que
-   interesan).
+2. Suscribir cada página a la app, una vez, después de conectarla:
+
+    ```python
+    from omnisocial.meta import MESSAGE_FIELDS, COMMENT_FIELDS, meta_webhooks
+
+    webhooks = meta_webhooks(config, transport)
+    await webhooks.subscribe(asset, token)  # comentarios y menciones
+    await webhooks.subscribe(asset, token, fields=(*COMMENT_FIELDS, *MESSAGE_FIELDS))  # y mensajes
+    ```
+
+    `token` es el del activo (el de la página). Los avisos de una cuenta de Instagram llegan cuando su
+    página está suscripta: con un activo de Instagram se suscribe su página. `fields` reemplaza lo
+    suscripto, y un campo cuyo permiso falta hace fallar la llamada entera: los de mensajes, solo cuando
+    la app tiene `pages_messaging`.
 3. Cada aviso llega firmado con `X-Hub-Signature-256` (HMAC-SHA256 del cuerpo crudo con el secreto de la
    app). Lo verifica omniwebhook; sin firma válida no se traduce nada.
 
