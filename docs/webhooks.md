@@ -55,7 +55,9 @@ entera. Conviene que lo que haga `on_events` sea idempotente por evento.
 | `asset_external_id` | El activo en la red. `RoutedEvent.assets` ya trae los activos guardados que le corresponden |
 | `object_external_id` | El comentario, mensaje o publicación |
 | `actor_id`, `actor_name`, `text`, `occurred_at` | Quién, qué escribió y cuándo |
-| `conversation_external_id` | En un mensaje, la conversación. Es lo que hay que guardar para [responder](comentarios-y-mensajes.md#redes-sin-historial-whatsapp-y-telegram) |
+| `conversation_external_id` | En un mensaje, la conversación (en Meta, la persona). Es lo que hay que guardar para [responder](comentarios-y-mensajes.md#redes-sin-historial-whatsapp-y-telegram). En un comentario, a qué responde: otro comentario o la publicación |
+| `post_external_id` | En un comentario o una mención, la publicación donde está |
+| `from_asset` | Lo escribió la marca desde otro lado (el eco de un mensaje, un comentario propio) |
 | `attachments` | Los adjuntos de un mensaje |
 | `status` | En un aviso sobre un mensaje enviado, hasta dónde llegó: enviado, entregado, leído o fallido |
 

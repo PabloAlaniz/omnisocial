@@ -19,11 +19,17 @@ from omnisocial.adapters.providers.meta.deletion import (
 )
 from omnisocial.adapters.providers.meta.graph import GraphClient
 from omnisocial.adapters.providers.meta.oauth import MetaIdentity, MetaOAuth, TokenInfo
-from omnisocial.adapters.providers.meta.provider import meta_provider
+from omnisocial.adapters.providers.meta.provider import meta_provider, meta_webhooks
 from omnisocial.adapters.providers.meta.spec import ERRORS, SPEC
-from omnisocial.adapters.providers.meta.webhooks import verify_subscription
+from omnisocial.adapters.providers.meta.webhooks import (
+    COMMENT_FIELDS,
+    MESSAGE_FIELDS,
+    MetaWebhooks,
+    verify_subscription,
+)
 
 __all__ = [
+    "COMMENT_FIELDS",
     "CONNECT_SCOPES",
     "DEFAULT_CATALOG",
     "ERRORS",
@@ -31,6 +37,7 @@ __all__ = [
     "INSTAGRAM_ACCOUNT",
     "INSTAGRAM_TOTAL_VALUE_METRICS",
     "LOGIN_SCOPES",
+    "MESSAGE_FIELDS",
     "META",
     "PUBLISH_SCOPES",
     "SPEC",
@@ -42,8 +49,10 @@ __all__ = [
     "MetaDeletionRequests",
     "MetaIdentity",
     "MetaOAuth",
+    "MetaWebhooks",
     "TokenInfo",
     "meta_provider",
+    "meta_webhooks",
     "parse_signed_request",
     "verify_subscription",
 ]

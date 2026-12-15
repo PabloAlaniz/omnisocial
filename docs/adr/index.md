@@ -23,6 +23,7 @@ cambia. Se escribe uno nuevo y el anterior pasa a decir "Actualizada por" o "Ree
 | [0015](0015-numeros-y-detalle-de-una-publicacion.md) | Números y detalle de una publicación | Aceptada | 2026-11-30 |
 | [0016](0016-historia-de-metricas.md) | Historia de métricas | Aceptada | 2026-12-01 |
 | [0017](0017-estandares-que-seguimos.md) | Estándares que seguimos | Aceptada | 2026-12-01 |
+| [0018](0018-avisos-de-meta-para-una-bandeja.md) | Los avisos de Meta alcanzan para armar una bandeja | Aceptada | 2026-12-15 |
 
 ## Sumar un ADR
 

@@ -70,6 +70,9 @@ async def test_comentarios_y_mensajes_juntos_de_lo_mas_nuevo_a_lo_mas_viejo() ->
         "Texto de c1",
     )
     assert (comment.provider, comment.asset_external_id) == (FAKE, "pag-1")
+    # La publicación que se leyó queda en el comentario y en sus respuestas.
+    assert {i.post_external_id for i in inbox.value.items if i.kind is InboxKind.COMMENT} == {"post-1"}
+    assert message.post_external_id is None
     assert inbox.value.skipped == ()
 
     recent = await world.social.read_inbox.execute(page, since=NOW - timedelta(hours=4))
