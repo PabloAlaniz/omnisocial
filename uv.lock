@@ -1253,7 +1253,7 @@ fuzz = [
 requires-dist = [
     { name = "cryptography", marker = "extra == 'crypto'", specifier = ">=43" },
     { name = "httpx", marker = "extra == 'httpx'", specifier = ">=0.27" },
-    { name = "omniwebhook", specifier = ">=0.5.0,<0.6" },
+    { name = "omniwebhook", specifier = ">=0.6.0,<0.7" },
     { name = "opentelemetry-api", marker = "extra == 'otel'", specifier = ">=1.27" },
     { name = "psycopg", extras = ["pool"], marker = "extra == 'postgres'", specifier = ">=3.2" },
     { name = "starlette", marker = "extra == 'starlette'", specifier = ">=0.37" },
@@ -1280,11 +1280,11 @@ fuzz = [{ name = "atheris", marker = "python_full_version >= '3.12' and sys_plat
 
 [[package]]
 name = "omniwebhook"
-version = "0.5.0"
+version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/37/25/7eb37b95a88006f2e7e11b1e94b3420d03138ec2bd22473774c5412e4a43/omniwebhook-0.5.0.tar.gz", hash = "sha256:038ed960b65b29b6f0f40ae2eaa70022be2ce751c210adc689ee5b0e5df5e71c", size = 268367, upload-time = "2026-11-25T04:29:55.822Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/78/70/1b9404a416ffe2bfdde99dc32f6bcc0a62a8bdae27bdbf13eda75387105e/omniwebhook-0.6.0.tar.gz", hash = "sha256:af7ecf7757ca7d29dd62c7662dd0806921fcefa463094c976e05bacc41bb7859", size = 287065, upload-time = "2026-12-18T21:21:19.064Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d5/ae/1b8894e6c697974b3ccf136e8faa561932692b8fdb0585222ce762dc1d11/omniwebhook-0.5.0-py3-none-any.whl", hash = "sha256:790e66db0b5ca3bbc9f29eb9bc52cb7e0dd21f401639bc36f7f3264c39693ad1", size = 113459, upload-time = "2026-11-25T04:29:54.65Z" },
+    { url = "https://files.pythonhosted.org/packages/09/5b/10a47287a3836671242c8acf5eb53af9b448c9362c1871583bfcad0ba1e1/omniwebhook-0.6.0-py3-none-any.whl", hash = "sha256:a613b51bba1ce1985397ead21f16a8b20b0ffae8fd9ee56ff6655a22b6aba37a", size = 131871, upload-time = "2026-12-18T21:21:17.735Z" },
 ]
 
 [[package]]
