@@ -72,9 +72,9 @@ async def test_un_evento_una_oferta_y_el_boton_de_llamar(
     dates = {
         "event_title": "Noche de jazz",
         "starts_at": datetime(2026, 12, 5, 21, 30),  # noqa: DTZ001  # la hora de la sede, sin zona
-        "ends_at": datetime(2026, 12, 6, 1, 0),  # noqa: DTZ001
+        "ends_at": datetime(2026, 12, 6, 1, 0),  # noqa: DTZ001  # la hora de la sede, sin zona
     }
-    event = GoogleBusinessOptions(topic="EVENT", action="CALL", language_code="en", **dates)  # type: ignore[arg-type]
+    event = GoogleBusinessOptions(topic="EVENT", action="CALL", language_code="en", **dates)  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
     await publisher.publish(LOCATION, TOKEN, draft=Draft("Live music", options=event))
     body = transport.calls[0].json
     assert body is not None
@@ -97,7 +97,7 @@ async def test_un_evento_una_oferta_y_el_boton_de_llamar(
         coupon_code="OTOÑO",
         redeem_url="https://ejemplo.com/cupon",
         terms="Hasta agotar",
-        **dates,  # type: ignore[arg-type]
+        **dates,  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
     )
     await publisher.publish(LOCATION, TOKEN, draft=Draft("2x1 en café", options=offer))
     body = transport.calls[1].json
@@ -130,7 +130,7 @@ async def test_un_evento_una_oferta_y_el_boton_de_llamar(
 )
 def test_las_opciones_que_google_no_aceptaria_no_se_arman(options: dict[str, str], message: str) -> None:
     with pytest.raises(ValueError, match=message):
-        GoogleBusinessOptions(**options)  # type: ignore[arg-type]
+        GoogleBusinessOptions(**options)  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
 
 
 async def test_una_novedad_en_revision_queda_pendiente(

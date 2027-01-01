@@ -215,11 +215,12 @@ async def test_los_posts_de_la_cuenta(transport: FakeTransport, client: ThreadsC
         {"data": [_post("2")], "paging": {"cursors": {"after": "cur-3"}}},
         {"data": []},
     )
-    window = TimeWindow(datetime(2026, 11, 15, tzinfo=UTC), datetime(2026, 11, 21, tzinfo=UTC))
+    since, until = datetime(2026, 11, 15, tzinfo=UTC), datetime(2026, 11, 21, tzinfo=UTC)
+    window = TimeWindow(since, until)
     posts = await ThreadsContentReader(client).list_posts(ACCOUNT, TOKEN, window=window, limit=None)
     assert [post.external_id for post in posts] == ["3", "2"]
-    assert transport.calls[0].params["since"] == int(window.since.timestamp())  # type: ignore[union-attr]
-    assert transport.calls[0].params["until"] == int(window.until.timestamp())  # type: ignore[union-attr]
+    assert transport.calls[0].params["since"] == int(since.timestamp())
+    assert transport.calls[0].params["until"] == int(until.timestamp())
     assert transport.calls[1].params["after"] == "cur-2"
     post = posts[0]
     assert (post.text, post.permalink, post.media_type) == (
@@ -287,7 +288,7 @@ async def test_responder_y_ocultar(transport: FakeTransport, client: ThreadsClie
     transport.on("POST", "11/manage_reply", {"success": True})
     await gateway.set_hidden(ACCOUNT, TOKEN, comment_id="11", hidden=True)
     await gateway.set_hidden(ACCOUNT, TOKEN, comment_id="11", hidden=False)
-    assert [call.form["hide"] for call in transport.calls[2:]] == ["true", "false"]  # type: ignore[index]
+    assert [(call.form or {})["hide"] for call in transport.calls[2:]] == ["true", "false"]
 
 
 async def test_lo_que_threads_no_ofrece_en_respuestas(client: ThreadsClient) -> None:
@@ -325,7 +326,8 @@ async def test_metricas_de_la_cuenta(transport: FakeTransport, client: ThreadsCl
         ]
     }
     transport.on("GET", "17841400000/threads_insights", followers, windowed)
-    window = TimeWindow(datetime(2026, 11, 19, tzinfo=UTC), datetime(2026, 11, 22, tzinfo=UTC))
+    since, until = datetime(2026, 11, 19, tzinfo=UTC), datetime(2026, 11, 22, tzinfo=UTC)
+    window = TimeWindow(since, until)
     series = await reader.read(
         ACCOUNT,
         TOKEN,
@@ -343,8 +345,8 @@ async def test_metricas_de_la_cuenta(transport: FakeTransport, client: ThreadsCl
     assert transport.calls[0].params == {"metric": "followers_count", "access_token": "THQ-largo"}
     assert transport.calls[1].params == {
         "metric": "views,likes,replies",
-        "since": int(window.since.timestamp()),  # type: ignore[union-attr]
-        "until": int(window.until.timestamp()),  # type: ignore[union-attr]
+        "since": int(since.timestamp()),
+        "until": int(until.timestamp()),
         "access_token": "THQ-largo",
     }
     assert (

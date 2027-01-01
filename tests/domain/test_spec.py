@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from functools import partial
+
 import pytest
 
 from omnisocial.domain.errors import (
@@ -71,14 +73,20 @@ def test_un_activo_no_declara_mas_que_la_red() -> None:
 
 
 def test_las_consultas_auxiliares_se_declaran_bien() -> None:
-    base = {"id": RED, "name": "Red", "capabilities": frozenset({Capability.ASSETS})}
-    assets = {"cuenta": frozenset({Capability.ASSETS})}
+    spec = partial(
+        NetworkSpec,
+        id=RED,
+        name="Red",
+        capabilities=frozenset({Capability.ASSETS}),
+        assets={"cuenta": frozenset({Capability.ASSETS})},
+    )
     boards = LookupSpec("tableros", "Los tableros.")
-    NetworkSpec(**base, assets=assets, lookups={"cuenta": (boards, LookupSpec("s", "…", parent="tableros"))})  # type: ignore[arg-type]
-    for wrong, message in [
+    spec(lookups={"cuenta": (boards, LookupSpec("s", "…", parent="tableros"))})
+    wrong_ones: list[tuple[dict[str, tuple[LookupSpec, ...]], str]] = [
         ({"otra": (boards,)}, "no es un tipo de activo"),
         ({"cuenta": (boards, boards)}, "repite"),
         ({"cuenta": (LookupSpec("s", "…", parent="tableros"),)}, "depende de otra"),
-    ]:
+    ]
+    for wrong, message in wrong_ones:
         with pytest.raises(ValueError, match=message):
-            NetworkSpec(**base, assets=assets, lookups=wrong)  # type: ignore[arg-type]
+            spec(lookups=wrong)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from omnisocial.adapters.providers.linkedin.config import (
     AUTHORIZE_URL,
     LINKEDIN,
@@ -41,21 +43,20 @@ ERRORS = ErrorTable(
 )
 
 # Los medios se suben como archivo: LinkedIn no va a buscar una URL.
-_COMMON = {
-    "max_text": 3000,
-    "max_images": 20,
-    "max_videos": 1,
-    "media_by_url": False,
-    "media_by_file": True,
-    "max_video_bytes": 500 * 1024**2,
-    "max_video_seconds": 30 * 60,
-    "link": True,
-    "delete": True,
-    "options": LinkedInOptions,
-}
-MEMBER_LIMITS = PublishLimits(**_COMMON)  # type: ignore[arg-type]
+MEMBER_LIMITS = PublishLimits(
+    max_text=3000,
+    max_images=20,
+    max_videos=1,
+    media_by_url=False,
+    media_by_file=True,
+    max_video_bytes=500 * 1024**2,
+    max_video_seconds=30 * 60,
+    link=True,
+    delete=True,
+    options=LinkedInOptions,
+)
 # El primer comentario se publica como la página; como persona pide un permiso restringido.
-ORGANIZATION_LIMITS = PublishLimits(**_COMMON, first_comment=True)  # type: ignore[arg-type]
+ORGANIZATION_LIMITS = replace(MEMBER_LIMITS, first_comment=True)
 
 
 def oauth_spec(*, authorize_url: str = AUTHORIZE_URL, token_url: str = TOKEN_URL) -> OAuthSpec:

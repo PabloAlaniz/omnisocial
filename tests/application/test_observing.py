@@ -8,6 +8,7 @@ import pytest
 
 from omnisocial.application.observing import Observation, Result, error_name, observed
 from omnisocial.application.results import AuthorizationStarted, Connected, Done, Refusal, Refused
+from omnisocial.domain.asset import Asset
 from omnisocial.domain.authorization import Purpose
 from omnisocial.domain.errors import (
     CapabilityNotSupported,
@@ -19,8 +20,10 @@ from omnisocial.domain.errors import (
 )
 from omnisocial.domain.provider import Capability
 from omnisocial.domain.publishing import Draft
-from tests.application.conftest import build_world
-from tests.fakes import FAKE, FakeComments, FakeNetwork
+from omnisocial.domain.token import Token, TokenKind
+from omnisocial.domain.window import TimeWindow
+from tests.application.conftest import World, build_world
+from tests.fakes import FAKE, NOW, FakeComments, FakeNetwork
 
 
 class Recorder:
@@ -45,8 +48,8 @@ class Ticks:
         return self.now
 
 
-async def _connect(world: object) -> str:
-    social = world.social  # type: ignore[attr-defined]
+async def _connect(world: World) -> str:
+    social = world.social
     started = await social.start_authorization.execute("falsa", purpose=Purpose.CONNECT, owner="c")
     assert isinstance(started, AuthorizationStarted)
     connected = await social.complete_authorization.execute(state=started.state, code="abc")
@@ -132,11 +135,6 @@ async def test_la_duracion_sale_del_reloj_y_un_observador_roto_no_rompe_nada() -
     world = build_world(observer=Broken())
     page = await _connect(world)
     assert isinstance(await world.social.list_posts.execute(page), Done)
-
-    from omnisocial.domain.asset import Asset  # noqa: PLC0415
-    from omnisocial.domain.token import Token, TokenKind  # noqa: PLC0415
-    from omnisocial.domain.window import TimeWindow  # noqa: PLC0415
-    from tests.fakes import NOW  # noqa: PLC0415
 
     asset = Asset("a", "c", FAKE, "dueño", "pagina", "pag-1")
     await provider.content.list_posts(

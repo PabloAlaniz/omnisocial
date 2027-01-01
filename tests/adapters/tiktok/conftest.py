@@ -67,7 +67,7 @@ def failure(code: str, message: str = "falló") -> dict[str, object]:
 def config(**overrides: object) -> TikTokConfig:
     values: dict[str, object] = {"client_key": "clave", "client_secret": "secreto"}
     values.update(overrides)
-    return TikTokConfig(**values)  # type: ignore[arg-type]
+    return TikTokConfig(**values)  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
 
 
 @pytest.fixture

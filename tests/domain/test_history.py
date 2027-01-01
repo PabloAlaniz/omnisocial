@@ -41,7 +41,7 @@ def test_el_dia_se_cuenta_en_la_zona_de_la_red() -> None:
 
 def test_un_punto_sin_zona_no_se_puede_ubicar() -> None:
     with pytest.raises(ValueError, match="zona"):
-        day_of(datetime(2026, 11, 23), UTC)  # noqa: DTZ001 - es justo lo que se prueba
+        day_of(datetime(2026, 11, 23), UTC)  # noqa: DTZ001  # es justo lo que se prueba
 
 
 def test_la_ventana_de_dias_va_de_medianoche_a_medianoche_en_la_zona() -> None:

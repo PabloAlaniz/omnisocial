@@ -92,7 +92,7 @@ async def test_un_gif_y_una_respuesta(transport: FakeTransport, publisher: XPubl
     transport.on("POST", "tweets", created("100"))
     draft = Draft("", media=(GIF,), options=XOptions(reply_to="55"))
     await publisher.publish(ACCOUNT, TOKEN, draft=draft)
-    assert transport.calls[0].json["media_category"] == "tweet_gif"  # type: ignore[index]
+    assert (transport.calls[0].json or {})["media_category"] == "tweet_gif"
     # Sin texto, el post lleva solo el medio.
     assert transport.calls[-1].json == {
         "media": {"media_ids": ["m1"]},
@@ -143,7 +143,7 @@ async def test_un_video_queda_pendiente_hasta_que_x_lo_procesa(
         {"text": "Video", "media": ["v1"]},
         {"text": "Y sigue", "media": []},
     ]
-    assert transport.calls[0].json["media_category"] == "tweet_video"  # type: ignore[index]
+    assert (transport.calls[0].json or {})["media_category"] == "tweet_video"
     assert all(call.path != "tweets" for call in transport.calls)
 
     transport.on(

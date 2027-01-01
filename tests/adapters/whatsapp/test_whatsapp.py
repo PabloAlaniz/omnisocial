@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlsplit
 
@@ -24,6 +24,7 @@ from omnisocial.adapters.stores.memory import (
     InMemoryConnectionRepository,
 )
 from omnisocial.application.results import Connected, Done, Refusal, Refused
+from omnisocial.application.use_cases.webhooks import RoutedEvent
 from omnisocial.domain.asset import Asset
 from omnisocial.domain.errors import PermissionMissing, ProviderError, RateLimited, TokenRejected
 from omnisocial.domain.inbox import InboxKind, from_event
@@ -221,7 +222,7 @@ async def test_adjuntos_plantillas_y_el_id_de_usuario(
     await gateway.send(
         NUMBER, TOKEN, recipient_id="5491155550199", message=OutboundMessage(attachments=(CLIP,))
     )
-    assert transport.calls[1].json["video"] == {"link": "https://cdn.ejemplo.com/clip.mp4"}  # type: ignore[index]
+    assert (transport.calls[1].json or {})["video"] == {"link": "https://cdn.ejemplo.com/clip.mp4"}
 
     components = ({"type": "body", "parameters": [{"type": "text", "text": "Ana"}]},)
     template = OutboundMessage(template=TemplateRef("recordatorio", "es_AR", components))
@@ -234,7 +235,7 @@ async def test_adjuntos_plantillas_y_el_id_de_usuario(
     )
     bare = OutboundMessage(template=TemplateRef("hola", "es"))
     await gateway.send(NUMBER, TOKEN, recipient_id="5491155550199", message=bare)
-    assert transport.calls[3].json["template"] == {"name": "hola", "language": {"code": "es"}}  # type: ignore[index]
+    assert (transport.calls[3].json or {})["template"] == {"name": "hola", "language": {"code": "es"}}
 
     long = OutboundMessage("x" * 1025, attachments=(PHOTO,))
     with pytest.raises(ProviderError, match="1024") as too_long:
@@ -310,10 +311,10 @@ async def test_conectar_con_un_token_de_sistema_recibir_y_responder() -> None:  
     assert isinstance(connected, Connected)
     [number] = connected.assets
 
-    arrived: list[object] = []
+    arrived: list[RoutedEvent] = []
 
-    async def on_events(events: object) -> None:
-        arrived.extend(events)  # type: ignore[arg-type]
+    async def on_events(events: Sequence[RoutedEvent]) -> None:
+        arrived.extend(events)
 
     received = await social.handle_webhook.execute(
         "whatsapp", request=signed(webhook(INBOUND)), on_events=on_events

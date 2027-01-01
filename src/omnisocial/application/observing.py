@@ -135,4 +135,4 @@ def observed(provider: Provider, observer: Observer, timer: Timer) -> Provider:
         for field in fields(provider)
         if field.name not in _NOT_PORTS and (component := getattr(provider, field.name)) is not None
     }
-    return replace(provider, **wrapped)  # type: ignore[arg-type]
+    return replace(provider, **wrapped)  # type: ignore[arg-type]  # `_Observed` se hace pasar por cada puerto

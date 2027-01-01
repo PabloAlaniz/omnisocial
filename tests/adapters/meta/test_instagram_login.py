@@ -57,7 +57,7 @@ _CODES = {ErrorKind.TOKEN_DEAD: 190, ErrorKind.MISSING_PERMISSION: 10, ErrorKind
 def config(**overrides: object) -> InstagramConfig:
     values: dict[str, object] = {"client_id": "app-ig", "client_secret": "secreto-ig", "api_version": "v24.0"}
     values.update(overrides)
-    return InstagramConfig(**values)  # type: ignore[arg-type]
+    return InstagramConfig(**values)  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
 
 
 def failure(code: int, message: str = "no") -> HttpResponse:

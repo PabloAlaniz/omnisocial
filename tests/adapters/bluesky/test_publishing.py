@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from omnisocial.adapters.http.payload import as_dict
 from omnisocial.adapters.http.transport import HttpResponse, TransportError
 from omnisocial.adapters.providers.bluesky.client import BlueskyClient, iso
 from omnisocial.adapters.providers.bluesky.config import BlueskyOptions
@@ -118,7 +119,8 @@ async def test_un_video_y_una_tarjeta_de_link(transport: FakeTransport, publishe
     }
     await publisher.publish(ACCOUNT, TOKEN, draft=Draft("Leé", link="https://ejemplo.com"))
     # Bluesky no lee la página: sin título propio, queda la URL.
-    assert records(transport)[2]["embed"]["external"]["title"] == "https://ejemplo.com"  # type: ignore[index]
+    external = as_dict(as_dict(records(transport)[2]["embed"])["external"])
+    assert external["title"] == "https://ejemplo.com"
 
 
 async def test_un_hilo_apunta_siempre_a_la_raiz_y_a_la_parte_anterior(

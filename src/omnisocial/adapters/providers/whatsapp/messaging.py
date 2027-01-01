@@ -72,8 +72,8 @@ class WhatsAppAssetDirectory(AssetDirectory):
         accounts = [
             str(target)
             for scope in as_list(info.get("granular_scopes"))
-            if scope.get("scope") in _SCOPES and isinstance(scope.get("target_ids"), list)
-            for target in scope["target_ids"]  # type: ignore[attr-defined]
+            if scope.get("scope") in _SCOPES and isinstance(targets := scope.get("target_ids"), list)
+            for target in targets
         ]
         business = self._client.config.business_id
         if not accounts and business:

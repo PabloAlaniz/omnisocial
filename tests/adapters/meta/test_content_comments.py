@@ -46,8 +46,10 @@ async def test_publicaciones_de_pagina_con_contadores(fake: FakeGraph, graph: Gr
             ]
         },
     )
-    window = TimeWindow(datetime(2026, 11, 1, tzinfo=UTC), datetime(2026, 11, 23, tzinfo=UTC))
-    posts = await MetaContentReader(graph).list_posts(PAGE, TOKEN, window=window, limit=None)
+    since, until = datetime(2026, 11, 1, tzinfo=UTC), datetime(2026, 11, 23, tzinfo=UTC)
+    posts = await MetaContentReader(graph).list_posts(
+        PAGE, TOKEN, window=TimeWindow(since, until), limit=None
+    )
     first, second = posts
     assert (first.text, first.like_count, first.comment_count, first.media_type) == (
         "Hola",
@@ -58,8 +60,8 @@ async def test_publicaciones_de_pagina_con_contadores(fake: FakeGraph, graph: Gr
     assert first.created_at == datetime(2026, 11, 20, 10, tzinfo=UTC)
     assert (second.text, second.like_count) == ("Cambió su foto", None)
     params = fake.calls[0].params
-    assert params["since"] == int(window.since.timestamp())  # type: ignore[union-attr]
-    assert params["until"] == int(window.until.timestamp())  # type: ignore[union-attr]
+    assert params["since"] == int(since.timestamp())
+    assert params["until"] == int(until.timestamp())
 
 
 async def test_sin_permiso_de_contadores_trae_las_publicaciones_igual(

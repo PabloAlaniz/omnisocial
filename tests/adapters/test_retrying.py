@@ -46,7 +46,7 @@ class Sleeps:
 def retrying(script: Script, sleeps: Sleeps, **policy: float) -> RetryingTransport:
     return RetryingTransport(
         script,
-        policy=RetryPolicy(**policy),  # type: ignore[arg-type]
+        policy=RetryPolicy(**policy),  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
         sleep=sleeps,
         jitter=lambda ceiling: ceiling,
     )

@@ -65,7 +65,7 @@ def config(**overrides: object) -> DiscordConfig:
         "app_url": "https://miproducto.ejemplo.com",
     }
     values.update(overrides)
-    return DiscordConfig(**values)  # type: ignore[arg-type]
+    return DiscordConfig(**values)  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
 
 
 def webhook_config() -> DiscordWebhookConfig:

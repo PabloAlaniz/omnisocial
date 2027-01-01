@@ -7,6 +7,7 @@ import json
 
 import pytest
 
+from omnisocial.adapters.http.payload import as_dict
 from omnisocial.adapters.http.transport import HttpResponse, TransportError
 from omnisocial.adapters.providers.pinterest.client import PinterestClient
 from omnisocial.adapters.providers.pinterest.config import PinterestOptions
@@ -80,13 +81,14 @@ async def test_imagenes_como_archivo_y_carruseles(
         "media_source": {"source_type": "image_base64", "content_type": "image/png", "data": encoded},
     }
     await publisher.publish(ACCOUNT, TOKEN, draft=Draft("Dos", media=(PHOTO, PHOTO), options=options))
-    source = transport.calls[1].json["media_source"]  # type: ignore[index]
+    source = (transport.calls[1].json or {})["media_source"]
     assert source == {
         "source_type": "multiple_image_urls",
         "items": [{"url": PHOTO.url}, {"url": PHOTO.url}],
     }
     await publisher.publish(ACCOUNT, TOKEN, draft=Draft("Dos", media=(FILE, FILE), options=options))
-    assert transport.calls[2].json["media_source"]["source_type"] == "multiple_image_base64"  # type: ignore[index]
+    third = as_dict((transport.calls[2].json or {})["media_source"])
+    assert third["source_type"] == "multiple_image_base64"
     with pytest.raises(ProviderError, match="todas") as mixed:
         await publisher.publish(ACCOUNT, TOKEN, draft=Draft("Dos", media=(PHOTO, FILE), options=options))
     assert mixed.value.kind.value == "invalid_request"
@@ -140,7 +142,7 @@ async def test_la_portada_del_video_y_un_video_que_no_se_pudo_procesar(
     options = PinterestOptions(board_id="b1", cover_image_url="https://cdn.ejemplo.com/tapa.jpg")
     outcome = await publisher.publish(ACCOUNT, TOKEN, draft=Draft("", media=(VIDEO,), options=options))
     assert outcome.status is PublicationStatus.PUBLISHED
-    assert transport.calls[-1].json["media_source"] == {  # type: ignore[index]
+    assert (transport.calls[-1].json or {})["media_source"] == {
         "source_type": "video_id",
         "media_id": "m1",
         "cover_image_url": "https://cdn.ejemplo.com/tapa.jpg",

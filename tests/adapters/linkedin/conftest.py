@@ -37,7 +37,7 @@ ORGANIZATIONS = {"results": {"5515715": {"localizedName": "Mi Empresa", "vanityN
 def config(**overrides: object) -> LinkedInConfig:
     values: dict[str, object] = {"client_id": "app", "client_secret": "secreto", "api_version": "202611"}
     values.update(overrides)
-    return LinkedInConfig(**values)  # type: ignore[arg-type]
+    return LinkedInConfig(**values)  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
 
 
 def failure(status: int, code: str | None = None, message: str = "no") -> HttpResponse:

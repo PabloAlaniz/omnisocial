@@ -60,6 +60,17 @@ no usan todos los argumentos).
 La cobertura de ramas tiene un piso de 98%. Lo que se prueba contra PostgreSQL de verdad queda afuera de la
 cuenta y corre en su propio job.
 
+### Las supresiones dicen por qué
+
+Un `# noqa` o un `# type: ignore` lleva la regla que apaga y el motivo, en el mismo comentario:
+`# noqa: S105  # es una URL`. La regla la exigen ruff (`PGH`) y mypy (`ignore-without-code`); el motivo,
+`tests/architecture/test_supresiones.py`, porque ninguna herramienta lo pide. Sin el motivo no se distingue
+una excepción pensada de un atajo, y nadie se anima a sacarla después.
+
+Antes de sumar una conviene arreglar: casi siempre alcanza con ponerle el tipo a un doble o a un ayudante
+de los tests. Las que quedan son las que mypy no puede ver, como un dataclass armado con `**valores` que
+salen de un diccionario.
+
 ## Consecuencias
 
 - `typing_extensions` pasa a ser dependencia, solo por `override`.

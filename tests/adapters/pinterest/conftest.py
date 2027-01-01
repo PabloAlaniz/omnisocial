@@ -44,7 +44,7 @@ REGISTERED = {
 def config(**overrides: object) -> PinterestConfig:
     values: dict[str, object] = {"client_id": "app", "client_secret": "secreto"}
     values.update(overrides)
-    return PinterestConfig(**values)  # type: ignore[arg-type]
+    return PinterestConfig(**values)  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
 
 
 def failure(status: int, code: int = 1, message: str = "no", **headers: str) -> HttpResponse:

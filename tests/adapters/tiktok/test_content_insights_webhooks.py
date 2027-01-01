@@ -6,7 +6,7 @@ import json
 from datetime import timedelta
 
 import pytest
-from omniwebhook import IncomingRequest, Rejected, Verified
+from omniwebhook import IncomingRequest, Rejected, Rejection, Verified
 
 from omnisocial.adapters.providers.tiktok.client import TikTokClient
 from omnisocial.adapters.providers.tiktok.config import TIKTOK, TIKTOK_ACCOUNT
@@ -152,8 +152,8 @@ def test_secreto_anterior_mientras_se_rota(clock: FakeClock) -> None:
         (signed(REMOVED, at=int(NOW.timestamp()) - 3600), "stale"),
     ],
 )
-def test_rechazos(clock: FakeClock, request_: IncomingRequest, outcome: str) -> None:
-    assert TikTokWebhookParser(config(), clock).verifier.verify(request_) == Rejected(outcome)  # type: ignore[arg-type]
+def test_rechazos(clock: FakeClock, request_: IncomingRequest, outcome: Rejection) -> None:
+    assert TikTokWebhookParser(config(), clock).verifier.verify(request_) == Rejected(outcome)
 
 
 def test_sin_secreto(clock: FakeClock) -> None:

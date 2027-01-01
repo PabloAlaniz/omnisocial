@@ -27,7 +27,8 @@ from omnisocial.domain.provider import Capability
 from omnisocial.domain.publishing import DraftProblem
 from omnisocial.domain.token import Token
 
-T = TypeVar("T")
+T_co = TypeVar("T_co", covariant=True)
+"""Covariante: un `Done[Sequence[Post]]` sirve donde se espera un `Done[Sequence[object]]`."""
 
 
 class Refusal(StrEnum):
@@ -155,8 +156,8 @@ class AssetAccess:
 
 
 @dataclass(frozen=True, slots=True)
-class Done(Generic[T]):
-    value: T
+class Done(Generic[T_co]):
+    value: T_co
 
 
 @dataclass(frozen=True, slots=True)

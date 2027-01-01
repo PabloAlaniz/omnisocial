@@ -54,7 +54,7 @@ FLAIRS = [{"id": "f1", "text": "Pregunta", "text_editable": False}, {"id": "f2",
 def config(**overrides: object) -> RedditConfig:
     values: dict[str, object] = {"client_id": "app", "client_secret": "secreto", "user_agent": AGENT}
     values.update(overrides)
-    return RedditConfig(**values)  # type: ignore[arg-type]
+    return RedditConfig(**values)  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
 
 
 def failure(status: int, auth: str | None = None, **headers: str) -> HttpResponse:
