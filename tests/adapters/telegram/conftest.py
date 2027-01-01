@@ -54,7 +54,7 @@ def update(payload: dict[str, object], *, bot: str = BOT_ID, secret: str | None 
 def config(**overrides: object) -> TelegramConfig:
     values: dict[str, object] = {"webhook_secret": WEBHOOK_SECRET}
     values.update(overrides)
-    return TelegramConfig(**values)  # type: ignore[arg-type]
+    return TelegramConfig(**values)  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
 
 
 @pytest.fixture

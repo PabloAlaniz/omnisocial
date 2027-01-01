@@ -318,7 +318,7 @@ async def test_un_token_rechazado_al_consultar_invalida_la_conexion() -> None:
         async def choices(self, *_: object, **__: object) -> tuple[Choice, ...]:
             raise TokenRejected(ProviderId("falsa"), "token muerto")
 
-    world = build_world(FakeNetwork(lookups=Dead()))  # type: ignore[arg-type]
+    world = build_world(FakeNetwork(lookups=Dead()))
     page = await _page_id(world)
     refused = await world.social.list_choices.execute(page, "tableros")
     assert isinstance(refused, Refused)
@@ -329,7 +329,7 @@ async def test_un_token_rechazado_al_consultar_invalida_la_conexion() -> None:
 
 
 def _no_history(**limits: object) -> FakeMessaging:
-    return FakeMessaging(limits=MessagingLimits(max_text=100, history=False, **limits))  # type: ignore[arg-type]
+    return FakeMessaging(limits=MessagingLimits(max_text=100, history=False, **limits))  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
 
 
 async def test_donde_no_hay_historial_se_dice_a_quien_y_cuando_escribio() -> None:

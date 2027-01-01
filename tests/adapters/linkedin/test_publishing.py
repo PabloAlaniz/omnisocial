@@ -102,7 +102,7 @@ async def test_las_opciones_propias_y_un_link(transport: FakeTransport, publishe
     transport.calls.clear()
     await publisher.publish(MEMBER, TOKEN, draft=Draft("mirá", link="https://ejemplo.com"))
     # LinkedIn no lee la página: sin título propio, queda la URL.
-    assert transport.calls[0].json["content"] == {  # type: ignore[index]
+    assert (transport.calls[0].json or {})["content"] == {
         "article": {"source": "https://ejemplo.com", "title": "https://ejemplo.com"}
     }
 
@@ -123,7 +123,7 @@ async def test_una_imagen_como_pagina_con_primer_comentario(
     assert started.retry_safe
     # La subida de una imagen lleva el token.
     assert (upload.content, upload.headers) == (b"\x89PNG-datos", {"Authorization": "Bearer AQV-acceso"})
-    assert post.json["content"] == {"media": {"id": "urn:li:image:1", "altText": "El equipo"}}  # type: ignore[index]
+    assert (post.json or {})["content"] == {"media": {"id": "urn:li:image:1", "altText": "El equipo"}}
     assert comment.json == {
         "actor": "urn:li:organization:5515715",
         "object": POST_URN,
@@ -136,7 +136,7 @@ async def test_varias_imagenes(transport: FakeTransport, publisher: LinkedInPubl
     transport.on("PUT", IMAGE_UPLOAD, HttpResponse(201, None, ""))
     transport.on("POST", "posts", CREATED)
     await publisher.publish(ORGANIZATION, TOKEN, draft=Draft("Fotos", media=(PHOTO, OTHER)))
-    assert transport.calls[-1].json["content"] == {  # type: ignore[index]
+    assert (transport.calls[-1].json or {})["content"] == {
         "multiImage": {"images": [{"id": "urn:li:image:1", "altText": "El equipo"}, {"id": "urn:li:image:2"}]}
     }
 
@@ -184,7 +184,7 @@ async def test_un_video_se_sube_en_las_partes_que_dice_linkedin(
             "uploadedPartIds": ["etag-1", "etag-2"],
         }
     }
-    assert post.json["content"] == {"media": {"id": "urn:li:video:55"}}  # type: ignore[index]
+    assert (post.json or {})["content"] == {"media": {"id": "urn:li:video:55"}}
 
 
 @pytest.mark.parametrize(

@@ -60,11 +60,23 @@ no usan todos los argumentos).
 La cobertura de ramas tiene un piso de 98%. Lo que se prueba contra PostgreSQL de verdad queda afuera de la
 cuenta y corre en su propio job.
 
+### Las supresiones dicen por qué
+
+Un `# noqa` o un `# type: ignore` lleva la regla que apaga y el motivo, en el mismo comentario:
+`# noqa: S105  # es una URL`. La regla la exigen ruff (`PGH`) y mypy (`ignore-without-code`); el motivo,
+`tests/architecture/test_supresiones.py`, porque ninguna herramienta lo pide. Sin el motivo no se distingue
+una excepción pensada de un atajo, y nadie se anima a sacarla después.
+
+Antes de sumar una conviene arreglar: casi siempre alcanza con ponerle el tipo a un doble o a un ayudante
+de los tests. Las que quedan son las que mypy no puede ver, como un dataclass armado con `**valores` que
+salen de un diccionario.
+
 ## Consecuencias
 
 - `typing_extensions` pasa a ser dependencia, solo por `override`.
 - Los dobles de los tests siguen siendo estructurales (no heredan): un doble que no coincide con su puerto
-  lo marca mypy en el punto donde se usa.
+  lo marca mypy en el punto donde se usa, que es donde `tests/fakes.py` arma el `Provider` falso. Para que
+  eso valga, lo que llega a `Provider` tiene que llegar con su tipo: sin `object` ni supresiones en el medio.
 - Adoptarlas forzó a partir algunos casos de uso que decidían varias cosas a la vez (`GetValidToken`,
   `CompleteAuthorization`, `StartAuthorization`).
 - Al bajar los topes de complejidad, ramas y sentencias se partieron el publicador y el armado de mensajes

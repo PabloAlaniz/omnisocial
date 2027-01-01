@@ -31,7 +31,8 @@ Las reglas y sus porqués están en el [ADR 0004](docs/adr/0004-reglas-estaticas
 - Funciones chicas: hay topes de complejidad, ramas, sentencias y argumentos (los números, en
   `[tool.ruff]` de `pyproject.toml`). Si una función se pasa, se parte por responsabilidad; no se sube el tope.
 - Sin booleanos posicionales, sin `Any` en las firmas, fechas siempre con zona horaria.
-- Sin `# noqa` ni `# type: ignore` sin código y sin una razón en el mismo comentario. Preferí arreglar.
+- Sin `# noqa` ni `# type: ignore` sin código y sin una razón en el mismo comentario
+  (`# noqa: S105  # es una URL`): lo comprueba `tests/architecture/test_supresiones.py`. Preferí arreglar.
 - Las reglas preview de ruff se suman una por una en `pyproject.toml`, nunca todas juntas.
 
 ## Redes, commits y versiones

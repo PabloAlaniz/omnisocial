@@ -45,7 +45,7 @@ async def test_perfil_con_business_discovery(fake: FakeGraph, graph: GraphClient
         88,
     )
     assert profile.url == "https://www.instagram.com/marca/"
-    assert fake.calls[0].params["fields"].startswith("business_discovery.username(marca){id,username")  # type: ignore[union-attr]
+    assert str(fake.calls[0].params["fields"]).startswith("business_discovery.username(marca){id,username")
     assert lookup.networks == frozenset({Network.INSTAGRAM})
     assert lookup.viewer_kinds(Network.INSTAGRAM) == frozenset({INSTAGRAM_ACCOUNT})
 

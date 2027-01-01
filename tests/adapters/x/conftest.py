@@ -49,7 +49,7 @@ ME = {
 def config(**overrides: object) -> XConfig:
     values: dict[str, object] = {"client_id": "app", "client_secret": "secreto", "bearer_token": "token-app"}
     values.update(overrides)
-    return XConfig(**values)  # type: ignore[arg-type]
+    return XConfig(**values)  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
 
 
 def problem(status: int, kind: str | None = None, detail: str = "no", **headers: str) -> HttpResponse:

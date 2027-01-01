@@ -13,7 +13,7 @@ from omnisocial.application.results import (
     Refused,
 )
 from omnisocial.domain.authorization import Purpose
-from omnisocial.domain.connection import ConnectionStatus
+from omnisocial.domain.connection import Connection, ConnectionStatus
 from omnisocial.domain.errors import CapabilityNotSupported, PermissionMissing, TokenRejected, UnknownProvider
 from omnisocial.domain.identity import Identity
 from omnisocial.domain.provider import Capability, ProviderId
@@ -205,21 +205,23 @@ async def test_desconectar_sin_revocar_en_la_red(world: World) -> None:
     assert world.network.oauth.revoked == []
 
 
-async def test_reconectar_si_otro_proceso_cambio_la_conexion(world: World) -> None:
+async def test_reconectar_si_otro_proceso_cambio_la_conexion(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
     connected = await _connect(world)
     conn = connected.connection
     # Otro proceso guarda una versión nueva entre el find y el save de la reconexión.
     original_find = world.connections.find
 
-    async def racy_find(**kwargs: object) -> object:
-        found = await original_find(**kwargs)  # type: ignore[arg-type]
+    async def racy_find(*, owner: str, provider: ProviderId, subject_id: str) -> Connection | None:
+        found = await original_find(owner=owner, provider=provider, subject_id=subject_id)
         if found is not None:
             bumped = found.with_token(Token(TokenKind.USER, "de-otro"), world.network.clock.now())
             await world.connections.save(bumped, expected_version=found.version)
-            world.connections.find = original_find  # type: ignore[method-assign]
+            monkeypatch.setattr(world.connections, "find", original_find)
         return found
 
-    world.connections.find = racy_find  # type: ignore[method-assign, assignment]
+    monkeypatch.setattr(world.connections, "find", racy_find)
     again = await _connect(world, code="final")
     assert again.connection.id == conn.id
     stored = await world.connections.get(conn.id)

@@ -6,6 +6,7 @@ from dataclasses import replace
 from datetime import timedelta
 
 from omnisocial.application.results import AuthorizationStarted, Connected, Done, Refusal, Refused
+from omnisocial.application.use_cases.inbox import Inbox
 from omnisocial.domain.authorization import Purpose
 from omnisocial.domain.content import Comment
 from omnisocial.domain.errors import PermissionMissing, TokenRejected
@@ -113,9 +114,7 @@ async def test_lo_que_la_red_no_tiene_no_aporta_ni_molesta() -> None:
     assert await world.social.read_inbox.execute(page) == Done(_empty())
 
 
-def _empty() -> object:
-    from omnisocial.application.use_cases.inbox import Inbox  # noqa: PLC0415
-
+def _empty() -> Inbox:
     return Inbox(())
 
 
@@ -160,7 +159,9 @@ def test_un_aviso_suma_a_la_bandeja_solo_si_alguien_escribio_algo() -> None:
     assert from_event(delivered) is None
     assert from_event(replace(arrived, kind=EventKind.POST)) is None
     assert from_event(replace(arrived, object_external_id=None)) is None
-    assert from_event(replace(arrived, kind=EventKind.MENTION)).kind is InboxKind.MENTION  # type: ignore[union-attr]
+    mention = from_event(replace(arrived, kind=EventKind.MENTION))
+    assert mention is not None
+    assert mention.kind is InboxKind.MENTION
 
 
 def test_la_bandeja_no_repite_y_deja_al_final_lo_que_no_tiene_fecha() -> None:

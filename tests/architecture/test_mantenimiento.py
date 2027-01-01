@@ -15,8 +15,8 @@ from omnisocial.domain.spec import ApiPin, NetworkSpec, SupportLevel
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import en_vivo  # noqa: E402  # los scripts viven fuera del paquete
-import matriz  # noqa: E402
-import versiones  # noqa: E402
+import matriz  # noqa: E402  # los scripts viven fuera del paquete
+import versiones  # noqa: E402  # los scripts viven fuera del paquete
 
 TODAY = date(2026, 11, 24)
 

@@ -155,7 +155,7 @@ async def test_al_autorizar_se_suma_el_bot_con_sus_permisos(transport: FakeTrans
     exchange = transport.calls[0]
     assert exchange.headers is not None
     assert exchange.headers["Authorization"].startswith("Basic ")
-    assert transport.calls[-1].headers["Authorization"] == "Bearer a1"  # type: ignore[index]
+    assert (transport.calls[-1].headers or {})["Authorization"] == "Bearer a1"
     with pytest.raises(ProviderError, match="id de la persona"):
         await DiscordIdentity(client).identity(token)
     assert "secreto" not in repr(config())
@@ -201,7 +201,7 @@ async def test_los_canales_donde_se_puede_publicar(transport: FakeTransport, bot
         Choice("501", "#anuncios", data={"type": "announcement"}),
         Choice("502", "#ideas", data={"type": "forum", "nsfw": "true"}),
     ]
-    assert transport.calls[0].headers["Authorization"] == BOT  # type: ignore[index]
+    assert (transport.calls[0].headers or {})["Authorization"] == BOT
     assert await lookups.choices(GUILD, TOKEN, lookup="otra", query=None, parent=None) == []
 
 
@@ -258,7 +258,7 @@ async def test_imagenes_incrustadas_archivos_adjuntos_y_opciones(
     assert b"PNG-datos" in call.content
     # El mismo pedido, repetido, es idéntico: el separador sale del contenido.
     await publisher.publish(GUILD, TOKEN, draft=Draft("Mirá", media=(PHOTO, FILE, CLIP), options=options))
-    assert transport.calls[1].headers["Content-Type"] == call.headers["Content-Type"]  # type: ignore[index]
+    assert (transport.calls[1].headers or {})["Content-Type"] == (call.headers or {})["Content-Type"]
 
 
 async def test_una_publicacion_en_un_foro_y_un_anuncio_que_se_reparte(

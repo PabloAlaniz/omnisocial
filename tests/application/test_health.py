@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import timedelta
 
+import pytest
+
 from omnisocial.adapters.http.transport import TransportError
 from omnisocial.application.results import AuthorizationStarted, Connected, Done, Refused
 from omnisocial.application.use_cases.refreshing import RefreshReport
@@ -13,6 +15,7 @@ from omnisocial.domain.connection import ConnectionChange, ConnectionStatus
 from omnisocial.domain.errors import ProviderError, TokenRejected
 from omnisocial.domain.identity import Identity
 from omnisocial.domain.provider import ProviderId
+from omnisocial.domain.token import Token
 from tests.application.conftest import World, build_world
 from tests.fakes import FAKE, FakeNetwork, FakeOAuth
 
@@ -118,7 +121,9 @@ async def _unrefreshable(world: World, *, plain: str, unknown: str) -> None:
     await world.connections.save(bare.with_token(no_refresh, bare.updated_at), expected_version=bare.version)
 
 
-async def test_el_informe_separa_lo_que_se_perdio_lo_que_no_se_puede_y_lo_que_fallo() -> None:
+async def test_el_informe_separa_lo_que_se_perdio_lo_que_no_se_puede_y_lo_que_fallo(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     seen = Seen()
     world = build_world(on_connection_change=seen)
     ids = []
@@ -131,16 +136,16 @@ async def test_el_informe_separa_lo_que_se_perdio_lo_que_no_se_puede_y_lo_que_fa
     calls = 0
     original = world.network.oauth.refresh
 
-    async def refresh(token: object) -> object:
+    async def refresh(token: Token) -> Token:
         nonlocal calls
         calls += 1
-        if token.refresh_token == "r-tok-abc" and calls == 1:  # type: ignore[attr-defined]
+        if token.refresh_token == "r-tok-abc" and calls == 1:
             raise TokenRejected(FAKE, "revocado")
         if calls == 2:
             raise ProviderError(FAKE, "se cayó", status=500)
-        return await original(token)  # type: ignore[arg-type]
+        return await original(token)
 
-    world.network.oauth.refresh = refresh  # type: ignore[method-assign,assignment]
+    monkeypatch.setattr(world.network.oauth, "refresh", refresh)
     report = await world.social.refresh_expiring.execute(within=timedelta(hours=2))
     assert (report.refreshed, report.lost, report.errored) == ((), (lost,), (errored,))
     assert set(report.not_refreshable) == {plain, unknown}
@@ -149,12 +154,12 @@ async def test_el_informe_separa_lo_que_se_perdio_lo_que_no_se_puede_y_lo_que_fa
     assert getattr(await world.connections.get(errored), "status", None) is ConnectionStatus.ACTIVE
 
 
-async def test_un_corte_de_red_no_frena_a_las_demas(world: World) -> None:
+async def test_un_corte_de_red_no_frena_a_las_demas(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
     connected = await _connect(world)
 
-    async def refresh(token: object) -> object:
+    async def refresh(token: Token) -> Token:
         raise TransportError("sin red")
 
-    world.network.oauth.refresh = refresh  # type: ignore[method-assign,assignment]
+    monkeypatch.setattr(world.network.oauth, "refresh", refresh)
     report = await world.social.refresh_expiring.execute(within=timedelta(hours=2))
     assert report == RefreshReport(errored=(connected.connection.id,))

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_la_matriz_del_readme_esta_al_dia() -> None:
-    result = subprocess.run(  # noqa: S603
+    result = subprocess.run(  # noqa: S603  # corre un script del repo con el mismo intérprete
         [sys.executable, str(ROOT / "scripts" / "matriz.py"), "--check"],
         capture_output=True,
         text=True,

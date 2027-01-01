@@ -73,7 +73,7 @@ async def test_sin_ritmo_declarado_el_transporte_es_el_mismo() -> None:
 @pytest.mark.parametrize("pace", [{"max_concurrent": 0}, {"min_interval": -1.0}])
 def test_un_ritmo_imposible_no_se_declara(pace: dict[str, float]) -> None:
     with pytest.raises(ValueError, match="pedido"):
-        Pace(**pace)  # type: ignore[arg-type]
+        Pace(**pace)  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
 
 
 # ── Turnos compartidos ──────────────────────────────────────────────────────────────────────────

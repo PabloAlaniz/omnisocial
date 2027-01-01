@@ -255,7 +255,7 @@ class PostgresConnectionRepository(ConnectionRepository):
         placeholders = ", ".join(f"%({k})s" for k in values)
         async with self._pool.connection() as conn:
             await conn.execute(
-                f"INSERT INTO omnisocial_connections ({columns}) VALUES ({placeholders})",  # noqa: S608
+                f"INSERT INTO omnisocial_connections ({columns}) VALUES ({placeholders})",  # noqa: S608  # las columnas salen del código; los valores van aparte
                 values,
             )
 
@@ -265,7 +265,7 @@ class PostgresConnectionRepository(ConnectionRepository):
         assignments = ", ".join(f"{k} = %({k})s" for k in values if k not in {"id", "created_at"})
         async with self._pool.connection() as conn:
             cur = await conn.execute(
-                f"UPDATE omnisocial_connections SET {assignments} "  # noqa: S608
+                f"UPDATE omnisocial_connections SET {assignments} "  # noqa: S608  # las columnas salen del código; los valores van aparte
                 "WHERE id = %(id)s AND version = %(expected_version)s",
                 {**values, "expected_version": expected_version},
             )
@@ -529,7 +529,7 @@ class PostgresPublicationRepository(PublicationRepository):
         placeholders = ", ".join(f"%({k})s" for k in values)
         async with self._pool.connection() as conn:
             cur = await conn.execute(
-                f"INSERT INTO omnisocial_publications ({columns}) VALUES ({placeholders}) "  # noqa: S608
+                f"INSERT INTO omnisocial_publications ({columns}) VALUES ({placeholders}) "  # noqa: S608  # las columnas salen del código; los valores van aparte
                 "ON CONFLICT (asset_id, idempotency_key) DO NOTHING",
                 values,
             )
@@ -541,7 +541,7 @@ class PostgresPublicationRepository(PublicationRepository):
         assignments = ", ".join(f"{k} = %({k})s" for k in values if k not in {"id", "created_at"})
         async with self._pool.connection() as conn:
             cur = await conn.execute(
-                f"UPDATE omnisocial_publications SET {assignments} "  # noqa: S608
+                f"UPDATE omnisocial_publications SET {assignments} "  # noqa: S608  # las columnas salen del código; los valores van aparte
                 "WHERE id = %(id)s AND version = %(expected_version)s",
                 {**values, "expected_version": expected_version},
             )

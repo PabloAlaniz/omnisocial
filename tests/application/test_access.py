@@ -2,9 +2,11 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+import pytest
+
 from omnisocial.application.results import AuthorizationStarted, Connected, Refusal, Refused, ValidToken
 from omnisocial.domain.authorization import Purpose
-from omnisocial.domain.connection import ConnectionStatus
+from omnisocial.domain.connection import Connection, ConnectionStatus
 from omnisocial.domain.token import Token, TokenKind
 from tests.application.conftest import World, build_world
 from tests.fakes import FakeNetwork, FakeOAuth
@@ -67,14 +69,16 @@ async def test_una_conexion_inexistente(world: World) -> None:
     assert await world.social.get_valid_token.execute("nada") == Refused(Refusal.NOT_FOUND)
 
 
-async def test_si_otro_proceso_renovo_primero_se_usa_su_token(world: World) -> None:
+async def test_si_otro_proceso_renovo_primero_se_usa_su_token(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
     connected = await _connect(world)
     world.network.clock.advance(timedelta(minutes=56))
     conn_id = connected.connection.id
     original_save = world.connections.save
     raced = False
 
-    async def racy_save(connection: object, *, expected_version: int) -> bool:
+    async def racy_save(connection: Connection, *, expected_version: int) -> bool:
         nonlocal raced
         if not raced:
             raced = True
@@ -89,9 +93,9 @@ async def test_si_otro_proceso_renovo_primero_se_usa_su_token(world: World) -> N
                 world.network.clock.now(),
             )
             await original_save(other, expected_version=current.version)
-        return await original_save(connection, expected_version=expected_version)  # type: ignore[arg-type]
+        return await original_save(connection, expected_version=expected_version)
 
-    world.connections.save = racy_save  # type: ignore[method-assign]
+    monkeypatch.setattr(world.connections, "save", racy_save)
     result = await world.social.get_valid_token.execute(conn_id)
     assert isinstance(result, ValidToken)
     assert result.token.access_token == "del-otro"
@@ -137,7 +141,9 @@ async def test_sincronizar_activos(world: World) -> None:
     assert await world.social.sync_assets.execute("nada") == Refused(Refusal.NOT_FOUND)
 
 
-async def test_perder_la_carrera_con_un_token_de_renovacion_que_rota_no_invalida_la_conexion() -> None:
+async def test_perder_la_carrera_con_un_token_de_renovacion_que_rota_no_invalida_la_conexion(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Dos procesos renuevan a la vez con el mismo token de renovación. La red acepta al primero y le
     responde `invalid_grant` al segundo, porque ese token ya se usó. El segundo no tiene que marcar la
     conexión como inválida: relee y usa el token que guardó el primero."""
@@ -148,7 +154,7 @@ async def test_perder_la_carrera_con_un_token_de_renovacion_que_rota_no_invalida
     original_save = world.connections.save
     raced = False
 
-    async def racy_save(connection: object, *, expected_version: int) -> bool:
+    async def racy_save(connection: Connection, *, expected_version: int) -> bool:
         nonlocal raced
         if not raced:
             raced = True
@@ -159,9 +165,9 @@ async def test_perder_la_carrera_con_un_token_de_renovacion_que_rota_no_invalida
                 TokenKind.USER, "del-otro", refresh_token="r-nuevo", expires_at=now + timedelta(hours=2)
             )
             await original_save(current.with_token(winner, now), expected_version=current.version)
-        return await original_save(connection, expected_version=expected_version)  # type: ignore[arg-type]
+        return await original_save(connection, expected_version=expected_version)
 
-    world.connections.save = racy_save  # type: ignore[method-assign]
+    monkeypatch.setattr(world.connections, "save", racy_save)
     result = await world.social.get_valid_token.execute(conn_id)
     assert isinstance(result, ValidToken)
     assert (result.token.access_token, result.token.refresh_token) == ("del-otro", "r-nuevo")

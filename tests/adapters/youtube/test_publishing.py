@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from omnisocial.adapters.http.payload import as_dict
 from omnisocial.adapters.http.transport import HttpResponse, TransportError
 from omnisocial.adapters.providers.youtube.client import YouTubeClient
 from omnisocial.adapters.providers.youtube.config import CHUNK_UNIT, YouTubeOptions
@@ -109,7 +110,7 @@ async def test_el_titulo_y_la_privacidad_por_defecto(
     transport.calls.clear()
     titled = Draft("descripción", media=(small,), options=YouTubeOptions(title="Mi título"))
     await publisher.publish(CHANNEL, TOKEN, draft=titled)
-    assert transport.calls[0].json["snippet"]["title"] == "Mi título"  # type: ignore[index]
+    assert as_dict((transport.calls[0].json or {})["snippet"])["title"] == "Mi título"
 
 
 async def test_si_youtube_recibio_menos_se_sigue_desde_ahi(

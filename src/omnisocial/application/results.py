@@ -27,7 +27,8 @@ from omnisocial.domain.provider import Capability
 from omnisocial.domain.publishing import DraftProblem
 from omnisocial.domain.token import Token
 
-T = TypeVar("T")
+T_co = TypeVar("T_co", covariant=True)
+"""Covariante: un `Done[Sequence[Post]]` sirve donde se espera un `Done[Sequence[object]]`."""
 
 
 class Refusal(StrEnum):
@@ -83,9 +84,16 @@ class Refusal(StrEnum):
 
 _REFUSAL_BY_ERROR: dict[type[ProviderError], Refusal] = {
     PermissionMissing: Refusal.MISSING_PERMISSION,
+    RateLimited: Refusal.RATE_LIMITED,
     QuotaExhausted: Refusal.QUOTA_EXHAUSTED,
     NotPublished: Refusal.NOT_PUBLISHED,
 }
+"""Los errores de una red que son una decisión de negocio, y la negativa de cada uno.
+
+Es el único lugar que lo dice. De acá salen también el nombre con que se cuenta cada error
+(`application.observing`) y lo que el contrato común espera de cada red (`omnisocial.testing`): una clase
+de error nueva se suma acá y los otros dos la siguen.
+"""
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,18 +106,22 @@ class Refused:
     problems: tuple[DraftProblem, ...] = ()
 
 
+def refusal_reason(error: BaseException) -> Refusal | None:
+    """El motivo de la negativa que corresponde a un error, o `None` si no es una decisión de negocio."""
+    return next((reason for kind, reason in _REFUSAL_BY_ERROR.items() if isinstance(error, kind)), None)
+
+
 def refusal_for(error: ProviderError, capability: Capability) -> Refused | None:
     """La negativa que corresponde a un error de la red, o `None` si no es una decisión de negocio.
 
     Permiso faltante, límite de uso y cuota agotada no invalidan la conexión ni se arreglan reintentando en
     el momento: vuelven como negativa para que la app decida. Lo demás sigue siendo una excepción.
     """
-    if isinstance(error, RateLimited):
-        return Refused(
-            Refusal.RATE_LIMITED, detail=str(error), capability=capability, retry_after=error.retry_after
-        )
-    reason = _REFUSAL_BY_ERROR.get(type(error))
-    return Refused(reason, detail=str(error), capability=capability) if reason else None
+    reason = refusal_reason(error)
+    if reason is None:
+        return None
+    retry_after = error.retry_after if isinstance(error, RateLimited) else None
+    return Refused(reason, detail=str(error), capability=capability, retry_after=retry_after)
 
 
 # ── Autorización ────────────────────────────────────────────────────────────────────────────────
@@ -155,8 +167,8 @@ class AssetAccess:
 
 
 @dataclass(frozen=True, slots=True)
-class Done(Generic[T]):
-    value: T
+class Done(Generic[T_co]):
+    value: T_co
 
 
 @dataclass(frozen=True, slots=True)

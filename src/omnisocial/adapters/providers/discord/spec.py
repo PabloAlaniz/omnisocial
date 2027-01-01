@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 
 from omnisocial.adapters.providers.discord.config import (
@@ -56,22 +57,22 @@ WEBHOOK_ERRORS = ErrorTable(
 )
 
 _MAX_FILE = 20 * 1024**2
-_LIMITS = {
-    "max_text": 2000,
-    "max_images": 10,
-    "max_videos": 10,
-    "max_media": 10,
-    "mix_media": True,
-    "media_by_url": True,
-    "media_by_file": True,
+_LIMITS = PublishLimits(
+    max_text=2000,
+    max_images=10,
+    max_videos=10,
+    max_media=10,
+    mix_media=True,
+    media_by_url=True,
+    media_by_file=True,
     # Una imagen por URL se muestra incrustada; un video no: va como archivo.
-    "video_by_url": False,
-    "max_image_bytes": _MAX_FILE,
-    "max_video_bytes": _MAX_FILE,
-    "delete": True,
-}
-GUILD_LIMITS = PublishLimits(**_LIMITS, options=DiscordOptions, options_required=True)  # type: ignore[arg-type]
-WEBHOOK_LIMITS = PublishLimits(**_LIMITS, options=DiscordWebhookOptions)  # type: ignore[arg-type]
+    video_by_url=False,
+    max_image_bytes=_MAX_FILE,
+    max_video_bytes=_MAX_FILE,
+    delete=True,
+)
+GUILD_LIMITS = replace(_LIMITS, options=DiscordOptions, options_required=True)
+WEBHOOK_LIMITS = replace(_LIMITS, options=DiscordWebhookOptions)
 
 CHANNELS = LookupSpec("channels", "Los canales del servidor donde el bot puede publicar.")
 

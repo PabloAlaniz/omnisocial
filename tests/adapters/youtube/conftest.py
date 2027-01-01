@@ -46,7 +46,7 @@ OWN_CHANNEL = {
 def config(**overrides: object) -> YouTubeConfig:
     values: dict[str, object] = {"client_id": "app", "client_secret": "secreto", "api_key": "clave"}
     values.update(overrides)
-    return YouTubeConfig(**values)  # type: ignore[arg-type]
+    return YouTubeConfig(**values)  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
 
 
 def failure(reason: str, status: int = 403, message: str = "no") -> HttpResponse:

@@ -39,7 +39,7 @@ def network(**oauth: object) -> NetworkSpec:
         name="Red",
         capabilities=frozenset({Capability.LOGIN}),
         errors=ErrorTable(codes={"sin_credito": ErrorKind.QUOTA_EXHAUSTED}),
-        oauth=OAuthSpec(**values),  # type: ignore[arg-type]
+        oauth=OAuthSpec(**values),  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
     )
 
 

@@ -68,7 +68,7 @@ def config(**overrides: object) -> MetaConfig:
         "webhook_verify_token": "verificar",
     }
     values.update(overrides)
-    return MetaConfig(**values)  # type: ignore[arg-type]
+    return MetaConfig(**values)  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
 
 
 @pytest.fixture

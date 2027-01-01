@@ -116,14 +116,14 @@ class ReadInbox:
             targets = [asset.external_id]
         else:
             listed = await self._sources.posts.execute(asset.id, limit=posts)
-            refused = self._check(listed)  # type: ignore[arg-type]
+            refused = self._check(listed)
             if refused is not None or isinstance(listed, Refused):
                 return _unless_unsupported(refused)
             targets = [post.external_id for post in listed.value]
         items: list[InboxItem] = []
         for target in targets:
             comments = await self._sources.comments.execute(asset.id, object_id=target)
-            refused = self._check(comments)  # type: ignore[arg-type]
+            refused = self._check(comments)
             if refused is not None or isinstance(comments, Refused):
                 return _unless_unsupported(refused)
             post = None if of_asset else target
@@ -133,7 +133,7 @@ class ReadInbox:
 
     async def _messages(self, asset: Asset, conversations: int) -> list[InboxItem] | Refused:
         listed = await self._sources.conversations.execute(asset.id, limit=conversations)
-        refused = self._check(listed)  # type: ignore[arg-type]
+        refused = self._check(listed)
         if refused is not None or isinstance(listed, Refused):
             return _unless_unsupported(refused)
         items: list[InboxItem] = []
@@ -141,7 +141,7 @@ class ReadInbox:
             messages = await self._sources.messages.execute(
                 asset.id, conversation_id=conversation.external_id
             )
-            refused = self._check(messages)  # type: ignore[arg-type]
+            refused = self._check(messages)
             if refused is not None or isinstance(messages, Refused):
                 return _unless_unsupported(refused)
             items.extend(from_message(asset.provider, asset.external_id, m) for m in messages.value)

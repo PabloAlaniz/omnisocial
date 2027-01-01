@@ -150,7 +150,7 @@ async def test_metricas_de_pagina_parten_la_ventana(fake: FakeGraph, reader: Met
     )
     first = fake.calls[0].params
     assert (first["metric"], first["period"]) == ("page_follows", "day")
-    assert first["until"] - first["since"] == 90 * 86400  # type: ignore[operator]
+    assert int(first["until"]) - int(first["since"]) == 90 * 86400
 
 
 async def test_sin_ventana_usa_los_ultimos_28_dias(fake: FakeGraph, reader: MetaInsightsReader) -> None:
@@ -199,7 +199,8 @@ async def test_instagram_pide_los_totales_diarios_de_a_un_dia(
         },
     )
     # Del 20 a las 00:00 al 22 a las 00:00 del Pacífico: dos días enteros.
-    window = TimeWindow(datetime(2026, 11, 20, 8, tzinfo=UTC), datetime(2026, 11, 22, 8, tzinfo=UTC))
+    start = datetime(2026, 11, 20, 8, tzinfo=UTC)
+    window = TimeWindow(start, datetime(2026, 11, 22, 8, tzinfo=UTC))
     series = await reader.read(INSTAGRAM, TOKEN, metrics=["views", "likes"], period=Period.DAY, window=window)
     end_20, end_21 = datetime(2026, 11, 21, 8, tzinfo=UTC), datetime(2026, 11, 22, 8, tzinfo=UTC)
     assert [(s.name, s.points) for s in series] == [
@@ -207,7 +208,7 @@ async def test_instagram_pide_los_totales_diarios_de_a_un_dia(
         ("likes", (MetricPoint(end_21, 4.0),)),
     ]
     assert [(c.params["since"], c.params["until"]) for c in fake.calls] == [
-        (int(window.since.timestamp()), int(end_20.timestamp())),  # type: ignore[union-attr]
+        (int(start.timestamp()), int(end_20.timestamp())),
         (int(end_20.timestamp()), int(end_21.timestamp())),
     ]
     assert all(c.params["metric"] == "views,likes" for c in fake.calls)

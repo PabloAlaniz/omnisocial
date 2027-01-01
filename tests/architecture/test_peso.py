@@ -17,7 +17,7 @@ OPTIONAL = ("httpx", "cryptography", "psycopg", "psycopg_pool", "starlette", "op
 
 def _loaded_after(statement: str) -> set[str]:
     code = f"import sys, json\n{statement}\nprint(json.dumps(sorted(sys.modules)))"
-    output = subprocess.run(  # noqa: S603
+    output = subprocess.run(  # noqa: S603  # el código que corre lo arma este test
         [sys.executable, "-I", "-c", code], capture_output=True, text=True, check=True
     ).stdout
     return set(json.loads(output))

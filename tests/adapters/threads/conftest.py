@@ -31,7 +31,7 @@ ME = {
 def config(**overrides: object) -> ThreadsConfig:
     values: dict[str, object] = {"client_id": "app", "client_secret": "secreto"}
     values.update(overrides)
-    return ThreadsConfig(**values)  # type: ignore[arg-type]
+    return ThreadsConfig(**values)  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
 
 
 def failure(code: int, message: str = "no", status: int = 400) -> HttpResponse:

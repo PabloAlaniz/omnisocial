@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from omnisocial.adapters.http.payload import as_dict
 from omnisocial.adapters.providers.tiktok.client import TikTokClient
 from omnisocial.adapters.providers.tiktok.config import TIKTOK, TIKTOK_ACCOUNT, TikTokOptions
 from omnisocial.adapters.providers.tiktok.publishing import TikTokPublisher
@@ -62,8 +63,8 @@ async def test_las_opciones_propias(transport: FakeTransport, publisher: TikTokP
     transport.on("POST", INIT_VIDEO, ok({"publish_id": "v_pub_1"}))
     options = TikTokOptions(privacy_level="PUBLIC_TO_EVERYONE", disable_duet=True, brand_organic=True)
     await publisher.publish(ACCOUNT, TOKEN, draft=Draft("video", media=(VIDEO,), options=options))
-    info = transport.calls[0].json["post_info"]  # type: ignore[index]
-    assert (info["privacy_level"], info["disable_duet"], info["brand_organic_toggle"]) == (  # type: ignore[index]
+    info = as_dict((transport.calls[0].json or {})["post_info"])
+    assert (info["privacy_level"], info["disable_duet"], info["brand_organic_toggle"]) == (
         "PUBLIC_TO_EVERYONE",
         True,
         True,
@@ -91,7 +92,7 @@ async def test_fotos(transport: FakeTransport, publisher: TikTokPublisher) -> No
     transport.calls.clear()
     titled = Draft("texto", media=(PHOTO,), options=TikTokOptions(photo_title="Mi título"))
     await publisher.publish(ACCOUNT, TOKEN, draft=titled)
-    assert transport.calls[0].json["post_info"]["title"] == "Mi título"  # type: ignore[index]
+    assert as_dict((transport.calls[0].json or {})["post_info"])["title"] == "Mi título"
 
 
 @pytest.mark.parametrize(

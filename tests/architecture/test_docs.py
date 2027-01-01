@@ -17,13 +17,13 @@ ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
 sys.path.insert(0, str(ROOT / "scripts"))
 import matriz  # noqa: E402  # los scripts viven fuera del paquete
-import sitio  # noqa: E402
+import sitio  # noqa: E402  # los scripts viven fuera del paquete
 
 NETWORK_PAGES = sorted({spec.docs for spec in matriz.specs() if spec.docs})
 
 
 def test_la_portada_que_sale_del_readme_esta_al_dia() -> None:
-    result = subprocess.run(  # noqa: S603
+    result = subprocess.run(  # noqa: S603  # corre un script del repo con el mismo intérprete
         [sys.executable, str(ROOT / "scripts" / "sitio.py"), "--check"],
         capture_output=True,
         text=True,

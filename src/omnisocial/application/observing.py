@@ -16,14 +16,8 @@ from enum import StrEnum
 from typing import Protocol
 
 from omnisocial.application.registry import Provider
-from omnisocial.domain.errors import (
-    NotPublished,
-    OmnisocialError,
-    PermissionMissing,
-    ProviderError,
-    QuotaExhausted,
-    TokenRejected,
-)
+from omnisocial.application.results import refusal_reason
+from omnisocial.domain.errors import ErrorKind, OmnisocialError, ProviderError, TokenRejected
 
 Timer = Callable[[], float]
 """Un reloj que solo avanza, en segundos. Sirve para medir cuánto tardó algo."""
@@ -55,21 +49,17 @@ class Observer(Protocol):
         ...
 
 
-# Estas clases dicen qué pasó aunque quien las lanzó no haya anotado la clase de error.
-_BY_CLASS: dict[type[ProviderError], str] = {
-    PermissionMissing: "missing_permission",
-    QuotaExhausted: "quota_exhausted",
-    NotPublished: "not_published",
-}
-
-
 def error_name(error: BaseException) -> str:
-    """El nombre con que se cuenta un error. Nunca su mensaje, que puede traer datos de la cuenta."""
+    """El nombre con que se cuenta un error. Nunca su mensaje, que puede traer datos de la cuenta.
+
+    Un error que el núcleo devuelve como negativa se cuenta con el nombre de esa negativa: es lo que ve la
+    app, y vale aunque quien lo lanzó no haya anotado la clase de error.
+    """
     if isinstance(error, TokenRejected):
-        return "token_dead"
-    for kind, name in _BY_CLASS.items():
-        if isinstance(error, kind):
-            return name
+        return str(ErrorKind.TOKEN_DEAD)
+    reason = refusal_reason(error)
+    if reason is not None:
+        return str(reason)
     if isinstance(error, ProviderError):
         return str(error.kind)
     if isinstance(error, OmnisocialError):
@@ -135,4 +125,4 @@ def observed(provider: Provider, observer: Observer, timer: Timer) -> Provider:
         for field in fields(provider)
         if field.name not in _NOT_PORTS and (component := getattr(provider, field.name)) is not None
     }
-    return replace(provider, **wrapped)  # type: ignore[arg-type]
+    return replace(provider, **wrapped)  # type: ignore[arg-type]  # `_Observed` se hace pasar por cada puerto

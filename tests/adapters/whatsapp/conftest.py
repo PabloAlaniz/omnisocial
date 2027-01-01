@@ -61,7 +61,7 @@ SENT = {
 def config(**overrides: object) -> WhatsAppConfig:
     values: dict[str, object] = {"app_id": "app", "app_secret": SECRET, "webhook_verify_token": "saludo"}
     values.update(overrides)
-    return WhatsAppConfig(**values)  # type: ignore[arg-type]
+    return WhatsAppConfig(**values)  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
 
 
 def failure(status: int, code: int, message: str = "no", details: str | None = None) -> HttpResponse:

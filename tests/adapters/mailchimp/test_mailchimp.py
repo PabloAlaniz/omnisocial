@@ -43,7 +43,7 @@ CAMPAIGN = "c0000000a2"
 
 
 def build(transport: FakeTransport, **config: object) -> Provider:
-    settings = MailchimpConfig(client_id="app", client_secret="secreto", **config)  # type: ignore[arg-type]
+    settings = MailchimpConfig(client_id="app", client_secret="secreto", **config)  # type: ignore[arg-type]  # valores sueltos: mypy no ve el tipo de cada uno
     return mailchimp_provider(settings, transport, clock=FakeClock())
 
 

@@ -33,7 +33,7 @@ from omnisocial.domain.publishing import (
     check_draft,
 )
 from omnisocial.domain.token import Token, TokenKind
-from omnisocial.domain.webhooks import EventAction, EventKind
+from omnisocial.domain.webhooks import EventAction, EventKind, SocialEvent
 from omnisocial.testing import FakeTransport
 from tests.adapters.telegram.conftest import (
     BOT,
@@ -372,7 +372,7 @@ def test_el_secreto_de_un_bot_no_sirve_para_otro() -> None:
     assert TelegramWebhookParser(WEBHOOK_SECRET).handshake({"hub.mode": "subscribe"}) is None
 
 
-def _parse(payload: dict[str, object]) -> list[object]:
+def _parse(payload: dict[str, object]) -> list[SocialEvent]:
     request = update(payload)
     return list(TelegramWebhookParser(WEBHOOK_SECRET).parse(request.body, query={"bot": BOT_ID}))
 
@@ -388,26 +388,26 @@ def test_un_mensaje_privado_con_adjuntos() -> None:
         location={"latitude": -34.6, "longitude": -58.4},
     )
     [event] = _parse({"update_id": 1, "message": incoming})
-    assert (event.kind, event.action, event.asset_external_id, event.object_external_id) == (  # type: ignore[attr-defined]
+    assert (event.kind, event.action, event.asset_external_id, event.object_external_id) == (
         EventKind.MESSAGE,
         EventAction.CREATED,
         BOT_ID,
         "555:8",
     )
-    assert (event.actor_id, event.actor_name, event.conversation_external_id, event.text) == (  # type: ignore[attr-defined]
+    assert (event.actor_id, event.actor_name, event.conversation_external_id, event.text) == (
         "555",
         "Ana Pérez",
         "555",
         "Mirá",
     )
-    assert event.occurred_at == datetime.fromtimestamp(1795000000, UTC)  # type: ignore[attr-defined]
-    kinds = [(a.kind, a.media_id, a.name) for a in event.attachments]  # type: ignore[attr-defined]
+    assert event.occurred_at == datetime.fromtimestamp(1795000000, UTC)
+    kinds = [(a.kind, a.media_id, a.name) for a in event.attachments]
     assert kinds == [
         (AttachmentKind.IMAGE, "grande", None),
         (AttachmentKind.FILE, "doc-1", "factura.pdf"),
         (AttachmentKind.LOCATION, None, None),
     ]
-    item = from_event(event)  # type: ignore[arg-type]
+    item = from_event(event)
     assert item is not None
     assert (item.kind, item.thread_external_id) == (InboxKind.MESSAGE, "555")
 
@@ -415,16 +415,16 @@ def test_un_mensaje_privado_con_adjuntos() -> None:
 def test_canales_grupos_y_ediciones() -> None:
     post = message(70, sender_chat={"id": -1001234567890, "title": "Mi Canal"}, text="Novedades")
     [posted] = _parse({"update_id": 2, "channel_post": post})
-    assert (posted.kind, posted.actor_name, posted.text) == (EventKind.POST, "Mi Canal", "Novedades")  # type: ignore[attr-defined]
+    assert (posted.kind, posted.actor_name, posted.text) == (EventKind.POST, "Mi Canal", "Novedades")
     group = {"id": -200, "type": "supergroup", "title": "Clientes"}
     said = message(
         71, group, **{"from": {"id": 9, "username": "beto"}}, text="¿Abren hoy?", edit_date=1795000500
     )
     [edited] = _parse({"update_id": 3, "edited_message": said})
     # Lo que se escribe en un grupo es parte de una charla de varios: va como comentario.
-    assert (edited.kind, edited.action, edited.actor_name) == (EventKind.COMMENT, EventAction.UPDATED, "beto")  # type: ignore[attr-defined]
-    assert edited.occurred_at == datetime.fromtimestamp(1795000500, UTC)  # type: ignore[attr-defined]
-    assert from_event(edited) is None  # type: ignore[arg-type]
+    assert (edited.kind, edited.action, edited.actor_name) == (EventKind.COMMENT, EventAction.UPDATED, "beto")
+    assert edited.occurred_at == datetime.fromtimestamp(1795000500, UTC)
+    assert from_event(edited) is None
 
 
 def test_cuando_suman_o_sacan_al_bot_de_un_chat() -> None:
@@ -436,7 +436,7 @@ def test_cuando_suman_o_sacan_al_bot_de_un_chat() -> None:
         "new_chat_member": {"status": "administrator", "can_post_messages": True},
     }
     [joined] = _parse({"update_id": 4, "my_chat_member": change})
-    assert (joined.kind, joined.action, joined.text, joined.conversation_external_id) == (  # type: ignore[attr-defined]
+    assert (joined.kind, joined.action, joined.text, joined.conversation_external_id) == (
         EventKind.OTHER,
         EventAction.UPDATED,
         "administrator",
@@ -461,7 +461,9 @@ async def test_registrar_la_url_de_los_avisos_de_un_bot(transport: FakeTransport
     registered = transport.calls[-1].json
     assert registered is not None
     assert (registered["url"], registered["secret_token"]) == (target, secret_for(WEBHOOK_SECRET, BOT_ID))
-    assert "my_chat_member" in registered["allowed_updates"]  # type: ignore[operator]
+    updates = registered["allowed_updates"]
+    assert isinstance(updates, list)
+    assert "my_chat_member" in updates
     await webhooks.remove(TOKEN)
     with pytest.raises(ProviderError, match="webhook_secret"):
         await telegram_webhooks(config(webhook_secret=None), transport).register(
