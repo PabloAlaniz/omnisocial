@@ -50,13 +50,14 @@ from omnisocial.application.results import (
     Refusal,
     Refused,
     ValidToken,
+    refusal_reason,
 )
 from omnisocial.domain.asset import Asset
 from omnisocial.domain.authorization import Purpose
-from omnisocial.domain.errors import ErrorKind
+from omnisocial.domain.errors import ErrorKind, TokenRejected
 from omnisocial.domain.messaging import Recipient
 from omnisocial.domain.metrics import CanonicalMetric, Period
-from omnisocial.domain.provider import Capability
+from omnisocial.domain.provider import Capability, ProviderId
 from omnisocial.domain.publishing import (
     BytesFile,
     Draft,
@@ -68,7 +69,7 @@ from omnisocial.domain.publishing import (
     check_draft,
 )
 from omnisocial.domain.redirect import ReturnUrlPolicy
-from omnisocial.domain.spec import NetworkSpec
+from omnisocial.domain.spec import ErrorTable, NetworkSpec
 from omnisocial.domain.window import TimeWindow
 from omnisocial.entrypoints.hub import Omnisocial
 from omnisocial.testing.transport import FakeTransport
@@ -77,13 +78,20 @@ _ID = re.compile(r"[a-z][a-z0-9_]*")
 _REDIRECT = "https://api.ejemplo.com/oauth/callback"
 _APP = "https://app.ejemplo.com"
 
+
+def _refusal(kind: ErrorKind) -> Refusal | None:
+    """La negativa con que el núcleo responde cuando la tabla de una red dice esa clase de error."""
+    error = ErrorTable(codes={"codigo": kind}).error(ProviderId("red"), "", code="codigo")
+    # Un token muerto no vuelve como negativa propia: deja inválida la conexión.
+    return Refusal.CONNECTION_INVALID if isinstance(error, TokenRejected) else refusal_reason(error)
+
+
 _REFUSAL: Mapping[ErrorKind, Refusal] = {
-    ErrorKind.TOKEN_DEAD: Refusal.CONNECTION_INVALID,
-    ErrorKind.MISSING_PERMISSION: Refusal.MISSING_PERMISSION,
-    ErrorKind.RATE_LIMITED: Refusal.RATE_LIMITED,
-    ErrorKind.QUOTA_EXHAUSTED: Refusal.QUOTA_EXHAUSTED,
+    kind: refusal for kind in ErrorKind if (refusal := _refusal(kind)) is not None
 }
-"""Las clases de error que el núcleo traduce a una negativa. Las demás son excepciones."""
+"""Las clases de error que el núcleo traduce a una negativa. Las demás son excepciones.
+
+Sale de las tablas del núcleo (`ErrorTable` y `application.results`), no se repite acá."""
 
 
 class NetworkHarness(ABC):
