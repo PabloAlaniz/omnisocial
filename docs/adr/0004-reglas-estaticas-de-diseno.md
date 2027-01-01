@@ -64,7 +64,8 @@ cuenta y corre en su propio job.
 
 - `typing_extensions` pasa a ser dependencia, solo por `override`.
 - Los dobles de los tests siguen siendo estructurales (no heredan): un doble que no coincide con su puerto
-  lo marca mypy en el punto donde se usa.
+  lo marca mypy en el punto donde se usa, que es donde `tests/fakes.py` arma el `Provider` falso. Para que
+  eso valga, lo que llega a `Provider` tiene que llegar con su tipo: sin `object` ni supresiones en el medio.
 - Adoptarlas forzó a partir algunos casos de uso que decidían varias cosas a la vez (`GetValidToken`,
   `CompleteAuthorization`, `StartAuthorization`).
 - Al bajar los topes de complejidad, ramas y sentencias se partieron el publicador y el armado de mensajes

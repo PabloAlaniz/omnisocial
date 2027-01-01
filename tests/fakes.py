@@ -7,9 +7,11 @@ import hmac
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta, tzinfo
+from typing import TypeVar
 
 from omniwebhook import IncomingRequest, Verifier, hmac_body_scheme
 
+from omnisocial.application.ports import IdentityReader, LookupReader
 from omnisocial.application.registry import Provider
 from omnisocial.domain.asset import Asset, DiscoveredAsset
 from omnisocial.domain.authorization import Purpose
@@ -34,6 +36,8 @@ from omnisocial.domain.spec import NetworkSpec
 from omnisocial.domain.token import Token, TokenKind
 from omnisocial.domain.webhooks import EventAction, EventKind, SocialEvent
 from omnisocial.domain.window import TimeWindow
+
+T = TypeVar("T")
 
 FAKE = ProviderId("falsa")
 NOW = datetime(2026, 11, 23, 12, tzinfo=UTC)
@@ -394,7 +398,7 @@ class FakeNetwork:
     webhooks: FakeWebhooks = field(default_factory=FakeWebhooks)
     profiles: FakeProfiles = field(default_factory=FakeProfiles)
     publisher: FakePublisher = field(default_factory=FakePublisher)
-    lookups: FakeLookups | None = None
+    lookups: LookupReader | None = None
 
     def __post_init__(self) -> None:
         self.oauth.clock = self.clock
@@ -403,25 +407,26 @@ class FakeNetwork:
         self,
         *,
         only: frozenset[Capability] | None = None,
-        identity: object | None = None,
+        identity: IdentityReader | None = None,
         spec: NetworkSpec | None = None,
     ) -> Provider:
-        def pick(capability: Capability, component: object) -> object:
+        def pick(capability: Capability, component: T) -> T | None:
+            # Devuelve el doble con su tipo: al armar `Provider`, mypy comprueba que coincide con el puerto.
             return component if only is None or capability in only else None
 
         return Provider(
             id=FAKE,
-            oauth=pick(Capability.LOGIN, self.oauth),  # type: ignore[arg-type]
-            assets=pick(Capability.ASSETS, self.assets),  # type: ignore[arg-type]
-            content=pick(Capability.CONTENT, self.content),  # type: ignore[arg-type]
-            comments=pick(Capability.COMMENTS, self.comments),  # type: ignore[arg-type]
-            messaging=pick(Capability.MESSAGING, self.messaging),  # type: ignore[arg-type]
-            insights=pick(Capability.INSIGHTS, self.insights),  # type: ignore[arg-type]
-            post_insights=pick(Capability.POST_INSIGHTS, self.post_insights),  # type: ignore[arg-type]
-            webhooks=pick(Capability.WEBHOOKS, self.webhooks),  # type: ignore[arg-type]
-            profiles=pick(Capability.PUBLIC_PROFILES, self.profiles),  # type: ignore[arg-type]
-            publisher=pick(Capability.PUBLISHING, self.publisher),  # type: ignore[arg-type]
-            identity=identity,  # type: ignore[arg-type]
+            oauth=pick(Capability.LOGIN, self.oauth),
+            assets=pick(Capability.ASSETS, self.assets),
+            content=pick(Capability.CONTENT, self.content),
+            comments=pick(Capability.COMMENTS, self.comments),
+            messaging=pick(Capability.MESSAGING, self.messaging),
+            insights=pick(Capability.INSIGHTS, self.insights),
+            post_insights=pick(Capability.POST_INSIGHTS, self.post_insights),
+            webhooks=pick(Capability.WEBHOOKS, self.webhooks),
+            profiles=pick(Capability.PUBLIC_PROFILES, self.profiles),
+            publisher=pick(Capability.PUBLISHING, self.publisher),
+            identity=identity,
             lookups=self.lookups,
             spec=spec or FAKE_SPEC,
         )

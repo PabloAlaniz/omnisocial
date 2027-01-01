@@ -318,7 +318,7 @@ async def test_un_token_rechazado_al_consultar_invalida_la_conexion() -> None:
         async def choices(self, *_: object, **__: object) -> tuple[Choice, ...]:
             raise TokenRejected(ProviderId("falsa"), "token muerto")
 
-    world = build_world(FakeNetwork(lookups=Dead()))  # type: ignore[arg-type]
+    world = build_world(FakeNetwork(lookups=Dead()))
     page = await _page_id(world)
     refused = await world.social.list_choices.execute(page, "tableros")
     assert isinstance(refused, Refused)
